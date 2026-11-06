@@ -76,6 +76,11 @@ footer{color:var(--soft);font-size:13px;padding:24px 0 40px}
     <span class="go">Open plan →</span>
   </a>
 
+  <a class="plan" href="goal.html" style="background:var(--sheet)">
+    <div><b>Job switch goal</b><span id="goalNote">90 DSA problems, Java, SQL, LLD and HLD by 28 Feb, then interview mode until 1 May.</span></div>
+    <span class="go">Open goal →</span>
+  </a>
+
   <div class="grid">
     <section class="card" style="--c:var(--dsa)">
       <h2><span class="tag">DSA</span><a href="dsa/index.html">DSA Patterns in Java</a></h2>
@@ -142,6 +147,8 @@ footer{color:var(--soft);font-size:13px;padding:24px 0 40px}
   try{
     var done = JSON.parse(localStorage.getItem('plan:done') || '{}'), n = Object.keys(done).length;
     if (n) document.getElementById('planNote').textContent = n + ' session' + (n === 1 ? '' : 's') + ' done so far. Pick up where you left off.';
+    var g = JSON.parse(localStorage.getItem('goal:done') || '{}'), gp = Object.keys(g).filter(function(k){ return /^p\d+$/.test(k); }).length;
+    if (Object.keys(g).length) document.getElementById('goalNote').textContent = gp + '/90 DSA problems solved. Phase 1 ends 28 Feb.';
   }catch(e){}
   document.getElementById('themeBtn').addEventListener('click', function(){
     var r = document.documentElement, cur = r.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');

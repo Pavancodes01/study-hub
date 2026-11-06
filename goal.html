@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Switch Goal</title>
+<script>try{var t=localStorage.getItem("plan:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+:root{
+  --paper:#EEEDF3; --sheet:#FCFCFE; --ink:#1C1A2E; --soft:#5C5A72; --rule:#D9D7E4; --rule2:#B8B5CA;
+  --acc:#4338CA; --acc-t:#E4E2FA; --ok:#1E7F5C; --ok-t:#DDF2E8; --warn:#B4500F; --warn-t:#FBEADB;
+  --dsa:#C0267A; --java:#4338CA; --sql:#0E7490; --hld:#B4500F; --lld:#1E7F5C; --prac:#6B6880;
+  --mono:ui-monospace, Menlo, Consolas, monospace;
+  --text:"Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14131F; --sheet:#1C1A2B; --ink:#E8E6F3; --soft:#A09DB8; --rule:#2C2A40; --rule2:#413E5A;
+    --acc:#8E87FF; --acc-t:#27245A; --ok:#5AD6A0; --ok-t:#173A2C; --warn:#F2A35B; --warn-t:#3E2A16;
+    --dsa:#F25DAA; --java:#8E87FF; --sql:#4CC3DD; --hld:#F2A35B; --lld:#5AD6A0; --prac:#A09DB8;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14131F; --sheet:#1C1A2B; --ink:#E8E6F3; --soft:#A09DB8; --rule:#2C2A40; --rule2:#413E5A;
+  --acc:#8E87FF; --acc-t:#27245A; --ok:#5AD6A0; --ok-t:#173A2C; --warn:#F2A35B; --warn-t:#3E2A16;
+  --dsa:#F25DAA; --java:#8E87FF; --sql:#4CC3DD; --hld:#F2A35B; --lld:#5AD6A0; --prac:#A09DB8;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.5}
+a{color:var(--acc);text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--rule2)}
+header.top .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-family:var(--mono);letter-spacing:-.02em}
+.bar{flex:1;min-width:140px;height:10px;background:var(--rule);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.pct{font-family:var(--mono);font-size:13px;color:var(--soft);white-space:nowrap}
+.btn{border:1px solid var(--rule2);background:var(--sheet);border-radius:8px;padding:6px 12px;font-size:14px;color:var(--ink);text-decoration:none}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--sheet)}
+.btn.danger:hover{border-color:var(--warn);color:var(--warn)}
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:16px;margin:16px 0}
+.panel h2{font-size:15px;margin:0 0 10px;font-family:var(--mono)}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+.setup label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft)}
+.setup input,.setup select{background:var(--paper);border:1px solid var(--rule2);border-radius:8px;padding:7px 9px;font-size:15px;color:var(--ink)}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+.err{color:var(--warn);font-size:13px;margin:8px 0 0}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.subj{border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--paper)}
+.subj b{display:block;font-size:14px}
+.subj small{color:var(--soft);font-size:12px}
+.subj .bar{height:6px;margin-top:6px}
+.subj .bar i{background:var(--c)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 8px}
+.chip{border:1px solid var(--rule2);background:var(--sheet);border-radius:99px;padding:4px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);margin-left:auto}
+.week{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;margin:12px 0;overflow:hidden}
+.week>h3{margin:0;padding:10px 14px;font-size:14px;font-family:var(--mono);background:var(--paper);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.week>h3 span{color:var(--soft);font-weight:400}
+.row{display:grid;grid-template-columns:28px 92px 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule);align-items:start}
+.row:last-child{border-bottom:0}
+.row input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ok);cursor:pointer}
+.when{font-family:var(--mono);font-size:12px;color:var(--soft);line-height:1.35}
+.when b{display:block;color:var(--ink);font-size:13px}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:5px;color:var(--sheet);background:var(--c);margin-right:6px;vertical-align:1px}
+.what{min-width:0}
+.what .t{font-weight:600}
+.what ul{margin:4px 0 0;padding-left:18px;font-size:14px}
+.what li{margin:1px 0}
+.what .p{font-size:13px;color:var(--soft);margin-top:3px;overflow-wrap:anywhere}
+.row.done .what{opacity:.55}
+.row.done .what .t{text-decoration:line-through}
+.row.today{background:var(--acc-t)}
+.row.late .when b{color:var(--warn)}
+.row.late .when::after{content:"overdue";display:block;color:var(--warn);font-size:11px}
+.empty{padding:24px;text-align:center;color:var(--soft)}
+footer{color:var(--soft);font-size:13px;padding:24px 0 40px}
+@media (max-width:560px){
+  .row{grid-template-columns:24px 1fr;}
+  .when{grid-column:2}
+  .what{grid-column:2}
+  .chk{margin-left:0}
+}
+.phase{font-family:var(--mono);font-size:16px;margin:28px 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.phase span{font-size:13px;color:var(--soft);font-weight:400}
+.phase-note{font-size:14px;color:var(--soft);margin:0 0 8px}
+.cd{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.cd div{border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--paper)}
+.cd b{display:block;font-family:var(--mono);font-size:22px}
+.cd small{color:var(--soft);font-size:12px}
+.row.ms{background:var(--warn-t)}
+.row.ms .t{color:var(--warn)}
+.what ul.probs{list-style:none;padding-left:0}
+.what ul.probs li{display:flex;align-items:center;gap:8px;margin:3px 0}
+.what ul.probs input{width:17px;height:17px;margin:0;accent-color:var(--ok);cursor:pointer;flex:none}
+.what ul.probs li.pd a{text-decoration:line-through;opacity:.6}
+.spill{background:var(--warn-t);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:14px;margin:10px 0 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="btn" href="index.html" title="All courses">← Home</a>
+  <h1>Job Switch Goal</h1>
+  <div class="bar" aria-hidden="true"><i id="allBar"></i></div>
+  <span class="pct" id="allPct">0%</span>
+  <button class="btn pri" id="todayBtn">Jump to today</button>
+  <button class="btn" id="themeBtn" title="Toggle theme">Theme</button>
+</div></header>
+
+<main class="wrap">
+  <section class="panel">
+    <h2>1 · The goal</h2>
+    <div class="cd" id="countdown"></div>
+    <p class="note"><b>Phase 1 · 7 Nov – 28 Feb:</b> 90 DSA problems, Java, SQL, LLD and HLD. <b>Phase 2 · 1 Mar – 1 May:</b> interview mode: timed mocks, re-solves, remaining designs, stories. 1 hour on weekdays, 3 hours on Saturday and Sunday.</p>
+    <p class="spill" id="spill" hidden></p>
+    <div class="tools" style="margin-bottom:0">
+      <button class="btn danger" id="resetProg">Reset progress</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2 · Progress</h2>
+    <div class="subjects" id="subjects"></div>
+  </section>
+
+  <div class="tools" id="filters">
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="dsa">DSA</button>
+    <button class="chip" data-f="java">Java</button>
+    <button class="chip" data-f="sql">SQL</button>
+    <button class="chip" data-f="hld">HLD</button>
+    <button class="chip" data-f="lld">LLD</button>
+    <button class="chip" data-f="prep">Prep</button>
+    <label class="chk"><input type="checkbox" id="hideDone"> Hide done</label>
+  </div>
+  <div id="plan"></div>
+  <footer>Ticks save in this browser only, separate from the Study plan page. Links open the lesson pages in each course folder next to this file.</footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+var D = {"java":[{"slug":"primitives","track":"basics","title":"Variables and primitive types"},{"slug":"operators","track":"basics","title":"Operators and casting"},{"slug":"control-flow","track":"basics","title":"Control flow: loops and switch"},{"slug":"pass-by-value","track":"basics","title":"Methods and pass-by-value"},{"slug":"arrays","track":"basics","title":"Arrays"},{"slug":"strings","track":"basics","title":"Strings, the String pool and == vs equals"},{"slug":"stringbuilder","track":"basics","title":"StringBuilder"},{"slug":"classes","track":"oop","title":"Classes, objects and constructors"},{"slug":"static","track":"oop","title":"static vs instance"},{"slug":"inheritance","track":"oop","title":"Inheritance and super"},{"slug":"polymorphism","track":"oop","title":"Polymorphism: overriding vs overloading"},{"slug":"interfaces","track":"oop","title":"Abstract classes and interfaces"},{"slug":"equals-hashcode","track":"oop","title":"equals, hashCode and toString"},{"slug":"access","track":"oop","title":"Access modifiers and encapsulation"},{"slug":"nested","track":"oop","title":"Nested, inner and anonymous classes"},{"slug":"enums","track":"oop","title":"Enums"},{"slug":"wrappers","track":"core","title":"Wrapper classes, autoboxing and the Integer cache"},{"slug":"exceptions","track":"core","title":"Exceptions and try-with-resources"},{"slug":"generics","track":"core","title":"Generics: bounds, wildcards and erasure"},{"slug":"collections","track":"core","title":"The Collections Framework"},{"slug":"lists","track":"core","title":"ArrayList vs LinkedList"},{"slug":"hashmap","track":"core","title":"HashMap internals"},{"slug":"sets-maps","track":"core","title":"HashSet, TreeMap and LinkedHashMap"},{"slug":"comparators","track":"core","title":"Comparable vs Comparator"},{"slug":"iterators","track":"core","title":"Iterators and fail-fast"},{"slug":"immutability","track":"core","title":"Immutability"},{"slug":"lambdas","track":"func","title":"Lambdas and functional interfaces"},{"slug":"method-refs","track":"func","title":"Method references"},{"slug":"streams","track":"func","title":"Streams: map, filter, reduce"},{"slug":"collectors","track":"func","title":"Collectors and groupingBy"},{"slug":"optional","track":"func","title":"Optional"},{"slug":"threads","track":"conc","title":"Threads and Runnable"},{"slug":"synchronized","track":"conc","title":"synchronized and the monitor"},{"slug":"volatile","track":"conc","title":"volatile and visibility"},{"slug":"executors","track":"conc","title":"ExecutorService and thread pools"},{"slug":"completablefuture","track":"conc","title":"CompletableFuture"},{"slug":"locks-atomics","track":"conc","title":"Locks and atomics"},{"slug":"concurrent-collections","track":"conc","title":"Concurrent collections"},{"slug":"deadlock","track":"conc","title":"Deadlock"},{"slug":"memory-model","track":"jvm","title":"JVM memory: stack, heap and metaspace"},{"slug":"gc","track":"jvm","title":"Garbage collection"},{"slug":"classloading","track":"jvm","title":"Class loading and initialization"},{"slug":"records","track":"jvm","title":"Records"},{"slug":"sealed","track":"jvm","title":"Sealed classes and interfaces"},{"slug":"pattern-matching","track":"jvm","title":"Pattern matching for instanceof and switch"},{"slug":"var-textblocks","track":"jvm","title":"var and text blocks"},{"slug":"virtual-threads","track":"jvm","title":"Virtual threads (Java 21)"}],"sql":[{"slug":"select","track":"basics","title":"SELECT, columns and aliases"},{"slug":"where","track":"basics","title":"WHERE: AND, OR, IN, BETWEEN, LIKE"},{"slug":"null","track":"basics","title":"NULL and three-valued logic"},{"slug":"order-limit","track":"basics","title":"ORDER BY, LIMIT and OFFSET"},{"slug":"distinct","track":"basics","title":"DISTINCT"},{"slug":"expressions","track":"basics","title":"CASE, string and date functions"},{"slug":"inner-join","track":"joins","title":"INNER JOIN"},{"slug":"left-join","track":"joins","title":"LEFT JOIN and the anti-join"},{"slug":"full-cross","track":"joins","title":"FULL OUTER JOIN and CROSS JOIN"},{"slug":"self-join","track":"joins","title":"Self join"},{"slug":"join-cardinality","track":"joins","title":"Join cardinality and row explosion"},{"slug":"set-ops","track":"joins","title":"UNION, INTERSECT and EXCEPT"},{"slug":"aggregates","track":"agg","title":"Aggregate functions"},{"slug":"group-by","track":"agg","title":"GROUP BY"},{"slug":"having","track":"agg","title":"HAVING vs WHERE"},{"slug":"conditional-agg","track":"agg","title":"Conditional aggregation and pivots"},{"slug":"subqueries","track":"sub","title":"Subqueries: scalar, IN and derived tables"},{"slug":"exists","track":"sub","title":"Correlated subqueries, EXISTS and NOT EXISTS"},{"slug":"ctes","track":"sub","title":"CTEs: WITH"},{"slug":"recursive","track":"sub","title":"Recursive CTEs"},{"slug":"window-basics","track":"win","title":"Window functions: OVER and PARTITION BY"},{"slug":"ranking","track":"win","title":"ROW_NUMBER, RANK, DENSE_RANK and top-N per group"},{"slug":"running-totals","track":"win","title":"Running totals and frames"},{"slug":"lag-lead","track":"win","title":"LAG and LEAD"},{"slug":"ntile-percentiles","track":"win","title":"NTILE, FIRST_VALUE and percentiles"},{"slug":"ddl","track":"design","title":"Creating tables: keys and constraints"},{"slug":"dml","track":"design","title":"INSERT, UPDATE, DELETE and UPSERT"},{"slug":"normalization","track":"design","title":"Normalization (1NF to 3NF)"},{"slug":"relationships","track":"design","title":"Relationships: 1:1, 1:N and M:N"},{"slug":"indexes","track":"perf","title":"Indexes and B-trees"},{"slug":"explain","track":"perf","title":"Reading query plans and sargable queries"},{"slug":"transactions","track":"perf","title":"Transactions and ACID"},{"slug":"isolation","track":"perf","title":"Isolation levels and concurrency anomalies"},{"slug":"nth-highest","track":"classic","title":"Nth highest value"},{"slug":"duplicates","track":"classic","title":"Finding and removing duplicates"},{"slug":"gaps-islands","track":"classic","title":"Gaps and islands: streaks"},{"slug":"median","track":"classic","title":"Median without a median function"},{"slug":"retention","track":"classic","title":"Retention and cohorts"}],"hldc":[{"slug":"scaling","title":"Scaling basics"},{"slug":"load-balancing","title":"Load balancing"},{"slug":"caching","title":"Caching"},{"slug":"databases","title":"Databases: SQL or NoSQL"},{"slug":"replication","title":"Replication"},{"slug":"sharding","title":"Sharding (partitioning)"},{"slug":"consistent-hashing","title":"Consistent hashing"},{"slug":"cap","title":"CAP, PACELC and consistency"},{"slug":"indexes","title":"Indexes and storage engines"},{"slug":"queues","title":"Message queues and streams"},{"slug":"async-outbox","title":"Async work and the outbox pattern"},{"slug":"rate-limiting","title":"Rate limiting"},{"slug":"api-design","title":"API design"},{"slug":"unique-ids","title":"Unique ID generation"},{"slug":"search","title":"Search and the inverted index"},{"slug":"blob-storage","title":"Blob (object) storage"},{"slug":"observability","title":"Observability"},{"slug":"reliability","title":"Reliability patterns"},{"slug":"microservices","title":"Microservices or monolith"},{"slug":"two-phase-commit","title":"Distributed transactions and two-phase commit"},{"slug":"saga","title":"Saga: choreography vs orchestration"},{"slug":"cqrs","title":"CQRS: separate read and write models"},{"slug":"event-sourcing","title":"Event sourcing"},{"slug":"api-gateway","title":"API gateway and backends for frontends"},{"slug":"service-discovery","title":"Service discovery"},{"slug":"service-mesh","title":"Sidecar and service mesh"},{"slug":"strangler-fig","title":"Strangler fig and anti-corruption layer"}],"hldd":[{"slug":"url-shortener","title":"URL shortener"},{"slug":"rate-limiter","title":"Rate limiter"},{"slug":"key-value-store","title":"Distributed key-value store"},{"slug":"distributed-cache","title":"Distributed cache"},{"slug":"notifications","title":"Notification system"},{"slug":"news-feed","title":"News feed"},{"slug":"chat","title":"Chat (WhatsApp / Messenger)"},{"slug":"typeahead","title":"Typeahead / autocomplete"},{"slug":"web-crawler","title":"Web crawler"},{"slug":"video-streaming","title":"Video streaming (YouTube)"},{"slug":"ride-matching","title":"Ride matching (Uber)"},{"slug":"ticket-booking","title":"Ticket booking and payments"}],"lldb":[{"slug":"oop-pillars","title":"The four pillars of OOP"},{"slug":"srp","title":"Single Responsibility principle"},{"slug":"ocp","title":"Open/Closed principle"},{"slug":"lsp","title":"Liskov Substitution principle"},{"slug":"isp","title":"Interface Segregation principle"},{"slug":"dip","title":"Dependency Inversion principle"},{"slug":"composition","title":"Composition vs inheritance"},{"slug":"uml","title":"Reading UML class diagrams"},{"slug":"concurrency","title":"Concurrency basics for LLD"}],"lldp":[{"slug":"singleton","title":"Singleton"},{"slug":"factory-method","title":"Factory Method"},{"slug":"abstract-factory","title":"Abstract Factory"},{"slug":"builder","title":"Builder"},{"slug":"prototype","title":"Prototype"},{"slug":"adapter","title":"Adapter"},{"slug":"decorator","title":"Decorator"},{"slug":"facade","title":"Facade"},{"slug":"proxy","title":"Proxy"},{"slug":"composite","title":"Composite"},{"slug":"strategy","title":"Strategy"},{"slug":"observer","title":"Observer"},{"slug":"command","title":"Command"},{"slug":"state","title":"State"},{"slug":"template-method","title":"Template Method"},{"slug":"chain-of-responsibility","title":"Chain of Responsibility"}],"lldd":[{"slug":"parking-lot","title":"Parking lot"},{"slug":"elevator","title":"Elevator system"},{"slug":"vending-machine","title":"Vending machine"},{"slug":"movie-booking","title":"Movie ticket booking (BookMyShow)"},{"slug":"splitwise","title":"Expense sharing (Splitwise)"},{"slug":"chess","title":"Chess game"},{"slug":"lru-cache","title":"LRU cache"},{"slug":"logger","title":"Logging framework"},{"slug":"atm","title":"ATM"},{"slug":"library","title":"Library management"},{"slug":"snake-ladder","title":"Snake and ladder"},{"slug":"food-delivery","title":"Food delivery (Swiggy / Zomato)"}],"dsa":[{"slug":"two-pointers","title":"Two pointers","probs":["167 Two Sum II, 125 Valid Palindrome, 344 Reverse String, 11 Container With Most Water, 680 Valid Palindrome II","26 Remove Duplicates, 27 Remove Element, 283 Move Zeroes, 80 Remove Duplicates II","141 Linked List Cycle, 876 Middle of the Linked List, 19 Remove Nth Node From End, 142 Linked List Cycle II, 234 Palindrome Linked List","392 Is Subsequence, 21 Merge Two Sorted Lists, 349 / 350 Intersection of Arrays, 844 Backspace String Compare","15 3Sum, 16 3Sum Closest, 18 4Sum, 259 3Sum Smaller","75 Sort Colors, 905 Sort Array By Parity, 2161 Partition Array by Pivot","88 Merge Sorted Array, 977 Squares of a Sorted Array, 415 Add Strings, 67 Add Binary"]},{"slug":"sliding-window","title":"Sliding window","probs":["643 Maximum Average Subarray I, 1456 Max Vowels in a Substring, 2090 K Radius Averages, 438 Find All Anagrams","3 Longest Substring Without Repeating Characters, 1004 Max Consecutive Ones III, 904 Fruit Into Baskets, 424 Longest Repeating Character Replacement","209 Minimum Size Subarray Sum, 76 Minimum Window Substring, 1234 Replace the Substring for Balanced String","438 Find All Anagrams in a String, 567 Permutation in String, 424 Longest Repeating Character Replacement"]},{"slug":"prefix-sum","title":"Prefix sum","probs":["303 Range Sum Query, 1480 Running Sum of 1d Array, 724 Find Pivot Index, 1991 Find the Middle Index","560 Subarray Sum Equals K, 974 Subarray Sums Divisible by K, 525 Contiguous Array, 523 Continuous Subarray Sum","304 Range Sum Query 2D, 1314 Matrix Block Sum, 238 Product of Array Except Self (1D cousin)"]},{"slug":"hashing","title":"Hashing (HashMap and HashSet)","probs":["1 Two Sum, 217 Contains Duplicate, 219 Contains Duplicate II, 202 Happy Number","242 Valid Anagram, 387 First Unique Character, 383 Ransom Note, 169 Majority Element, 451 Sort Characters By Frequency","49 Group Anagrams, 249 Group Shifted Strings, 2273 Find Resultant Array After Removing Anagrams","128 Longest Consecutive Sequence, 349 Intersection of Two Arrays, 448 Find All Numbers Disappeared"]},{"slug":"binary-search","title":"Binary search","probs":["704 Binary Search, 374 Guess Number Higher or Lower, 74 Search a 2D Matrix, 69 Sqrt(x)","35 Search Insert Position, 278 First Bad Version, 34 Find First and Last Position, 744 Find Smallest Letter Greater Than Target","875 Koko Eating Bananas, 1011 Capacity To Ship Packages, 410 Split Array Largest Sum, 1482 Minimum Days to Make Bouquets","33 Search in Rotated Sorted Array, 153 Find Minimum in Rotated Sorted Array, 162 Find Peak Element"]},{"slug":"stack","title":"Stack and monotonic stack","probs":["20 Valid Parentheses, 1047 Remove All Adjacent Duplicates, 150 Evaluate Reverse Polish Notation, 155 Min Stack, 71 Simplify Path","739 Daily Temperatures, 496 Next Greater Element I, 503 Next Greater Element II, 901 Online Stock Span, 84 Largest Rectangle in Histogram","394 Decode String, 224 Basic Calculator, 227 Basic Calculator II, 71 Simplify Path","239 Sliding Window Maximum, 1438 Longest Subarray With Abs Diff ≤ Limit, 862 Shortest Subarray with Sum at Least K"]},{"slug":"linked-list","title":"Linked list","probs":["203 Remove Linked List Elements, 21 Merge Two Sorted Lists, 86 Partition List, 2 Add Two Numbers, 82 Remove Duplicates II","206 Reverse Linked List, 92 Reverse Linked List II, 25 Reverse Nodes in k-Group, 24 Swap Nodes in Pairs","234 Palindrome Linked List, 143 Reorder List, 142 Linked List Cycle II, 2095 Delete the Middle Node","160 Intersection of Two Linked Lists, 138 Copy List with Random Pointer, 148 Sort List, 23 Merge k Sorted Lists"]},{"slug":"heap","title":"Heap / priority queue (top K)","probs":["215 Kth Largest Element in an Array, 347 Top K Frequent Elements, 973 K Closest Points to Origin, 703 Kth Largest Element in a Stream","23 Merge k Sorted Lists, 378 Kth Smallest Element in a Sorted Matrix, 373 Find K Pairs with Smallest Sums, 632 Smallest Range Covering K Lists","295 Find Median from Data Stream, 480 Sliding Window Median, 502 IPO","253 Meeting Rooms II, 621 Task Scheduler, 1834 Single-Threaded CPU, 1642 Furthest Building You Can Reach"]},{"slug":"intervals","title":"Intervals","probs":["56 Merge Intervals, 57 Insert Interval, 228 Summary Ranges, 986 Interval List Intersections","435 Non-overlapping Intervals, 452 Minimum Number of Arrows to Burst Balloons, 646 Maximum Length of Pair Chain","253 Meeting Rooms II, 1094 Car Pooling, 1109 Corporate Flight Bookings, 252 Meeting Rooms"]},{"slug":"trees","title":"Binary trees (DFS and BFS)","probs":["104 Maximum Depth, 100 Same Tree, 226 Invert Binary Tree, 101 Symmetric Tree, 110 Balanced Binary Tree, 543 Diameter","112 Path Sum, 257 Binary Tree Paths, 1448 Count Good Nodes, 129 Sum Root to Leaf Numbers, 113 Path Sum II","102 Binary Tree Level Order Traversal, 199 Right Side View, 111 Minimum Depth, 103 Zigzag Level Order, 637 Average of Levels","98 Validate BST, 230 Kth Smallest in a BST, 235 LCA of a BST, 236 LCA of a Binary Tree, 700 Search in a BST, 108 Sorted Array to BST"]},{"slug":"graphs","title":"Graphs (BFS, DFS, topological sort)","probs":["200 Number of Islands, 695 Max Area of Island, 733 Flood Fill, 994 Rotting Oranges, 1091 Shortest Path in Binary Matrix, 130 Surrounded Regions","547 Number of Provinces, 1971 Find if Path Exists, 133 Clone Graph, 785 Is Graph Bipartite, 841 Keys and Rooms, 323 Connected Components","207 Course Schedule, 210 Course Schedule II, 269 Alien Dictionary, 1136 Parallel Courses, 802 Find Eventual Safe States","743 Network Delay Time, 1631 Path With Minimum Effort, 787 Cheapest Flights, 684 Redundant Connection, 1584 Min Cost to Connect All Points"]},{"slug":"backtracking","title":"Backtracking","probs":["78 Subsets, 77 Combinations, 39 Combination Sum, 17 Letter Combinations of a Phone Number, 216 Combination Sum III","46 Permutations, 47 Permutations II, 784 Letter Case Permutation, 22 Generate Parentheses","90 Subsets II, 40 Combination Sum II, 47 Permutations II","79 Word Search, 51 N-Queens, 131 Palindrome Partitioning, 37 Sudoku Solver, 93 Restore IP Addresses"]},{"slug":"dp","title":"Dynamic programming","probs":["70 Climbing Stairs, 198 House Robber, 322 Coin Change, 139 Word Break, 300 Longest Increasing Subsequence, 91 Decode Ways","62 Unique Paths, 64 Minimum Path Sum, 63 Unique Paths II, 221 Maximal Square, 120 Triangle","1143 Longest Common Subsequence, 72 Edit Distance, 583 Delete Operation for Two Strings, 516 Longest Palindromic Subsequence, 115 Distinct Subsequences","416 Partition Equal Subset Sum, 494 Target Sum, 518 Coin Change II, 1049 Last Stone Weight II, 474 Ones and Zeroes"]},{"slug":"greedy","title":"Greedy","probs":["55 Jump Game, 53 Maximum Subarray, 121 Best Time to Buy and Sell Stock, 122 Best Time II, 134 Gas Station, 45 Jump Game II","455 Assign Cookies, 881 Boats to Save People, 1029 Two City Scheduling, 179 Largest Number, 1710 Maximum Units on a Truck","763 Partition Labels, 621 Task Scheduler, 846 Hand of Straights, 678 Valid Parenthesis String, 1899 Merge Triplets"]}]};
+
+/* ---- goal settings ---- */
+var START = '2026-11-07', P1END = '2027-02-28', P2END = '2027-05-01';
+var PICK = {
+  'two-pointers':[167,125,11,283,15,75,88],
+  'sliding-window':[643,3,1004,424,567,76],
+  'prefix-sum':[724,560,525,238],
+  'hashing':[1,217,242,387,169,49,128],
+  'binary-search':[704,35,34,74,875,33,153],
+  'stack':[20,155,150,739,496,394,84],
+  'linked-list':[206,21,2,92,143,160,138],
+  'heap':[215,347,973,703,295,621],
+  'intervals':[56,57,435,253],
+  'trees':[104,226,100,543,102,199,98,230,236,112],
+  'graphs':[200,695,994,133,547,207,210,743,684],
+  'backtracking':[78,39,46,22,79],
+  'dp':[70,198,322,139,300,62,1143,416],
+  'greedy':[53,121,55]
+};
+/* the 40 to re-solve in phase 2 */
+var MUST = [1,167,15,11,3,76,424,560,238,49,128,704,33,875,20,739,84,206,21,143,138,215,347,295,56,253,104,102,98,236,200,994,207,133,78,46,70,322,1143,300];
+var LD_ORDER = ['parking-lot','lru-cache','splitwise','elevator','vending-machine','movie-booking','logger','atm','food-delivery','library','chess','snake-ladder'];
+var HD1 = ['url-shortener','rate-limiter','notifications','chat','news-feed','ticket-booking'];
+var HD2 = ['key-value-store','distributed-cache','typeahead','web-crawler','video-streaming','ride-matching'];
+var SUN_PREP = [
+  { subj:'lld', title:'How to approach an LLD interview', link:'lld/approach.html', note:'Requirements, entities, class diagram, then code. Read once, you will use it every design.' },
+  { subj:'hld', title:'How to approach an HLD interview', link:'hld/approach.html', note:'The step order for a 45-minute system design round.' },
+  { subj:'hld', title:'Back-of-envelope estimation', link:'hld/estimate.html', note:'QPS, storage and bandwidth maths.' },
+  { subj:'prep', title:'Draft 5 STAR stories', note:'Metaspace leak fix (5x throughput, 60% less memory), API-to-MCP platform, Angular v5 to v18, BDD test suite (30% faster regression), 99% uptime on .NET. Under 2 minutes each, said out loud.' },
+  { subj:'prep', title:'Update resume, LinkedIn and Naukri', note:'Two resume versions: Java backend and AI engineer. Refresh Naukri every 2 to 3 days from now on.' }
+];
+var P2_SUN = [
+  { title:'STAR stories: record and refine', note:'Record all 5 stories. Cut each to under 2 minutes. Prepare the follow-up questions for the Metaspace fix.' },
+  { title:'GenAI design: RAG pipeline', note:'Chunking, embeddings, vector store (pgvector), retrieval, re-ranking, evaluation. Use your RAG and Spring AI projects.' },
+  { title:'GenAI design: MCP and agents', note:'API-to-MCP platform end to end; LangGraph agent with guardrails, HITL and risk threshold (order agent).' },
+  { title:'Company prep: interview loops', note:'For each active company: rounds, past questions (LeetCode discuss, Glassdoor), and why you want to join.' },
+  { title:'Mock interview with a peer', note:'One DSA problem plus one design question, 60 minutes, with feedback. Pramp or a friend.' },
+  { title:'Negotiation prep', note:'Market range 18 to 24 LPA for your profile. Practice: expected CTC, competing offer, joining bonus to cover forfeited bonus.' },
+  { title:'Behavioural round practice', note:'Conflict, failure, ownership, tight deadline, disagreeing with a lead. Map each to a real story.' },
+  { title:'Mock interview with a peer', note:'Full loop: 45 min DSA plus 45 min LLD or HLD. Note what to fix this week.' }
+];
+var MS = {
+  '2026-12-12':{ title:'Practice interview 1', note:'Any company you do not care about. Goal: feel the format, not the offer.' },
+  '2026-12-19':{ title:'Practice interview 2', note:'Note the questions you could not answer and add them to Friday revision.' },
+  '2027-01-25':{ title:'Start applying', note:'Referrals first, then direct. 10 to 15 targeted applications a week. Tier C first, then Tier B, then Tier A.' },
+  '2027-02-28':{ title:'Appraisal letter and bonus credited', note:'Quote the revised CTC from now on. Keep the letter as proof. Phase 1 ends today.' },
+  '2027-03-31':{ title:'Revised salary credited: resign', note:'Resign only after the salary and bonus are in your account and the new offer letter is signed. Check the bonus clawback clause first.' },
+  '2027-05-01':{ title:'End of plan', note:'Offer signed, serving notice. Keep 3 problems a week going until you join.' }
+};
+
+var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var SUBJ = {
+  dsa:{name:'DSA Patterns'}, java:{name:'Java Deep Dive'}, sql:{name:'SQL Deep Dive'},
+  hld:{name:'HLD System Design'}, lld:{name:'LLD Object Design'}, prep:{name:'Interview prep'}
+};
+
+/* storage */
+function get(k, d){ try{ var v = localStorage.getItem('goal:' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }
+function set(k, v){ try{ localStorage.setItem('goal:' + k, JSON.stringify(v)); }catch(e){} }
+function del(k){ try{ localStorage.removeItem('goal:' + k); }catch(e){} }
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function href(dir, page, q, slug){ return dir + '/' + page + (q ? '?' + q + '=' + encodeURIComponent(slug) : ''); }
+function lc(x){ return 'https://leetcode.com/problemset/?search=' + encodeURIComponent(x.replace(/^[\d\s\/]+/, '')); }
+function ymd(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function parse(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function fmt(d){ return d.getDate() + ' ' + MON[d.getMonth()]; }
+function hrs(h){ return h + ' hr'; }
+
+/* split into about-n groups inside each track, sizes as even as possible */
+function groupEven(list, n, key){
+  var out = [], tracks = [];
+  list.forEach(function(x){ var k = key ? x[key] : ''; if (!tracks.length || tracks[tracks.length-1].k !== k) tracks.push({k:k, items:[]}); tracks[tracks.length-1].items.push(x); });
+  tracks.forEach(function(t){
+    var len = t.items.length, g = Math.max(1, Math.round(len / n)), base = Math.floor(len / g), extra = len % g, i = 0;
+    for (var j = 0; j < g; j++){ var sz = base + (j < extra ? 1 : 0); out.push(t.items.slice(i, i + sz)); i += sz; }
+  });
+  return out;
+}
+function bySlug(list){ var m = {}; list.forEach(function(x){ m[x.slug] = x; }); return m; }
+
+/* problems: pattern -> picked problems */
+var PROB = {}, PAT = {}, P90 = [];
+D.dsa.forEach(function(p){
+  var all = {};
+  p.probs.join(', ').split(', ').forEach(function(x){ var n = parseInt(x, 10); if (!(n in all)) all[n] = x; });
+  PAT[p.slug] = p;
+  (PICK[p.slug] || []).forEach(function(n){
+    if (!all[n]) throw new Error('Problem ' + n + ' missing from ' + p.slug);
+    PROB[n] = { n:n, t:all[n].replace(/\s*\(.*\)$/, ''), pat:p.slug };
+    P90.push(n);
+  });
+});
+
+/* lanes of sessions */
+function buildLanes(){
+  var lessons = function(subj, dir, prefix, groups, page, q, label){
+    return groups.map(function(g, i){
+      return { id:prefix + i, subj:subj, hrs:1,
+        title:label ? label(g) : (g.length === 1 ? g[0].title : g.length + ' lessons'),
+        link:g.length === 1 ? href(dir, page, q, g[0].slug) : null,
+        items:g.length > 1 ? g.map(function(x){ return { t:x.title, h:href(dir, page, q, x.slug) }; }) : null };
+    });
+  };
+  var track = function(names){ return function(g){ return names[g[0].track] || 'Lessons'; }; };
+  var J = lessons('java', 'java', 'java', groupEven(D.java, 3, 'track'), 'lesson.html', 'l',
+    track({ basics:'Basics', oop:'OOP', core:'Core APIs and collections', func:'Lambdas and streams', conc:'Concurrency', jvm:'JVM and modern Java' }));
+  var S = lessons('sql', 'sql', 'sql', groupEven(D.sql, 3, 'track'), 'lesson.html', 'l',
+    track({ basics:'Basics', joins:'Joins', agg:'Aggregation', sub:'Subqueries and CTEs', win:'Window functions', design:'Schema design', perf:'Indexes and transactions', classic:'Classic interview queries' }));
+  var L = lessons('lld', 'lld', 'lldb', groupEven(D.lldb, 3), 'basics.html', 'b', function(){ return 'Basics'; })
+    .concat(lessons('lld', 'lld', 'lldp', groupEven(D.lldp, 2), 'pattern.html', 'p', function(){ return 'Patterns'; }));
+  var H = lessons('hld', 'hld', 'hldc', groupEven(D.hldc, 2), 'concept.html', 'c', function(){ return 'Concepts'; });
+  var lldd = bySlug(D.lldd), hldd = bySlug(D.hldd);
+  var LD = LD_ORDER.map(function(s){ return { id:'lldd-' + s, subj:'lld', hrs:1, title:'Design: ' + lldd[s].title, link:href('lld', 'design.html', 'd', s), note:'Requirements, classes, then code the core in Java.' }; });
+  var design = function(s){ return { id:'hldd-' + s, subj:'hld', hrs:1, title:'Design: ' + hldd[s].title, link:href('hld', 'design.html', 'd', s), note:'Requirements, estimate, API, data model, diagram, bottlenecks.' }; };
+  var HDa = HD1.map(design), HDb = HD2.map(design);
+  var W = [];
+  D.dsa.forEach(function(p){
+    var picks = PICK[p.slug], g = Math.ceil(picks.length / 4), base = Math.floor(picks.length / g), extra = picks.length % g, i = 0;
+    var h = href('dsa', 'pattern.html', 'p', p.slug);
+    W.push({ id:'dsa-' + p.slug + '-learn', subj:'dsa', hrs:1, title:p.title + ' · learn', link:h, note:'Read the pattern, watch it run, do the drills.' });
+    for (var j = 0; j < g; j++){
+      var sz = base + (j < extra ? 1 : 0);
+      W.push({ id:'dsa-' + p.slug + '-g' + (j + 1), subj:'dsa', hrs:2, title:p.title + ' · problems ' + (j + 1) + '/' + g, link:h, probs:picks.slice(i, i + sz) });
+      i += sz;
+    }
+  });
+  return { J:J, S:S, L:L, H:H, LD:LD, HD:HDa, HD2:HDb, W:W, M:MUST.slice() };
+}
+
+/* place sessions on dates */
+function schedule(){
+  var L = buildLanes(), pos = {}, weeks = [], wk = null;
+  Object.keys(L).forEach(function(k){ pos[k] = 0; });
+  var has = function(k){ return pos[k] < L[k].length; };
+  var take = function(k){ return has(k) ? L[k][pos[k]++] : null; };
+  var cyc = { ld:0, hd:0, mix:0 }, sunPrep = 0, sunAlt = 0, p2Sun = 0, wkProbs = [], lastProbs = [], spill = null;
+  var allLD = LD_ORDER.map(function(s){ return bySlug(D.lldd)[s]; }), allHD = HD1.concat(HD2).map(function(s){ return bySlug(D.hldd)[s]; });
+  var mix = function(n){ var out = []; for (var i = 0; i < n; i++) out.push(MUST[cyc.mix++ % MUST.length]); return out; };
+  var probItems = function(list){ return list.map(function(n){ return { t:PROB[n].t, h:lc(PROB[n].t) }; }); };
+  var fill = function(key, subj, hours, title, link, note, extra){ var s = { id:'f-' + key, subj:subj, hrs:hours, title:title, link:link, note:note, practice:true }; if (extra) for (var k in extra) s[k] = extra[k]; return s; };
+
+  var d = parse(START), end = parse(P2END), p1end = parse(P1END);
+  while (d <= end){
+    var key = ymd(d), dow = d.getDay(), ph = d <= p1end ? 1 : 2, rows = [];
+    if (!wk || dow === 1){
+      var from = new Date(d); from.setDate(from.getDate() - ((dow + 6) % 7));
+      var to = new Date(from); to.setDate(to.getDate() + 6);
+      wk = { from:from < d ? new Date(d) : from, to:to > end ? new Date(end) : to, phase:ph, rows:[] }; weeks.push(wk);
+    }
+    if (MS[key]) rows.push({ id:'ms-' + key, subj:'prep', hrs:0, ms:true, title:MS[key].title, note:MS[key].note });
+
+    var dsaBlocks = function(cap){
+      while (has('W') && L.W[pos.W].hrs <= cap){ var s = take('W'); cap -= s.hrs; rows.push(s); if (s.probs) wkProbs = wkProbs.concat(s.probs); }
+      if (cap > 0){
+        if (has('W') || pos.W === 0) rows.push(fill('rs-' + key, 'dsa', cap, 'Re-solve this week’s problems', 'dsa/practice.html', 'Pick the ones you struggled with. No peeking at old code.'));
+        else rows.push(fill('mx-' + key, 'dsa', cap, 'Timed mixed set', null, (cap >= 2 ? '45 minutes per problem, as in an interview. ' : '') + 'Say your approach out loud before coding.', { items:probItems(mix(cap >= 2 ? 3 : 2)) }));
+      }
+    };
+
+    if (ph === 1){
+      if (dow === 1) rows.push(take('J') || fill('java-' + key, 'java', 1, 'Java practice', 'java/practice.html', 'Mixed drills from the whole course.'));
+      else if (dow === 2) rows.push(take('S') || fill('sql-' + key, 'sql', 1, 'SQL practice', 'sql/practice.html', 'Mixed drills. Use the playground for anything you get wrong.'));
+      else if (dow === 3) rows.push(take('L') || take('LD') || fill('lld-' + key, 'lld', 1, 'LLD practice', 'lld/practice.html', 'Mixed drills.'));
+      else if (dow === 4) rows.push(take('H') || take('HD') || fill('hld-' + key, 'hld', 1, 'HLD practice', 'hld/practice.html', 'Mixed drills.'));
+      else if (dow === 5){
+        var rp = lastProbs.length > 3 ? [lastProbs[0], lastProbs[Math.floor(lastProbs.length / 2)], lastProbs[lastProbs.length - 1]] : lastProbs;
+        rows.push(rp.length
+          ? fill('fri-' + key, 'dsa', 1, 'Re-solve from last weekend', null, 'Without looking. 20 minutes each.', { items:probItems(rp) })
+          : fill('fri-' + key, 'dsa', 1, 'Re-solve: mixed', null, 'Without looking. 20 minutes each.', { items:probItems(mix(3)) }));
+      }
+      else if (dow === 6) dsaBlocks(3);
+      else if (dow === 0){
+        dsaBlocks(2);
+        if (sunPrep < SUN_PREP.length){ var sp = SUN_PREP[sunPrep++]; rows.push({ id:'sun-' + sunPrep, subj:sp.subj, hrs:1, title:sp.title, link:sp.link, note:sp.note }); }
+        else {
+          var order = sunAlt++ % 2 === 0 ? ['LD', 'HD'] : ['HD', 'LD'];
+          rows.push(take(order[0]) || take(order[1]) || fill('des-' + key, 'lld', 1, 'LLD practice', 'lld/practice.html', 'Mixed drills.'));
+        }
+      }
+      if (key === P1END){
+        var left = [['J','Java'],['S','SQL'],['L','LLD basics and patterns'],['H','HLD concepts'],['W','DSA'],['LD','LLD designs'],['HD','HLD designs']]
+          .filter(function(x){ return has(x[0]); }).map(function(x){ return x[1] + ' (' + (L[x[0]].length - pos[x[0]]) + ' left)'; });
+        spill = left.length ? left : null;
+      }
+    } else {
+      if (dow === 1) rows.push(take('J') || fill('java-' + key, 'java', 1, 'Java revision: concurrency and JVM', 'java/practice.html', 'Threads, executors, locks, GC, class loading. Tie answers to the Metaspace story.'));
+      else if (dow === 2) rows.push(take('S') || fill('sql-' + key, 'sql', 1, 'SQL practice', 'sql/practice.html', 'Window functions, joins and nth-highest style questions under time.'));
+      else if (dow === 3){
+        var ld = allLD[cyc.ld++ % allLD.length];
+        rows.push(take('L') || take('LD') || fill('lld-' + key, 'lld', 1, 'Timed redo: ' + ld.title, href('lld', 'design.html', 'd', ld.slug), '45 minutes on paper or IDE, then compare with the page.'));
+      }
+      else if (dow === 4){
+        var hd = allHD[cyc.hd % allHD.length];
+        var s4 = take('H') || take('HD') || take('HD2');
+        if (!s4){ cyc.hd++; s4 = fill('hld-' + key, 'hld', 1, 'Timed mock: ' + hd.title, href('hld', 'design.html', 'd', hd.slug), '45 minutes on the whiteboard, then compare.'); }
+        rows.push(s4);
+      }
+      else if (dow === 5){
+        var m = []; while (m.length < 3 && has('M')) m.push(take('M'));
+        rows.push(m.length
+          ? fill('fri-' + key, 'dsa', 1, 'Must-know re-solve', null, 'From the 40 must-know problems. 20 minutes each, no peeking.', { items:probItems(m) })
+          : fill('fri-' + key, 'dsa', 1, 'Timed mixed set', null, 'Two problems, 25 minutes each.', { items:probItems(mix(2)) }));
+      }
+      else if (dow === 6){
+        if (has('W')) dsaBlocks(3);
+        else {
+          var m2 = []; while (m2.length < 2 && has('M')) m2.push(take('M'));
+          if (!m2.length) m2 = mix(2);
+          rows.push(fill('mock-' + key, 'dsa', 1.5, 'Timed DSA mock', null, 'Two problems in 45 minutes. Talk through the approach first, then code, then test.', { items:probItems(m2) }));
+          var hm = allHD[cyc.hd++ % allHD.length];
+          rows.push(fill('hmock-' + key, 'hld', 1.5, 'HLD mock: ' + hm.title, 'hld/approach.html', 'Use the approach steps on a blank board, 45 minutes. Then open the design page and compare.'));
+        }
+      }
+      else if (dow === 0){
+        var ps = P2_SUN[p2Sun++ % P2_SUN.length];
+        rows.push({ id:'p2sun-' + p2Sun, subj:'prep', hrs:3, title:ps.title, note:ps.note });
+      }
+    }
+    if (dow === 0){ lastProbs = wkProbs; wkProbs = []; }
+    rows.forEach(function(s){ wk.rows.push({ s:s, date:new Date(d) }); });
+    d.setDate(d.getDate() + 1);
+  }
+  weeks.forEach(function(w, i){ w.n = i + 1; });
+  return { weeks:weeks, spill:spill };
+}
+
+/* UI */
+var $ = function(id){ return document.getElementById(id); };
+var filter = 'all', done = get('done', {}), plan = schedule();
+
+function rowDone(s){ return s.probs ? s.probs.every(function(n){ return done['p' + n]; }) : !!done[s.id]; }
+
+function render(){
+  var today = ymd(new Date()), html = [], firstToday = null, lastPhase = 0;
+  plan.weeks.forEach(function(w){
+    var rows = w.rows.filter(function(r){
+      if (filter !== 'all' && r.s.subj !== filter) return false;
+      if ($('hideDone').checked && rowDone(r.s)) return false;
+      return true;
+    });
+    if (w.phase !== lastPhase){
+      lastPhase = w.phase;
+      html.push(w.phase === 1
+        ? '<h2 class="phase">Phase 1 · Learn <span>7 Nov – 28 Feb</span></h2><p class="phase-note">Cover everything once: 90 problems, Java, SQL, LLD and HLD. Start applying from 25 Jan.</p>'
+        : '<h2 class="phase">Phase 2 · Interview mode <span>1 Mar – 1 May</span></h2><p class="phase-note">Final rounds, offers, negotiation. Timed mocks, must-know re-solves and the remaining HLD designs.</p>');
+    }
+    if (!rows.length) return;
+    var wDone = w.rows.filter(function(r){ return rowDone(r.s); }).length;
+    var wHrs = w.rows.reduce(function(a, r){ return a + r.s.hrs; }, 0);
+    html.push('<section class="week" id="w' + w.n + '"><h3>Week ' + w.n + ' <span>' + fmt(w.from) + ' – ' + fmt(w.to) + ' · ' + wHrs + ' hr · ' + wDone + '/' + w.rows.length + ' done</span></h3>');
+    rows.forEach(function(r){
+      var s = r.s, key = ymd(r.date), isDone = rowDone(s);
+      var cls = 'row' + (s.ms ? ' ms' : '') + (isDone ? ' done' : '') + (key === today ? ' today' : '') + (!isDone && key < today ? ' late' : '');
+      var rid = 'r-' + s.id + '-' + key;
+      if (key === today && !firstToday) firstToday = rid;
+      var body = '<span class="tag" style="--c:var(--' + (s.ms ? 'warn' : s.practice ? 'prac' : s.subj === 'prep' ? 'warn' : s.subj) + ')">' + (s.ms ? 'MILESTONE' : s.subj.toUpperCase()) + '</span>';
+      body += s.link ? '<a class="t" href="' + s.link + '">' + esc(s.title) + '</a>' : '<span class="t">' + esc(s.title) + '</span>';
+      if (s.probs){
+        body += '<ul class="probs">' + s.probs.map(function(n){
+          var p = PROB[n], pd = !!done['p' + n];
+          return '<li' + (pd ? ' class="pd"' : '') + '><input type="checkbox" data-id="p' + n + '"' + (pd ? ' checked' : '') + ' aria-label="Solved: ' + esc(p.t) + '"><a href="' + lc(p.t) + '">' + esc(p.t) + '</a></li>';
+        }).join('') + '</ul>';
+      } else if (s.items){
+        body += '<ul>' + s.items.map(function(it){ return '<li><a href="' + it.h + '">' + esc(it.t) + '</a></li>'; }).join('') + '</ul>';
+      }
+      if (s.note) body += '<div class="p">' + esc(s.note) + '</div>';
+      var box = s.probs ? '<span></span>' : '<input type="checkbox" data-id="' + s.id + '"' + (isDone ? ' checked' : '') + ' aria-label="Done: ' + esc(s.title) + '">';
+      html.push('<div class="' + cls + '" id="' + rid + '">' + box +
+        '<div class="when"><b>' + DAYS[r.date.getDay()] + ' ' + fmt(r.date) + '</b>' + (s.ms ? 'milestone' : hrs(s.hrs)) + '</div><div class="what">' + body + '</div></div>');
+    });
+    html.push('</section>');
+  });
+  $('plan').innerHTML = html.join('') || '<div class="empty">Nothing to show with this filter.</div>';
+  $('todayBtn').dataset.target = firstToday || '';
+  stats();
+}
+
+function stats(){
+  var counts = {}, ends = {}, all = 0, allDone = 0;
+  Object.keys(SUBJ).forEach(function(k){ counts[k] = { n:0, d:0 }; });
+  plan.weeks.forEach(function(w){ w.rows.forEach(function(r){
+    var s = r.s; if (s.practice || s.subj === 'dsa') return;
+    var c = counts[s.subj]; c.n++; all++; if (done[s.id]){ c.d++; allDone++; }
+    ends[s.subj] = r.date;
+  }); });
+  plan.weeks.forEach(function(w){ w.rows.forEach(function(r){ if (r.s.probs) ends.dsa = r.date; }); });
+  var pd = P90.filter(function(n){ return done['p' + n]; }).length;
+  counts.dsa = { n:90, d:pd }; all += 90; allDone += pd;
+  var pct = all ? Math.round(allDone * 100 / all) : 0;
+  $('allBar').style.width = pct + '%'; $('allPct').textContent = allDone + '/' + all + ' · ' + pct + '%';
+  $('subjects').innerHTML = Object.keys(SUBJ).map(function(k){
+    var c = counts[k], p = c.n ? Math.round(c.d * 100 / c.n) : 0;
+    var unit = k === 'dsa' ? ' problems' : ' sessions';
+    return '<div class="subj" style="--c:var(--' + (k === 'prep' ? 'warn' : k) + ')"><b>' + SUBJ[k].name + '</b><small>' + c.d + '/' + c.n + unit + ' · ends ' + (ends[k] ? fmt(ends[k]) : '-') + '</small><div class="bar"><i style="width:' + p + '%"></i></div></div>';
+  }).join('') + '<div class="subj" style="--c:var(--acc)"><b>Whole plan</b><small>' + plan.weeks.length + ' weeks · ends 1 May 2027</small><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  if (window.__goalCheck) window.__goalCheck({ counts:counts, all:all });
+}
+
+function countdown(){
+  var t = new Date(); t = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  var days = function(s){ return Math.round((parse(s) - t) / 864e5); };
+  var box = function(s, label){ var n = days(s); return '<div><b>' + (n >= 0 ? n : 0) + '</b><small>' + (n >= 0 ? 'days to ' : 'passed · ') + label + '</small></div>'; };
+  var started = days(START);
+  $('countdown').innerHTML = (started > 0 ? box(START, 'start · 7 Nov') : '') + box(P1END, 'Phase 1 end · 28 Feb') + box('2027-03-31', 'resign · 31 Mar') + box(P2END, 'plan end · 1 May');
+  if (plan.spill){ $('spill').textContent = 'Not finished by 28 Feb: ' + plan.spill.join(', ') + '. These carry into Phase 2.'; $('spill').hidden = false; }
+}
+
+/* events */
+$('plan').addEventListener('change', function(e){
+  var id = e.target.dataset && e.target.dataset.id; if (!id) return;
+  if (e.target.checked) done[id] = 1; else delete done[id];
+  set('done', done);
+  render();
+});
+$('filters').addEventListener('click', function(e){
+  var b = e.target.closest('.chip'); if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+  render();
+});
+$('hideDone').addEventListener('change', render);
+$('todayBtn').addEventListener('click', function(){
+  var t = this.dataset.target, el = t && document.getElementById(t);
+  if (!el){
+    var today = ymd(new Date()), w = plan.weeks.filter(function(w){ return ymd(w.to) >= today; })[0];
+    el = w && document.getElementById('w' + w.n);
+  }
+  if (el) el.scrollIntoView(); else alert('The plan has ended.');
+});
+$('resetProg').addEventListener('click', function(){
+  if (!confirm('Clear every tick on this page? This cannot be undone.')) return;
+  done = {}; del('done'); render();
+});
+$('themeBtn').addEventListener('click', function(){
+  var r = document.documentElement, cur = r.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  var next = cur === 'dark' ? 'light' : 'dark';
+  r.setAttribute('data-theme', next); try{ localStorage.setItem('plan:theme', next); }catch(e){}
+});
+
+countdown(); render();
+})();
+</script>
+</body>
+</html>
