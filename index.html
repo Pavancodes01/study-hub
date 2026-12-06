@@ -9,7 +9,7 @@
 :root{
   --paper:#EEEDF3; --sheet:#FCFCFE; --ink:#1C1A2E; --soft:#5C5A72; --rule:#D9D7E4; --rule2:#B8B5CA;
   --acc:#4338CA; --acc-t:#E4E2FA; --ok:#1E7F5C;
-  --dsa:#C0267A; --java:#4338CA; --sql:#0E7490; --hld:#B4500F; --lld:#1E7F5C;
+  --dsa:#C0267A; --java:#4338CA; --sql:#0E7490; --hld:#B4500F; --lld:#1E7F5C; --rev:#475569;
   --mono:ui-monospace, Menlo, Consolas, monospace;
   --text:"Segoe UI", system-ui, -apple-system, sans-serif;
   color-scheme:light;
@@ -18,14 +18,14 @@
   :root:not([data-theme="light"]){
     --paper:#14131F; --sheet:#1C1A2B; --ink:#E8E6F3; --soft:#A09DB8; --rule:#2C2A40; --rule2:#413E5A;
     --acc:#8E87FF; --acc-t:#27245A; --ok:#5AD6A0;
-    --dsa:#F25DAA; --java:#8E87FF; --sql:#4CC3DD; --hld:#F2A35B; --lld:#5AD6A0;
+    --dsa:#F25DAA; --java:#8E87FF; --sql:#4CC3DD; --hld:#F2A35B; --lld:#5AD6A0; --rev:#B6C2D4;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --paper:#14131F; --sheet:#1C1A2B; --ink:#E8E6F3; --soft:#A09DB8; --rule:#2C2A40; --rule2:#413E5A;
   --acc:#8E87FF; --acc-t:#27245A; --ok:#5AD6A0;
-  --dsa:#F25DAA; --java:#8E87FF; --sql:#4CC3DD; --hld:#F2A35B; --lld:#5AD6A0;
+  --dsa:#F25DAA; --java:#8E87FF; --sql:#4CC3DD; --hld:#F2A35B; --lld:#5AD6A0; --rev:#B6C2D4;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -69,7 +69,7 @@ footer{color:var(--soft);font-size:13px;padding:24px 0 40px}
 </div></header>
 
 <main class="wrap">
-  <p class="lead">Five courses for interview prep. Follow the study plan, or jump straight into a course.</p>
+  <p class="lead">Five courses for interview prep plus a shelf of revision notes. Follow the study plan, or jump straight in.</p>
 
   <a class="plan" href="plan.html">
     <div><b>Study plan</b><span id="planNote">1 hour a day: Java, SQL, HLD and LLD on weekdays, DSA on weekends.</span></div>
@@ -138,6 +138,18 @@ footer{color:var(--soft);font-size:13px;padding:24px 0 40px}
         <a href="lld/practice.html">Drills</a>
       </div>
     </section>
+    <section class="card" style="--c:var(--rev)">
+      <h2><span class="tag">REV</span><a href="revision/index.html">Revision Shelf</a></h2>
+      <p>Cheat sheets, notes and interactive demos for quick revision: Java, Spring, microservices, Angular, DSA.</p>
+      <span class="count" id="revNote">17 notes · 7 shelves</span>
+      <div class="links">
+        <a class="main" href="revision/index.html">Shelf</a>
+        <a href="revision/ncr-atleos-prep.html">NCR prep</a>
+        <a href="revision/java-collections-cheatsheet.html">Java collections</a>
+        <a href="revision/spring-notes.html">Spring</a>
+        <a href="revision/Problems%20list/DSA_Interview_Frequency.html">DSA frequency</a>
+      </div>
+    </section>
   </div>
   <footer>Progress is saved in this browser only.</footer>
 </main>
@@ -148,6 +160,8 @@ footer{color:var(--soft);font-size:13px;padding:24px 0 40px}
     var done = JSON.parse(localStorage.getItem('plan:done') || '{}'), n = Object.keys(done).length;
     if (n) document.getElementById('planNote').textContent = n + ' session' + (n === 1 ? '' : 's') + ' done so far. Pick up where you left off.';
     var g = JSON.parse(localStorage.getItem('goal:done') || '{}'), gp = Object.keys(g).filter(function(k){ return /^p\d+$/.test(k); }).length;
+    var rv = JSON.parse(localStorage.getItem('revision-progress-v1') || '[]');
+    if (rv.length) document.getElementById('revNote').textContent = '17 notes · ' + rv.length + '/17 revised';
     if (Object.keys(g).length) document.getElementById('goalNote').textContent = gp + '/90 DSA problems solved. Phase 1 ends 28 Feb.';
   }catch(e){}
   document.getElementById('themeBtn').addEventListener('click', function(){

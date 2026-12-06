@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3D Logic Gates Visualizer</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --panel: #121a2e;
+    --accent: #4fd1c5;
+    --accent2: #f6ad55;
+    --on: #48bb78;
+    --off: #4a5568;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+  #app { display: flex; height: 100vh; }
+  #canvas-wrap { flex: 1; position: relative; }
+  canvas { display: block; }
+  #sidebar {
+    width: 380px;
+    background: var(--panel);
+    padding: 20px;
+    overflow-y: auto;
+    border-left: 1px solid #1e2a44;
+  }
+  h1 { font-size: 20px; color: var(--accent); margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+  .gate-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .gate-tab {
+    padding: 7px 12px; border-radius: 6px; background: #1a2440;
+    cursor: pointer; font-size: 13px; font-weight: 600; user-select: none;
+    border: 1px solid transparent; transition: .15s;
+  }
+  .gate-tab:hover { background: #22304f; }
+  .gate-tab.active { background: var(--accent); color: #06202a; }
+  .card { background: #0e1626; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  .card h2 { font-size: 16px; color: var(--accent2); margin-bottom: 8px; }
+  .card p { font-size: 13px; line-height: 1.55; color: var(--text); }
+  .expr { font-family: 'Consolas', monospace; background: #0a1120; padding: 6px 10px;
+    border-radius: 5px; color: var(--accent); display: inline-block; margin-top: 8px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { padding: 6px; text-align: center; border: 1px solid #1e2a44; }
+  th { background: #1a2440; color: var(--muted); }
+  td.out-1 { background: rgba(72,187,120,.25); color: #9ae6b4; font-weight: 700; }
+  td.out-0 { background: rgba(74,85,104,.2); color: var(--muted); }
+  tr.live { outline: 2px solid var(--accent2); }
+  .controls { display: flex; gap: 10px; margin-bottom: 14px; }
+  .in-toggle {
+    flex: 1; padding: 12px; border-radius: 8px; cursor: pointer;
+    text-align: center; font-weight: 700; font-size: 15px; user-select: none;
+    border: 2px solid #1e2a44; transition: .15s;
+  }
+  .in-toggle.on { background: var(--on); color: #06210f; border-color: var(--on); }
+  .in-toggle.off { background: #172236; color: var(--muted); }
+  .out-display {
+    margin-bottom: 14px; padding: 14px; border-radius: 8px; text-align: center;
+    font-weight: 800; font-size: 18px; background: #0e1626;
+  }
+  .out-display.on { background: rgba(72,187,120,.2); color: #9ae6b4; }
+  .out-display.off { background: rgba(74,85,104,.15); color: var(--muted); }
+  .hint { position: absolute; bottom: 14px; left: 14px; font-size: 12px;
+    color: var(--muted); background: rgba(10,14,26,.7); padding: 6px 12px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="canvas-wrap">
+    <div class="hint">Drag to rotate · Scroll to zoom · Click a gate tab</div>
+  </div>
+  <div id="sidebar">
+    <h1>3D Logic Gates</h1>
+    <div class="sub">Interactive visualizer — 7 gates, live truth tables</div>
+    <div class="gate-tabs" id="tabs"></div>
+    <div class="controls" id="controls"></div>
+    <div class="out-display off" id="outDisplay">OUTPUT: 0</div>
+    <div class="card">
+      <h2 id="gName">—</h2>
+      <p id="gDesc">—</p>
+      <div class="expr" id="gExpr">—</div>
+    </div>
+    <div class="card">
+      <h2>Truth Table</h2>
+      <div id="truthTable"></div>
+    </div>
+    <div class="card">
+      <h2>Real-World Use</h2>
+      <p id="gUse">—</p>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Font, FontLoader } from 'three/addons/loaders/FontLoader.js';
+
+// ---------- Gate definitions ----------
+// f(a,b) logic, single-input gates ignore b
+const GATES = {
+  AND:  { inputs:2, f:(a,b)=>a&&b?1:0, expr:'Y = A · B',
+    desc:'Output HIGH only when ALL inputs are HIGH. Multiplies inputs — a single 0 forces output to 0.',
+    use:'Enable/gating circuits, address decoding, combining conditions ("if A AND B").' },
+  OR:   { inputs:2, f:(a,b)=>a||b?1:0, expr:'Y = A + B',
+    desc:'Output HIGH when AT LEAST ONE input is HIGH. Any single 1 forces output to 1.',
+    use:'Alarm systems (any sensor trips), combining alternate conditions ("if A OR B").' },
+  NOT:  { inputs:1, f:(a)=>a?0:1, expr:'Y = Ā',
+    desc:'Inverter. Output is the opposite of the single input. Foundation of all negation logic.',
+    use:'Signal inversion, building NAND/NOR, clock complementation.' },
+  NAND: { inputs:2, f:(a,b)=>a&&b?0:1, expr:'Y = (A · B)̄',
+    desc:'AND followed by NOT. Output LOW only when all inputs HIGH. Universal gate — any circuit buildable from NANDs alone.',
+    use:'Flash memory cells, CPU logic (cheap in CMOS), SR latches.' },
+  NOR:  { inputs:2, f:(a,b)=>a||b?0:1, expr:'Y = (A + B)̄',
+    desc:'OR followed by NOT. Output HIGH only when all inputs LOW. Also a universal gate.',
+    use:'SR latches, priority circuits, minimal-transistor CMOS logic.' },
+  XOR:  { inputs:2, f:(a,b)=>a!==b?1:0, expr:'Y = A ⊕ B',
+    desc:'Exclusive OR. Output HIGH when inputs DIFFER. Detects inequality between two bits.',
+    use:'Binary adders (sum bit), parity/error checking, cryptography, gray code.' },
+  XNOR: { inputs:2, f:(a,b)=>a===b?1:0, expr:'Y = (A ⊕ B)̄',
+    desc:'Exclusive NOR. Output HIGH when inputs are EQUAL. Bit-equality comparator.',
+    use:'Equality comparators, parity check, sync detection.' },
+};
+
+// ---------- Scene setup ----------
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0e1a);
+scene.fog = new THREE.Fog(0x0a0e1a, 14, 30);
+
+const camera = new THREE.PerspectiveCamera(50, wrap.clientWidth/wrap.clientHeight, 0.1, 100);
+camera.position.set(0, 2.5, 11);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+wrap.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 0.3, 0);
+
+// lights
+scene.add(new THREE.AmbientLight(0x8899bb, 0.5));
+const key = new THREE.DirectionalLight(0xffffff, 1.2);
+key.position.set(6, 10, 8); key.castShadow = true;
+key.shadow.mapSize.set(1024,1024);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x4fd1c5, 0.6);
+rim.position.set(-8, 4, -6); scene.add(rim);
+
+// ground grid
+const grid = new THREE.GridHelper(40, 40, 0x1e2a44, 0x141c30);
+grid.position.y = -2.2; scene.add(grid);
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(60,60),
+  new THREE.MeshStandardMaterial({ color:0x0a0e1a, roughness:1 }));
+floor.rotation.x = -Math.PI/2; floor.position.y = -2.2; floor.receiveShadow = true;
+scene.add(floor);
+
+// ---------- Materials ----------
+const OFF = 0x4a5568, ON = 0x48bb78;
+const bodyMat = new THREE.MeshStandardMaterial({ color:0x2d3b5a, roughness:0.35, metalness:0.3 });
+function wireMat(){ return new THREE.MeshStandardMaterial({ color:OFF, roughness:0.4, metalness:0.5,
+  emissive:0x000000 }); }
+
+// ---------- Gate shape builders (2D profile extruded to 3D) ----------
+function extrude(shape, depth=0.5){
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled:true,
+    bevelThickness:0.06, bevelSize:0.06, bevelSegments:3, steps:1 });
+  g.center();
+  return g;
+}
+// AND body: flat back, semicircle front (D-shape)
+function andShape(){
+  const s = new THREE.Shape();
+  s.moveTo(-1,-1); s.lineTo(0,-1);
+  s.absarc(0,0,1,-Math.PI/2,Math.PI/2,false);
+  s.lineTo(-1,1); s.lineTo(-1,-1);
+  return s;
+}
+// OR / XOR body: curved back, pointed front
+function orShape(){
+  const s = new THREE.Shape();
+  s.moveTo(-1,-1);
+  s.quadraticCurveTo(0.1,-1, 1.2,0);      // bottom to point
+  s.quadraticCurveTo(0.1,1, -1,1);         // point to top
+  s.quadraticCurveTo(-0.55,0, -1,-1);      // concave back
+  return s;
+}
+// NOT body: triangle
+function notShape(){
+  const s = new THREE.Shape();
+  s.moveTo(-1,-1); s.lineTo(1,0); s.lineTo(-1,1); s.lineTo(-1,-1);
+  return s;
+}
+
+const gateGroup = new THREE.Group();
+scene.add(gateGroup);
+
+let bubble = null, orBackWire = null;
+const inputWires = [], inputLeds = [];
+let outputWire = null, outputLed = null, bodyMesh = null;
+
+function clearGate(){
+  while(gateGroup.children.length) gateGroup.remove(gateGroup.children[0]);
+  inputWires.length = 0; inputLeds.length = 0;
+  bubble = null;
+}
+
+function ledMat(){ return new THREE.MeshStandardMaterial({ color:OFF, emissive:0x000000,
+  roughness:0.3, metalness:0.2 }); }
+
+function makeWire(x1,y,x2){
+  const len = Math.abs(x2-x1);
+  const g = new THREE.CylinderGeometry(0.06,0.06,len,12);
+  const m = wireMat();
+  const mesh = new THREE.Mesh(g,m);
+  mesh.rotation.z = Math.PI/2;
+  mesh.position.set((x1+x2)/2, y, 0);
+  mesh.castShadow = true;
+  return mesh;
+}
+function makeLed(x,y){
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.18,20,20), ledMat());
+  mesh.position.set(x,y,0); mesh.castShadow = true;
+  return mesh;
+}
+
+function buildGate(name){
+  clearGate();
+  const def = GATES[name];
+  const twoIn = def.inputs === 2;
+
+  // body
+  let shape, depth=0.7;
+  if(name==='AND'||name==='NAND') shape = andShape();
+  else if(name==='NOT') shape = notShape();
+  else shape = orShape();
+  bodyMesh = new THREE.Mesh(extrude(shape, depth), bodyMat.clone());
+  bodyMesh.castShadow = true; bodyMesh.receiveShadow = true;
+  bodyMesh.scale.set(1.3,1.3,1);
+  gateGroup.add(bodyMesh);
+
+  // XOR/XNOR extra back arc
+  if(name==='XOR'||name==='XNOR'){
+    const arc = new THREE.Shape();
+    arc.moveTo(-1.35,-1); arc.quadraticCurveTo(-0.9,0,-1.35,1);
+    arc.quadraticCurveTo(-1.15,0,-1.35,-1);
+    const m = new THREE.Mesh(extrude(arc,depth), bodyMat.clone());
+    m.scale.set(1.3,1.3,1); m.castShadow = true;
+    gateGroup.add(m);
+  }
+
+  const frontX = (name==='NOT') ? 1.5 : (name==='AND'||name==='NAND') ? 1.5 : 1.75;
+  const backX = -1.7;
+
+  // inversion bubble for NOT/NAND/NOR/XNOR
+  const inverted = ['NOT','NAND','NOR','XNOR'].includes(name);
+  let outStartX = frontX;
+  if(inverted){
+    bubble = new THREE.Mesh(new THREE.SphereGeometry(0.22,20,20),
+      new THREE.MeshStandardMaterial({ color:0x2d3b5a, roughness:0.35, metalness:0.3 }));
+    bubble.position.set(frontX+0.22, 0, 0); bubble.castShadow = true;
+    gateGroup.add(bubble);
+    outStartX = frontX+0.44;
+  }
+
+  // input wires + leds
+  const ys = twoIn ? [0.75,-0.75] : [0];
+  ys.forEach(y=>{
+    const w = makeWire(backX-1.6, y, backX);
+    gateGroup.add(w); inputWires.push(w);
+    const led = makeLed(backX-1.7, y);
+    gateGroup.add(led); inputLeds.push(led);
+  });
+
+  // output wire + led
+  outputWire = makeWire(outStartX, 0, outStartX+1.6);
+  gateGroup.add(outputWire);
+  outputLed = makeLed(outStartX+1.75, 0);
+  gateGroup.add(outputLed);
+}
+
+// ---------- State & coloring ----------
+let current = 'AND';
+let inState = [1,0];
+
+function setEmissive(mesh, on){
+  const c = on ? ON : OFF;
+  mesh.material.color.setHex(c);
+  mesh.material.emissive.setHex(on ? 0x1a5c32 : 0x000000);
+}
+
+function updateVisual(){
+  const def = GATES[current];
+  const a = inState[0], b = inState[1];
+  const out = def.inputs===1 ? def.f(a) : def.f(a,b);
+
+  const activeIns = def.inputs===1 ? [a] : [a,b];
+  inputLeds.forEach((led,i)=>{ setEmissive(led, activeIns[i]); setEmissive(inputWires[i], activeIns[i]); });
+  setEmissive(outputLed, out); setEmissive(outputWire, out);
+
+  // sidebar
+  document.getElementById('outDisplay').textContent = 'OUTPUT: '+out;
+  document.getElementById('outDisplay').className = 'out-display '+(out?'on':'off');
+  highlightRow(out, activeIns);
+}
+
+function highlightRow(out, ins){
+  document.querySelectorAll('#truthTable tr').forEach(tr=>tr.classList.remove('live'));
+  const key = ins.join('');
+  const tr = document.querySelector(`#truthTable tr[data-k="${key}"]`);
+  if(tr) tr.classList.add('live');
+}
+
+// ---------- UI ----------
+const tabsEl = document.getElementById('tabs');
+Object.keys(GATES).forEach(name=>{
+  const el = document.createElement('div');
+  el.className='gate-tab'; el.textContent=name; el.dataset.g=name;
+  el.onclick=()=>selectGate(name);
+  tabsEl.appendChild(el);
+});
+
+function renderControls(){
+  const def = GATES[current];
+  const ctl = document.getElementById('controls');
+  ctl.innerHTML='';
+  const labels = def.inputs===1 ? ['A'] : ['A','B'];
+  labels.forEach((lbl,i)=>{
+    const el = document.createElement('div');
+    el.className='in-toggle '+(inState[i]?'on':'off');
+    el.textContent = lbl+' = '+inState[i];
+    el.onclick=()=>{ inState[i]=inState[i]?0:1; renderControls(); updateVisual(); };
+    ctl.appendChild(el);
+  });
+}
+
+function renderTruthTable(){
+  const def = GATES[current];
+  const tbl = document.getElementById('truthTable');
+  let rows='';
+  if(def.inputs===1){
+    for(let a=0;a<2;a++){ const o=def.f(a);
+      rows+=`<tr data-k="${a}"><td>${a}</td><td class="out-${o}">${o}</td></tr>`; }
+    tbl.innerHTML=`<table><tr><th>A</th><th>Y</th></tr>${rows}</table>`;
+  } else {
+    for(let a=0;a<2;a++)for(let b=0;b<2;b++){ const o=def.f(a,b);
+      rows+=`<tr data-k="${a}${b}"><td>${a}</td><td>${b}</td><td class="out-${o}">${o}</td></tr>`; }
+    tbl.innerHTML=`<table><tr><th>A</th><th>B</th><th>Y</th></tr>${rows}</table>`;
+  }
+}
+
+function selectGate(name){
+  current = name;
+  document.querySelectorAll('.gate-tab').forEach(t=>t.classList.toggle('active', t.dataset.g===name));
+  const def = GATES[name];
+  document.getElementById('gName').textContent = name+' Gate';
+  document.getElementById('gDesc').textContent = def.desc;
+  document.getElementById('gExpr').textContent = def.expr;
+  document.getElementById('gUse').textContent = def.use;
+  if(def.inputs===1) inState = [inState[0],0];
+  buildGate(name);
+  renderControls();
+  renderTruthTable();
+  updateVisual();
+}
+
+// ---------- Animate ----------
+function animate(){
+  requestAnimationFrame(animate);
+  gateGroup.rotation.y = Math.sin(Date.now()*0.0003)*0.25;
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+
+addEventListener('resize',()=>{
+  camera.aspect = wrap.clientWidth/wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+});
+
+selectGate('AND');
+</script>
+</body>
+</html>

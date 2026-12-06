@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microservices — Complete Interview Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2233;
+    --border: #1e2d45;
+    --cyan: #22d3ee;
+    --cyan-dim: #0a2a33;
+    --blue: #60a5fa;
+    --blue-dim: #0f1f3d;
+    --purple: #a78bfa;
+    --purple-dim: #1e1340;
+    --green: #34d399;
+    --green-dim: #0a2a1e;
+    --orange: #fb923c;
+    --orange-dim: #2a1a0a;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --pink: #f472b6;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Sora', sans-serif; font-size: 15px; line-height: 1.7; }
+  .header { background: linear-gradient(135deg, #0a0e1a 0%, #0f172a 60%, #111827 100%); border-bottom: 1px solid var(--border); padding: 28px 40px 20px; position: sticky; top: 0; z-index: 100; }
+  .header-top { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .logo { background: linear-gradient(135deg, #22d3ee, #60a5fa); color: #000; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 6px; letter-spacing: 1px; }
+  .header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+  .header p { color: var(--text-muted); font-size: 12.5px; margin-top: 2px; }
+  .badge { margin-left: auto; background: var(--cyan-dim); color: var(--cyan); border: 1px solid var(--cyan); font-size: 11px; padding: 3px 10px; border-radius: 20px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+  .tabs-scroll { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .tabs-scroll::-webkit-scrollbar { display: none; }
+  .tab { background: none; border: 1px solid transparent; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 5px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+  .tab:hover { color: var(--text); background: var(--surface2); }
+  .tab.active { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-dim); }
+  .main { max-width: 920px; margin: 0 auto; padding: 32px 24px; }
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+  .section-title { font-size: 28px; font-weight: 800; letter-spacing: -1px; margin-bottom: 6px; }
+  .section-subtitle { color: var(--text-muted); font-size: 13.5px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 18px; position: relative; overflow: hidden; }
+  .card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--cyan); border-radius: 3px 0 0 3px; }
+  .card.blue::before { background: var(--blue); }
+  .card.purple::before { background: var(--purple); }
+  .card.green::before { background: var(--green); }
+  .card.orange::before { background: var(--orange); }
+  .card.red::before { background: var(--red); }
+  .card.yellow::before { background: var(--yellow); }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .analogy { background: var(--blue-dim); border: 1px solid #1a3a5c; border-radius: 8px; padding: 13px 16px; margin: 12px 0; font-size: 13.5px; color: #93c5fd; }
+  .analogy strong { color: var(--blue); }
+  pre { background: #070b14; border: 1px solid var(--border); border-radius: 8px; padding: 15px 18px; margin: 12px 0; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.65; }
+  .kw { color: #f87171; } .ann { color: #fb923c; } .cls { color: #7dd3fc; } .str { color: #86efac; } .cmt { color: #374151; font-style: italic; } .met { color: #c4b5fd; } .val { color: #34d399; } .prop { color: #e2e8f0; }
+  .iq-box { background: #12102a; border: 1px solid #2a2060; border-radius: 10px; padding: 20px 22px; margin-top: 24px; }
+  .iq-title { color: var(--purple); font-size: 12px; font-family: 'JetBrains Mono', monospace; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; letter-spacing: 1px; }
+  .iq-title::before { content: '?'; background: var(--purple); color: #000; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+  .iq { margin-bottom: 14px; padding: 14px 16px; background: var(--surface); border-radius: 8px; border: 1px solid var(--border); }
+  .iq:last-child { margin-bottom: 0; }
+  .iq-q { color: var(--yellow); font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+  .iq-a { color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+  .iq-a strong { color: var(--text); }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+  th { background: var(--surface2); color: var(--text-muted); padding: 9px 13px; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+  td { padding: 9px 13px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  .tag { display: inline-block; border-radius: 4px; padding: 1px 7px; font-family: 'JetBrains Mono', monospace; font-size: 11px; border: 1px solid; white-space: nowrap; background: var(--orange-dim); color: var(--orange); border-color: var(--orange); }
+  .tag.cyan { background: var(--cyan-dim); color: var(--cyan); border-color: var(--cyan); }
+  .tag.blue { background: var(--blue-dim); color: var(--blue); border-color: var(--blue); }
+  .tag.green { background: var(--green-dim); color: var(--green); border-color: var(--green); }
+  .tag.purple { background: var(--purple-dim); color: var(--purple); border-color: var(--purple); }
+  .tag.red { background: #2a1010; color: var(--red); border-color: var(--red); }
+  .tip { background: #0a2010; border: 1px solid #1a4020; border-radius: 8px; padding: 11px 15px; margin: 11px 0; font-size: 13px; color: #6ee7b7; }
+  .tip strong { color: var(--green); }
+  .warn { background: #1a1200; border: 1px solid #3a2a00; border-radius: 8px; padding: 11px 15px; margin: 11px 0; font-size: 13px; color: #fcd34d; }
+  .flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 13px 0; padding: 13px 16px; background: var(--surface2); border-radius: 8px; border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+  .fs { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 11px; color: var(--text); white-space: nowrap; }
+  .fs.cyan { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+  .fs.blue { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+  .fs.green { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+  .fs.orange { border-color: var(--orange); color: var(--orange); background: var(--orange-dim); }
+  .fs.purple { border-color: var(--purple); color: var(--purple); background: var(--purple-dim); }
+  .fs.red { border-color: var(--red); color: var(--red); background: #2a1010; }
+  .fa { color: var(--text-muted); font-size: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin: 13px 0; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .arch { background: #070b14; border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 14px 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .ar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+  .ab { border: 1px solid; border-radius: 6px; padding: 6px 14px; text-align: center; font-size: 11.5px; white-space: nowrap; }
+  .al { color: var(--text-muted); font-size: 10px; margin: 4px 0; text-align: center; }
+  h3 { font-size: 16px; font-weight: 700; margin: 22px 0 12px; color: var(--text); }
+  p { margin-bottom: 10px; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: var(--surface2); padding: 1px 6px; border-radius: 4px; color: var(--orange); }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 13px 0; }
+  @media (max-width: 600px) { .vs { grid-template-columns: 1fr; } }
+  .vs-box { border-radius: 8px; padding: 14px 16px; border: 1px solid var(--border); }
+  .vs-title { font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+  .vs-list { list-style: none; font-size: 12.5px; color: var(--text-muted); }
+  .vs-list li { padding: 3px 0; }
+  .vs-list li::before { content: '• '; }
+  .pattern { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; margin-bottom: 22px; }
+  .pattern-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 2px; margin-bottom: 4px; }
+  .pattern-title { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <span class="logo">μSVC</span>
+    <div>
+      <h1>Microservices — Complete Interview Notes</h1>
+      <p>Architecture · Communication · Service Discovery · Load Balancing · Events · Design Patterns</p>
+    </div>
+    <span class="badge">Interview Ready</span>
+  </div>
+  <div class="tabs-scroll">
+    <button class="tab active" onclick="show('intro', this)">01. What &amp; Why</button>
+    <button class="tab" onclick="show('arch', this)">02. Architecture</button>
+    <button class="tab" onclick="show('comm', this)">03. Communication</button>
+    <button class="tab" onclick="show('discovery', this)">04. Service Discovery</button>
+    <button class="tab" onclick="show('lb', this)">05. Load Balancing</button>
+    <button class="tab" onclick="show('gateway', this)">06. API Gateway</button>
+    <button class="tab" onclick="show('events', this)">07. Events &amp; Messaging</button>
+    <button class="tab" onclick="show('resilience', this)">08. Resilience</button>
+    <button class="tab" onclick="show('patterns', this)">09. Design Patterns</button>
+    <button class="tab" onclick="show('cheatsheet', this)">10. Cheatsheet</button>
+  </div>
+</div>
+<div class="main">
+
+<!-- 1 -->
+<div id="intro" class="section active">
+  <div class="section-title">🧩 What &amp; Why Microservices</div>
+  <div class="section-subtitle">Understanding the problem Microservices solve — and when NOT to use them</div>
+  <div class="card">
+    <div class="card-title">💡 The Monolith Problem</div>
+    <p>A <strong>Monolith</strong> is one giant deployable unit — all features (users, orders, payments, inventory) bundled together.</p>
+    <div class="analogy"><strong>🔪 Swiss Army Knife:</strong> Everything in one tool. One part breaks? Throw the whole knife away. Need more scissors? Buy another full knife.</div>
+    <div class="warn">⚠️ Monolith problems: One bug crashes the entire app · Scaling one feature means scaling everything · Teams can't deploy independently · Technology lock-in</div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">✅ What are Microservices?</div>
+    <p>An architecture where the app is split into <strong>small, independent services</strong>. Each service does one business job, has its own DB, deploys independently, and talks to others via APIs or events.</p>
+    <div class="analogy"><strong>🍕 Pizza Shop:</strong> Instead of one chef doing everything — you have specialists: dough, sauce, toppings, delivery. Each is independent. Sauce chef is sick? Others keep working. Hire more delivery people without hiring more chefs.</div>
+  </div>
+  <div class="card green">
+    <div class="card-title">⚖️ Monolith vs Microservices</div>
+    <div class="vs">
+      <div class="vs-box" style="background:#0d1a10;border-color:#1a3020">
+        <div class="vs-title" style="color:var(--text-muted)">🏢 Monolith</div>
+        <ul class="vs-list"><li>Simple to develop at start</li><li>Single deployment unit</li><li>Hard to scale one feature</li><li>One failure = whole app down</li><li>Technology lock-in</li><li>Good for small teams / MVPs</li></ul>
+      </div>
+      <div class="vs-box" style="background:#0a1a1e;border-color:#22d3ee44">
+        <div class="vs-title" style="color:var(--cyan)">🔬 Microservices</div>
+        <ul class="vs-list"><li>Complex distributed system</li><li>Independent deployments</li><li>Scale only the bottleneck</li><li>Fault isolation per service</li><li>Each service picks its tech</li><li>Good for large teams / scale</li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq"><div class="iq-q">Q1. What are Microservices and what problems do they solve?</div><div class="iq-a">Microservices is an architectural style where an app is built as <strong>small, independent services</strong>, each responsible for one business capability. They solve: <strong>independent deployment</strong> (no coordination), <strong>independent scaling</strong> (scale only the bottleneck), <strong>fault isolation</strong> (one crash doesn't bring down others), and <strong>technology freedom</strong> (each team picks their stack).</div></div>
+    <div class="iq"><div class="iq-q">Q2. What are the challenges of Microservices?</div><div class="iq-a"><strong>Network complexity</strong> (calls over network — latency and failures), <strong>distributed data management</strong> (no shared DB — consistency is hard), <strong>service discovery</strong> (how does A find B?), <strong>distributed tracing</strong> (debugging across 10 services), <strong>operational overhead</strong> (need K8s, CI/CD, monitoring per service).</div></div>
+    <div class="iq"><div class="iq-q">Q3. When should you NOT use Microservices?</div><div class="iq-a">Avoid for: <strong>small teams</strong> (overhead isn't worth it), <strong>MVPs</strong> (you don't know your domain yet), <strong>simple CRUD apps</strong> (unnecessary complexity), and when you lack <strong>DevOps maturity</strong> — if you can't operate Kubernetes and monitoring, don't build microservices.</div></div>
+  </div>
+</div>
+
+<!-- 2 -->
+<div id="arch" class="section">
+  <div class="section-title">🏗️ Microservices Architecture</div>
+  <div class="section-subtitle">The building blocks — what each component does and why it exists</div>
+  <div class="card">
+    <div class="card-title">🗺️ Big Picture Architecture</div>
+    <div class="arch">
+      <div class="ar"><div class="ab" style="border-color:var(--cyan);color:var(--cyan);background:var(--cyan-dim);padding:8px 28px">Client (Browser / Mobile)</div></div>
+      <div class="al">↓ HTTP Request</div>
+      <div class="ar"><div class="ab" style="border-color:var(--yellow);color:var(--yellow);background:#1a1200;padding:8px 28px">API Gateway — Single Entry Point</div></div>
+      <div class="al">↓ Routes to the right service ↓</div>
+      <div class="ar" style="gap:10px">
+        <div class="ab" style="border-color:var(--blue);color:var(--blue);background:var(--blue-dim)">User Svc<br><span style="font-size:10px;color:var(--text-muted)">:8081</span></div>
+        <div class="ab" style="border-color:var(--green);color:var(--green);background:var(--green-dim)">Order Svc<br><span style="font-size:10px;color:var(--text-muted)">:8082</span></div>
+        <div class="ab" style="border-color:var(--orange);color:var(--orange);background:var(--orange-dim)">Payment Svc<br><span style="font-size:10px;color:var(--text-muted)">:8083</span></div>
+        <div class="ab" style="border-color:var(--purple);color:var(--purple);background:var(--purple-dim)">Inventory Svc<br><span style="font-size:10px;color:var(--text-muted)">:8084</span></div>
+      </div>
+      <div class="al">↓ Each service has its own DB ↓</div>
+      <div class="ar" style="gap:10px">
+        <div class="ab" style="border-color:#334155;color:var(--text-muted)">PostgreSQL</div>
+        <div class="ab" style="border-color:#334155;color:var(--text-muted)">MongoDB</div>
+        <div class="ab" style="border-color:#334155;color:var(--text-muted)">MySQL</div>
+        <div class="ab" style="border-color:#334155;color:var(--text-muted)">Redis</div>
+      </div>
+      <div class="al">↓ Async communication via Message Broker ↓</div>
+      <div class="ar"><div class="ab" style="border-color:var(--red);color:var(--red);background:#2a1010;padding:8px 28px">Kafka / RabbitMQ (Event Bus)</div></div>
+      <div class="al">Supporting Infrastructure</div>
+      <div class="ar" style="gap:8px">
+        <div class="ab" style="border-color:#334155;color:var(--text-muted);font-size:10.5px">Eureka<br>Registry</div>
+        <div class="ab" style="border-color:#334155;color:var(--text-muted);font-size:10.5px">Config<br>Server</div>
+        <div class="ab" style="border-color:#334155;color:var(--text-muted);font-size:10.5px">Zipkin<br>Tracing</div>
+        <div class="ab" style="border-color:#334155;color:var(--text-muted);font-size:10.5px">ELK<br>Logging</div>
+      </div>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">🔑 Key Principles</div>
+    <table>
+      <tr><th>Principle</th><th>What it means</th><th>Example</th></tr>
+      <tr><td><strong>Single Responsibility</strong></td><td>Each service does ONE thing</td><td>User Service only handles users</td></tr>
+      <tr><td><strong>Database per Service</strong></td><td>No shared databases ever</td><td>Orders→MongoDB, Users→PostgreSQL</td></tr>
+      <tr><td><strong>Independent Deployment</strong></td><td>Deploy without touching others</td><td>Push Payment without restarting User</td></tr>
+      <tr><td><strong>Design for Failure</strong></td><td>Services WILL fail — handle it</td><td>Circuit breaker, retries, fallbacks</td></tr>
+      <tr><td><strong>Loose Coupling</strong></td><td>Services know little about each other</td><td>Communicate via API/events, not code</td></tr>
+    </table>
+  </div>
+  <div class="card orange">
+    <div class="card-title">📦 Spring Boot Microservice — Minimal Setup</div>
+<pre>
+<span class="ann">@SpringBootApplication</span>
+<span class="ann">@EnableDiscoveryClient</span>  <span class="cmt">// Register with Eureka</span>
+<span class="kw">public class</span> <span class="cls">OrderServiceApp</span> {
+    <span class="kw">public static void</span> <span class="met">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">SpringApplication</span>.<span class="met">run</span>(<span class="cls">OrderServiceApp</span>.<span class="kw">class</span>, args);
+    }
+}
+
+<span class="cmt"># application.yml</span>
+<span class="prop">server.port:</span> <span class="val">8082</span>
+<span class="prop">spring.application.name:</span> order-service
+<span class="prop">spring.data.mongodb.uri:</span> mongodb://localhost:27017/orders
+<span class="prop">eureka.client.service-url.defaultZone:</span> http://localhost:8761/eureka/
+</pre>
+  </div>
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq"><div class="iq-q">Q1. What is "Database per Service"? Why is it important?</div><div class="iq-a">Each microservice has its <strong>own dedicated database</strong> — no other service can query it directly. This ensures <strong>loose coupling</strong> — one service changes its schema without breaking others, and each service picks the best DB for its needs. Downside: cross-service queries require API calls or event-driven sync instead of SQL JOINs.</div></div>
+    <div class="iq"><div class="iq-q">Q2. How do you identify service boundaries?</div><div class="iq-a">Use <strong>Domain-Driven Design (DDD)</strong> — identify Bounded Contexts. Each business capability becomes a service: User Management, Order Processing, Payment, Inventory, Notifications. Rule of thumb: if two teams frequently coordinate code changes, they may be one service. If teams are truly independent, it's a good boundary.</div></div>
+  </div>
+</div>
+
+<!-- 3 -->
+<div id="comm" class="section">
+  <div class="section-title">🔗 Service Communication</div>
+  <div class="section-subtitle">How microservices talk to each other — synchronous vs asynchronous</div>
+  <div class="card">
+    <div class="card-title">💡 Two Communication Styles</div>
+    <div class="vs">
+      <div class="vs-box" style="background:var(--blue-dim);border-color:var(--blue)">
+        <div class="vs-title" style="color:var(--blue)">📞 Synchronous</div>
+        <ul class="vs-list"><li>Service A calls B and <strong>WAITS</strong></li><li>Like a phone call — both online</li><li>REST (HTTP), gRPC</li><li>Good: real-time queries, CRUD</li><li>Risk: if B is down, A fails too</li></ul>
+      </div>
+      <div class="vs-box" style="background:var(--orange-dim);border-color:var(--orange)">
+        <div class="vs-title" style="color:var(--orange)">📬 Asynchronous</div>
+        <ul class="vs-list"><li>A sends a message and <strong>MOVES ON</strong></li><li>Like sending an email — fire &amp; forget</li><li>Kafka, RabbitMQ, SQS</li><li>Good: notifications, order flows</li><li>B down doesn't break A</li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">🌐 RestTemplate — Basic HTTP Call</div>
+<pre>
+<span class="ann">@Bean</span>
+<span class="ann">@LoadBalanced</span>  <span class="cmt">// Enables client-side load balancing</span>
+<span class="kw">public</span> <span class="cls">RestTemplate</span> <span class="met">restTemplate</span>() { <span class="kw">return new</span> <span class="cls">RestTemplate</span>(); }
+
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">OrderService</span> {
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">RestTemplate</span> restTemplate;
+
+    <span class="kw">public</span> <span class="cls">User</span> <span class="met">getUser</span>(<span class="cls">String</span> userId) {
+        <span class="cmt">// Use service name (not IP) — LB resolves it</span>
+        <span class="kw">return</span> restTemplate.<span class="met">getForObject</span>(
+            <span class="str">"http://user-service/api/users/"</span> + userId, <span class="cls">User</span>.<span class="kw">class</span>
+        );
+    }
+}
+</pre>
+  </div>
+  <div class="card green">
+    <div class="card-title">⚡ OpenFeign — Declarative HTTP Client <span class="tag green">RECOMMENDED</span></div>
+    <p>Define an interface — Spring generates all the HTTP call code. Much cleaner than RestTemplate.</p>
+<pre>
+<span class="cmt">// Enable in main class</span>
+<span class="ann">@SpringBootApplication</span>
+<span class="ann">@EnableFeignClients</span>
+<span class="kw">public class</span> <span class="cls">OrderServiceApp</span> { ... }
+
+<span class="cmt">// Just an interface — no implementation needed!</span>
+<span class="ann">@FeignClient(name = "user-service")</span>  <span class="cmt">// name = Eureka service name</span>
+<span class="kw">public interface</span> <span class="cls">UserServiceClient</span> {
+    <span class="ann">@GetMapping("/api/users/{id}")</span>
+    <span class="cls">User</span> <span class="met">getUserById</span>(<span class="ann">@PathVariable</span> <span class="cls">String</span> id);
+
+    <span class="ann">@PostMapping("/api/users")</span>
+    <span class="cls">User</span> <span class="met">createUser</span>(<span class="ann">@RequestBody</span> <span class="cls">UserDto</span> dto);
+}
+
+<span class="cmt">// Use like any Spring bean — looks like a local call!</span>
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">OrderService</span> {
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">UserServiceClient</span> userClient;
+
+    <span class="kw">public void</span> <span class="met">placeOrder</span>(<span class="cls">String</span> userId) {
+        <span class="cls">User</span> user = userClient.<span class="met">getUserById</span>(userId); <span class="cmt">// Feign does HTTP under the hood</span>
+    }
+}
+</pre>
+    <div class="tip"><strong>Why Feign?</strong> Auto-integrates with Eureka (service discovery), Spring Cloud LB (load balancing), and Resilience4j (circuit breaker). Zero boilerplate.</div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">⚡ gRPC vs REST</div>
+    <table>
+      <tr><th>Feature</th><th>REST (HTTP/JSON)</th><th>gRPC (HTTP/2 + Protobuf)</th></tr>
+      <tr><td>Data Format</td><td>JSON — human readable, larger</td><td>Binary Protocol Buffers — compact</td></tr>
+      <tr><td>Speed</td><td>Slower (JSON parsing)</td><td>5-7x faster (binary)</td></tr>
+      <tr><td>Contract</td><td>Loose (OpenAPI)</td><td>Strict (.proto file)</td></tr>
+      <tr><td>Streaming</td><td>Not native</td><td>Built-in bi-directional streaming</td></tr>
+      <tr><td>Use Case</td><td>Public APIs, browser clients</td><td>Internal service-to-service, high perf</td></tr>
+    </table>
+  </div>
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq"><div class="iq-q">Q1. What is the difference between RestTemplate and Feign Client?</div><div class="iq-a"><strong>RestTemplate</strong>: imperative — you write the HTTP code manually (URL, method, response type). <strong>Feign</strong>: declarative — you define an interface, Feign generates the HTTP code. Feign is cleaner, auto-integrates with Eureka and load balancing, and is the Spring Cloud recommendation. RestTemplate is still used but considered legacy for inter-service calls.</div></div>
+    <div class="iq"><div class="iq-q">Q2. When do you use synchronous vs asynchronous communication?</div><div class="iq-a">Use <strong>synchronous (REST/Feign)</strong> when you need an immediate response — real-time queries, CRUD, user-facing operations. Use <strong>asynchronous (Kafka/RabbitMQ)</strong> when the caller doesn't need to wait — send email, update inventory, analytics — or to decouple services so one failure doesn't cascade, or for high-throughput event streams.</div></div>
+  </div>
+</div>
+
+<!-- 4 -->
+<div id="discovery" class="section">
+  <div class="section-title">🔍 Service Discovery</div>
+  <div class="section-subtitle">How services find each other dynamically — no hardcoded IPs</div>
+  <div class="card">
+    <div class="card-title">💡 The Problem</div>
+    <p>In microservices on containers, services get <strong>dynamic IPs on every restart</strong>. You can't hardcode <code>192.168.1.5:8082</code> — that changes!</p>
+    <div class="analogy"><strong>📞 Phone Book:</strong> Instead of memorizing your friend's number (which changes), look up their name in a phone book. Service Discovery is that phone book — register by name, look up by name.</div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">⚙️ How Service Discovery Works — Step by Step</div>
+    <div class="flow">
+      <div class="fs green">Service Starts</div><div class="fa">→</div>
+      <div class="fs cyan">Registers in Eureka<br><span style="font-size:10px">"I'm order-svc at :8082"</span></div><div class="fa">→</div>
+      <div class="fs blue">Eureka Stores It</div><div class="fa">→</div>
+      <div class="fs orange">Caller Asks Eureka<br><span style="font-size:10px">"Where is order-svc?"</span></div><div class="fa">→</div>
+      <div class="fs purple">Gets IP:Port Back</div><div class="fa">→</div>
+      <div class="fs green">HTTP Call Made</div>
+    </div>
+    <p style="font-size:13px;margin-top:8px">Services send <strong>heartbeats</strong> every 30s. No heartbeat = Eureka removes it from the registry.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">🛠️ Eureka Server Setup</div>
+<pre>
+<span class="cmt">&lt;!-- pom.xml --&gt;</span>
+<span class="cmt">&lt;dependency&gt;spring-cloud-starter-netflix-eureka-server&lt;/dependency&gt;</span>
+
+<span class="ann">@SpringBootApplication</span>
+<span class="ann">@EnableEurekaServer</span>  <span class="cmt">// This IS the Service Registry</span>
+<span class="kw">public class</span> <span class="cls">EurekaServerApp</span> { ... }
+
+<span class="cmt"># application.yml</span>
+<span class="prop">server.port:</span> <span class="val">8761</span>
+<span class="prop">eureka.client.register-with-eureka:</span> <span class="val">false</span>  <span class="cmt"># Don't register itself</span>
+<span class="prop">eureka.client.fetch-registry:</span> <span class="val">false</span>
+</pre>
+  </div>
+  <div class="card orange">
+    <div class="card-title">📝 Registering a Microservice with Eureka</div>
+<pre>
+<span class="cmt">&lt;dependency&gt;spring-cloud-starter-netflix-eureka-client&lt;/dependency&gt;</span>
+
+<span class="ann">@SpringBootApplication</span>
+<span class="ann">@EnableDiscoveryClient</span>  <span class="cmt">// Register with Eureka</span>
+<span class="kw">public class</span> <span class="cls">UserServiceApp</span> { ... }
+
+<span class="cmt"># application.yml for User Service</span>
+<span class="prop">spring.application.name:</span> user-service   <span class="cmt"># Registered name in Eureka</span>
+<span class="prop">eureka.client.service-url.defaultZone:</span> http://localhost:8761/eureka/
+<span class="prop">eureka.instance.prefer-ip-address:</span> <span class="val">true</span>
+</pre>
+  </div>
+  <div class="card purple">
+    <div class="card-title">🔄 Client-Side vs Server-Side Discovery</div>
+    <table>
+      <tr><th>Type</th><th>Who resolves?</th><th>Example</th></tr>
+      <tr><td><strong>Client-Side</strong></td><td>Calling service queries Eureka and picks instance itself</td><td>Eureka + Spring Cloud LoadBalancer</td></tr>
+      <tr><td><strong>Server-Side</strong></td><td>Client calls a central LB which handles lookup internally</td><td>AWS ALB, Kubernetes Service, NGINX</td></tr>
+    </table>
+  </div>
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq"><div class="iq-q">Q1. What is Service Discovery and why is it needed?</div><div class="iq-a">Service Discovery lets microservices <strong>find each other dynamically</strong> without hardcoded IPs. In cloud environments, services get dynamic IPs on restart and scaling. Eureka (Service Registry) solves this: each service registers by logical name, others query for that name and get the current IP:port. Without it, you'd manually update configs every time a service restarts.</div></div>
+    <div class="iq"><div class="iq-q">Q2. What happens if Eureka Server goes down?</div><div class="iq-a">Eureka clients <strong>cache the registry locally</strong>. If Eureka goes down, clients use their cached copy — the system degrades gracefully. However, new services can't register and removed services stay in cache. In production: run <strong>Eureka in cluster mode</strong> (multiple Eureka instances replicating each other) for high availability. This is Eureka's "self-preservation mode."</div></div>
+  </div>
+</div>
+
+<!-- 5 -->
+<div id="lb" class="section">
+  <div class="section-title">⚖️ Load Balancing</div>
+  <div class="section-subtitle">Distributing traffic across multiple instances of a service</div>
+  <div class="card">
+    <div class="card-title">💡 What is Load Balancing?</div>
+    <p>When a service has <strong>multiple instances</strong> (for scaling), a load balancer distributes incoming requests so no single instance gets overloaded.</p>
+    <div class="analogy"><strong>🏦 Bank Tellers:</strong> 5 tellers are open (5 instances of Payment Service). The queue manager (Load Balancer) sends each customer to an available teller — no one teller gets all customers.</div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">📊 Load Balancing Algorithms</div>
+    <table>
+      <tr><th>Algorithm</th><th>How it works</th><th>Best For</th></tr>
+      <tr><td><strong>Round Robin</strong> <span class="tag cyan">Default</span></td><td>Req1→Inst1, Req2→Inst2, Req3→Inst3, wrap around</td><td>All instances have equal capacity</td></tr>
+      <tr><td><strong>Least Connections</strong></td><td>Send to instance with fewest active connections</td><td>Long-running requests (file uploads)</td></tr>
+      <tr><td><strong>Weighted Round Robin</strong></td><td>More powerful instances get proportionally more requests</td><td>Mixed instance sizes (some VMs bigger)</td></tr>
+      <tr><td><strong>IP Hash</strong></td><td>Same client IP always goes to the same instance</td><td>Stateful / sticky sessions</td></tr>
+      <tr><td><strong>Random</strong></td><td>Pick a random instance</td><td>All identical instances</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">🔄 Client-Side Load Balancing with Spring Cloud</div>
+<pre>
+<span class="cmt">// @LoadBalanced makes RestTemplate do client-side LB</span>
+<span class="ann">@Bean</span>
+<span class="ann">@LoadBalanced</span>
+<span class="kw">public</span> <span class="cls">RestTemplate</span> <span class="met">restTemplate</span>() { <span class="kw">return new</span> <span class="cls">RestTemplate</span>(); }
+
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">OrderService</span> {
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">RestTemplate</span> restTemplate;
+
+    <span class="kw">public</span> <span class="cls">User</span> <span class="met">getUser</span>(<span class="cls">String</span> id) {
+        <span class="cmt">// "user-service" — Spring Cloud LB resolves to a real IP:port</span>
+        <span class="cmt">// Picks from: [192.168.1.10:8081, 192.168.1.11:8081, ...] via Round Robin</span>
+        <span class="kw">return</span> restTemplate.<span class="met">getForObject</span>(<span class="str">"http://user-service/api/users/"</span>+id, <span class="cls">User</span>.<span class="kw">class</span>);
+    }
+}
+</pre>
+  </div>
+  <div class="card green">
+    <div class="card-title">⚡ Feign + Load Balancing (Automatic)</div>
+<pre>
+<span class="cmt">// Feign AUTOMATICALLY uses Spring Cloud LoadBalancer</span>
+<span class="cmt">// Just use the service name — LB happens behind the scenes</span>
+<span class="ann">@FeignClient(name = "payment-service")</span>
+<span class="kw">public interface</span> <span class="cls">PaymentClient</span> {
+    <span class="ann">@PostMapping("/api/pay")</span>
+    <span class="cls">PaymentResponse</span> <span class="met">pay</span>(<span class="ann">@RequestBody</span> <span class="cls">PaymentRequest</span> req);
+    <span class="cmt">// Spring resolves "payment-service" → picks instance → calls it</span>
+}
+</pre>
+  </div>
+  <div class="card orange">
+    <div class="card-title">🌐 Client-Side vs Server-Side LB</div>
+    <table>
+      <tr><th>Aspect</th><th>Client-Side LB</th><th>Server-Side LB</th></tr>
+      <tr><td>Who decides?</td><td>The calling service</td><td>External load balancer</td></tr>
+      <tr><td>Discovery</td><td>Client queries Eureka</td><td>LB handles discovery internally</td></tr>
+      <tr><td>Examples</td><td>Spring Cloud LB, Ribbon</td><td>AWS ALB, NGINX, K8s Service</td></tr>
+      <tr><td>Latency</td><td>Direct call — faster</td><td>Extra hop through LB</td></tr>
+      <tr><td>Complexity</td><td>Logic in client code</td><td>Centralized, simpler clients</td></tr>
+    </table>
+  </div>
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq"><div class="iq-q">Q1. What is the difference between client-side and server-side load balancing?</div><div class="iq-a">In <strong>client-side LB</strong>: the calling service queries Eureka, gets all instances, and picks one itself (Round Robin etc.). Direct call, no extra hop. In <strong>server-side LB</strong>: the client sends to a central load balancer, which internally decides which instance to route to. Spring microservices typically use <strong>client-side LB</strong> via Eureka + Spring Cloud LoadBalancer.</div></div>
+    <div class="iq"><div class="iq-q">Q2. How does @LoadBalanced work internally?</div><div class="iq-a"><code>@LoadBalanced</code> registers a <strong>LoadBalancerInterceptor</strong> on the RestTemplate. When you call <code>http://user-service/api/users</code>, the interceptor intercepts the call, resolves <code>user-service</code> by querying Spring Cloud LoadBalancer (which queries Eureka), gets the instance list, applies Round Robin, replaces the hostname with a real IP:port, and makes the actual HTTP call.</div></div>
+  </div>
+</div>
+
+<!-- 6 -->
+<div id="gateway" class="section">
+  <div class="section-title">🚪 API Gateway</div>
+  <div class="section-subtitle">The single entry point — the "front door" of your microservices</div>
+  <div class="card">
+    <div class="card-title">💡 What is an API Gateway?</div>
+    <p>A <strong>single entry point</strong> between clients and your microservices. All requests pass through it.</p>
+    <div class="analogy"><strong>🏨 Hotel Reception:</strong> Guests don't go directly to the kitchen, housekeeping, or spa — they go to reception. Reception routes them (routing), checks room key (auth), limits visits (rate limiting), and logs everything (logging).</div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">⚙️ What API Gateway Does</div>
+    <div class="grid2">
+      <div style="background:var(--surface2);padding:12px;border-radius:8px;border:1px solid var(--border);font-size:13px"><strong style="color:var(--cyan)">🔀 Routing</strong><br>/api/users → User Service, /api/orders → Order Service</div>
+      <div style="background:var(--surface2);padding:12px;border-radius:8px;border:1px solid var(--border);font-size:13px"><strong style="color:var(--green)">🔒 Authentication</strong><br>Validate JWT once — not in every service</div>
+      <div style="background:var(--surface2);padding:12px;border-radius:8px;border:1px solid var(--border);font-size:13px"><strong style="color:var(--orange)">⏱️ Rate Limiting</strong><br>Allow only 100 requests/minute per client</div>
+      <div style="background:var(--surface2);padding:12px;border-radius:8px;border:1px solid var(--border);font-size:13px"><strong style="color:var(--purple)">📝 Centralized Logging</strong><br>Log all requests in one place</div>
+      <div style="background:var(--surface2);padding:12px;border-radius:8px;border:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">⚖️ Load Balancing</strong><br>Distribute across service instances</div>
+      <div style="background:var(--surface2);padding:12px;border-radius:8px;border:1px solid var(--border);font-size:13px"><strong style="color:var(--red)">🔐 SSL Termination</strong><br>Handle HTTPS, pass HTTP internally</div>
+    </div>
+  </div>
+  <div class="card orange">
+    <div class="card-title">🛠️ Spring Cloud Gateway — Setup</div>
+<pre>
+<span class="cmt">&lt;dependency&gt;spring-cloud-starter-gateway&lt;/dependency&gt;</span>
+
+<span class="cmt"># application.yml</span>
+<span class="prop">server.port:</span> <span class="val">8080</span>
+<span class="prop">spring:</span>
+  <span class="prop">cloud:</span>
+    <span class="prop">gateway:</span>
+      <span class="prop">routes:</span>
+        - <span class="prop">id:</span> user-route
+          <span class="prop">uri:</span> lb://user-service   <span class="cmt"># lb:// = load-balanced via Eureka</span>
+          <span class="prop">predicates:</span>
+            - <span class="prop">Path=</span>/api/users/**
+          <span class="prop">filters:</span>
+            - <span class="prop">StripPrefix=</span><span class="val">1</span>
+
+        - <span class="prop">id:</span> order-route
+          <span class="prop">uri:</span> lb://order-service
+          <span class="prop">predicates:</span>
+            - <span class="prop">Path=</span>/api/orders/**
+            - <span class="prop">Method=GET,POST</span>
+</pre>
+  </div>
+  <div class="card green">
+    <div class="card-title">🔒 JWT Auth Filter in Gateway</div>
+<pre>
+<span class="ann">@Component</span>
+<span class="kw">public class</span> <span class="cls">JwtAuthFilter</span> <span class="kw">extends</span> <span class="cls">AbstractGatewayFilterFactory</span>&lt;<span class="cls">Config</span>&gt; {
+    <span class="ann">@Override</span>
+    <span class="kw">public</span> <span class="cls">GatewayFilter</span> <span class="met">apply</span>(<span class="cls">Config</span> config) {
+        <span class="kw">return</span> (exchange, chain) -> {
+            <span class="cls">String</span> token = exchange.<span class="met">getRequest</span>()
+                                  .<span class="met">getHeaders</span>().<span class="met">getFirst</span>(<span class="str">"Authorization"</span>);
+            <span class="kw">if</span> (token == <span class="kw">null</span> || !<span class="met">isValid</span>(token)) {
+                exchange.<span class="met">getResponse</span>().<span class="met">setStatusCode</span>(<span class="cls">HttpStatus</span>.UNAUTHORIZED);
+                <span class="kw">return</span> exchange.<span class="met">getResponse</span>().<span class="met">setComplete</span>();
+            }
+            <span class="kw">return</span> chain.<span class="met">filter</span>(exchange); <span class="cmt">// Valid — pass through</span>
+        };
+    }
+}
+</pre>
+  </div>
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq"><div class="iq-q">Q1. What is an API Gateway and why is it needed?</div><div class="iq-a">API Gateway is the <strong>single entry point</strong> for all client traffic. Without it, clients need addresses for every microservice — 10 services = 10 addresses. The gateway centralizes: <strong>routing</strong> (path to service), <strong>authentication</strong> (JWT validated once — not in every service), <strong>rate limiting, SSL termination, logging</strong>. Keeps individual services lean and focused on business logic.</div></div>
+    <div class="iq"><div class="iq-q">Q2. What is the difference between API Gateway and Load Balancer?</div><div class="iq-a">A <strong>Load Balancer</strong> distributes traffic across instances of the <strong>same service</strong> — it doesn't know about business routing. An <strong>API Gateway</strong> routes to <strong>different services</strong> based on URL paths, and handles auth, rate limiting, and other cross-cutting concerns. Spring Cloud Gateway does both — the <code>lb://</code> prefix enables load balancing within the gateway.</div></div>
+  </div>
+</div>
+
+<!-- 7 -->
+<div id="events" class="section">
+  <div class="section-title">📨 Events &amp; Messaging</div>
+  <div class="section-subtitle">Asynchronous communication — decoupling services with events</div>
+  <div class="card">
+    <div class="card-title">💡 Why Event-Driven Architecture?</div>
+    <p>Instead of Service A <strong>calling</strong> B directly (tight coupling), A <strong>publishes an event</strong>. B, C, D subscribe and react. They never talk directly.</p>
+    <div class="analogy"><strong>📻 Radio Station:</strong> Order Service broadcasts "Order Placed." Anyone tuned in (Payment, Notification, Inventory) reacts. The station doesn't know who's listening — complete decoupling. Adding a new listener changes nothing in the broadcaster.</div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">📊 Kafka vs RabbitMQ</div>
+    <table>
+      <tr><th>Feature</th><th>Apache Kafka</th><th>RabbitMQ</th></tr>
+      <tr><td>Type</td><td>Distributed event streaming platform</td><td>Traditional message broker</td></tr>
+      <tr><td>Model</td><td>Publish-Subscribe (topics + partitions)</td><td>Queue + Pub/Sub with routing</td></tr>
+      <tr><td>Message Retention</td><td>Stored on disk — replayable (days/weeks)</td><td>Deleted after consumption (no replay)</td></tr>
+      <tr><td>Throughput</td><td>Millions of messages/second</td><td>Thousands/second</td></tr>
+      <tr><td>Consumer model</td><td>Pull-based — consumers read at their pace</td><td>Push-based — broker pushes to consumer</td></tr>
+      <tr><td>Best For</td><td>Event sourcing, audit logs, data pipelines, high-volume</td><td>Task queues, RPC, routing, simpler flows</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">🟠 Kafka — Spring Boot Integration</div>
+<pre>
+<span class="cmt">// PRODUCER — Order Service publishes event</span>
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">OrderService</span> {
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">KafkaTemplate</span>&lt;<span class="cls">String</span>, <span class="cls">OrderEvent</span>&gt; kafkaTemplate;
+
+    <span class="kw">public</span> <span class="cls">Order</span> <span class="met">placeOrder</span>(<span class="cls">OrderRequest</span> req) {
+        <span class="cls">Order</span> order = orderRepo.<span class="met">save</span>(<span class="kw">new</span> <span class="cls">Order</span>(req));
+        kafkaTemplate.<span class="met">send</span>(<span class="str">"order-events"</span>, <span class="kw">new</span> <span class="cls">OrderEvent</span>(order)); <span class="cmt">// Fire &amp; forget!</span>
+        <span class="kw">return</span> order;
+    }
+}
+
+<span class="cmt">// CONSUMER — Payment Service reacts</span>
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">PaymentService</span> {
+    <span class="ann">@KafkaListener(topics = "order-events", groupId = "payment-group")</span>
+    <span class="kw">public void</span> <span class="met">handleOrder</span>(<span class="cls">OrderEvent</span> event) {
+        <span class="met">processPayment</span>(event.<span class="met">getOrderId</span>());
+    }
+}
+
+<span class="cmt">// CONSUMER — Notification Service ALSO reacts (same topic!)</span>
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">NotificationService</span> {
+    <span class="ann">@KafkaListener(topics = "order-events", groupId = "notification-group")</span>
+    <span class="kw">public void</span> <span class="met">handleOrder</span>(<span class="cls">OrderEvent</span> event) {
+        <span class="met">sendEmail</span>(event); <span class="cmt">// Completely independent of PaymentService</span>
+    }
+}
+</pre>
+  </div>
+  <div class="card green">
+    <div class="card-title">🐰 RabbitMQ — Spring Boot Integration</div>
+<pre>
+<span class="cmt">// Config</span>
+<span class="ann">@Configuration</span>
+<span class="kw">public class</span> <span class="cls">RabbitConfig</span> {
+    <span class="ann">@Bean</span> <span class="kw">public</span> <span class="cls">Queue</span> <span class="met">orderQueue</span>() { <span class="kw">return new</span> <span class="cls">Queue</span>(<span class="str">"order.queue"</span>); }
+    <span class="ann">@Bean</span> <span class="kw">public</span> <span class="cls">DirectExchange</span> <span class="met">exchange</span>() { <span class="kw">return new</span> <span class="cls">DirectExchange</span>(<span class="str">"order.exchange"</span>); }
+    <span class="ann">@Bean</span> <span class="kw">public</span> <span class="cls">Binding</span> <span class="met">binding</span>(<span class="cls">Queue</span> q, <span class="cls">DirectExchange</span> ex) {
+        <span class="kw">return</span> <span class="cls">BindingBuilder</span>.<span class="met">bind</span>(q).<span class="met">to</span>(ex).<span class="met">with</span>(<span class="str">"order.key"</span>);
+    }
+}
+
+<span class="cmt">// Producer</span>
+rabbitTemplate.<span class="met">convertAndSend</span>(<span class="str">"order.exchange"</span>, <span class="str">"order.key"</span>, orderEvent);
+
+<span class="cmt">// Consumer</span>
+<span class="ann">@RabbitListener(queues = "order.queue")</span>
+<span class="kw">public void</span> <span class="met">processOrder</span>(<span class="cls">OrderEvent</span> event) { <span class="cmt">// Handle event</span> }
+</pre>
+  </div>
+  <div class="card orange">
+    <div class="card-title">🔄 Event-Driven Flow — Real Example</div>
+    <div class="flow" style="flex-direction:column;align-items:flex-start;gap:6px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="fs cyan">User clicks Order</div><div class="fa">→</div>
+        <div class="fs blue">Order Svc saves order</div><div class="fa">→</div>
+        <div class="fs orange">Publishes ORDER_PLACED to Kafka</div>
+      </div>
+      <div style="color:var(--text-muted);font-size:12px">↓ All subscribers receive simultaneously</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div class="fs green">Payment Svc<br><span style="font-size:10px">Charges card</span></div>
+        <div class="fs purple">Notification Svc<br><span style="font-size:10px">Sends email</span></div>
+        <div class="fs orange">Inventory Svc<br><span style="font-size:10px">Reduces stock</span></div>
+        <div class="fs blue">Analytics Svc<br><span style="font-size:10px">Records metrics</span></div>
+      </div>
+    </div>
+    <div class="tip"><strong>Key Benefit:</strong> Order Service has zero knowledge of Payment, Notification, or Analytics. Adding a new subscriber changes NOTHING in Order Service.</div>
+  </div>
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq"><div class="iq-q">Q1. What is Event-Driven Architecture? What are the benefits?</div><div class="iq-a">EDA is where services communicate by <strong>publishing and consuming events</strong> via a message broker. Benefits: <strong>loose coupling</strong> (producer doesn't know consumers), <strong>scalability</strong> (consumers scale independently), <strong>resilience</strong> (if a consumer is down, events wait in queue — producer unaffected), <strong>extensibility</strong> (add new consumers without changing the producer).</div></div>
+    <div class="iq"><div class="iq-q">Q2. Kafka topic vs RabbitMQ queue — what is the difference?</div><div class="iq-a">A <strong>Kafka topic</strong> is a persistent, distributed log — messages are stored on disk for a retention period, multiple consumer groups can independently read the same message at their own pace. Supports <strong>replay</strong>. A <strong>RabbitMQ queue</strong> is a buffer — message is deleted once consumed and acknowledged, no replay. Kafka = high throughput + replay + data pipelines. RabbitMQ = task queues + complex routing + simpler setup.</div></div>
+  </div>
+</div>
+
+<!-- 8 -->
+<div id="resilience" class="section">
+  <div class="section-title">🛡️ Resilience Patterns</div>
+  <div class="section-subtitle">Handling failures gracefully — in distributed systems, things WILL fail</div>
+  <div class="card">
+    <div class="card-title">💡 Why Resilience Matters</div>
+    <p>Services call each other over the network. Networks fail, services crash. A slow service can cascade — one slow service wastes threads waiting, eventually bringing down dependent services too.</p>
+    <div class="analogy"><strong>💡 Electrical Circuit Breaker:</strong> Your home circuit breaker trips when there's an overload — protecting the wiring from damage. Software Circuit Breaker does the same — "trips" when a downstream service keeps failing, protecting your service from wasting threads on a dead service.</div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">⚡ Circuit Breaker — States &amp; Setup (Resilience4j)</div>
+    <div class="flow">
+      <div class="fs green">CLOSED<br><span style="font-size:10px">Normal — calls pass through</span></div><div class="fa">→ 50% fail →</div>
+      <div class="fs red">OPEN<br><span style="font-size:10px">Fail fast — no network calls made</span></div><div class="fa">→ after 60s →</div>
+      <div class="fs orange">HALF-OPEN<br><span style="font-size:10px">Test calls — if ok → CLOSED</span></div>
+    </div>
+<pre>
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">OrderService</span> {
+    <span class="ann">@CircuitBreaker(name = "userService", fallbackMethod = "defaultUser")</span>
+    <span class="kw">public</span> <span class="cls">User</span> <span class="met">getUser</span>(<span class="cls">String</span> userId) {
+        <span class="kw">return</span> userClient.<span class="met">getUserById</span>(userId); <span class="cmt">// If this fails repeatedly...</span>
+    }
+
+    <span class="cmt">// ...this fallback runs instead of throwing an error</span>
+    <span class="kw">public</span> <span class="cls">User</span> <span class="met">defaultUser</span>(<span class="cls">String</span> userId, <span class="cls">Exception</span> e) {
+        <span class="kw">return new</span> <span class="cls">User</span>(<span class="str">"anonymous"</span>, <span class="str">"Guest User"</span>);
+    }
+}
+
+<span class="cmt"># application.yml</span>
+<span class="prop">resilience4j.circuitbreaker.instances.userService:</span>
+  <span class="prop">failure-rate-threshold:</span> <span class="val">50</span>        <span class="cmt"># Trip at 50% failures</span>
+  <span class="prop">wait-duration-in-open-state:</span> <span class="val">60s</span>  <span class="cmt"># Stay open 60s</span>
+  <span class="prop">sliding-window-size:</span> <span class="val">10</span>           <span class="cmt"># Evaluate last 10 calls</span>
+</pre>
+  </div>
+  <div class="card orange">
+    <div class="card-title">🔄 Retry Pattern</div>
+    <p>Retry a failed call a few times before giving up. Good for <strong>transient (temporary) failures</strong> like a brief network blip.</p>
+<pre>
+<span class="ann">@Retry(name = "paymentService", fallbackMethod = "paymentFallback")</span>
+<span class="kw">public</span> <span class="cls">PaymentResponse</span> <span class="met">processPayment</span>(<span class="cls">PaymentRequest</span> req) {
+    <span class="kw">return</span> paymentClient.<span class="met">pay</span>(req);
+}
+
+<span class="prop">resilience4j.retry.instances.paymentService:</span>
+  <span class="prop">max-attempts:</span> <span class="val">3</span>      <span class="cmt"># Try 3 times before failing</span>
+  <span class="prop">wait-duration:</span> <span class="val">2s</span>    <span class="cmt"># Wait 2s between retries</span>
+</pre>
+    <div class="warn">⚠️ Don't blindly retry payment processing — you might charge a customer twice. Ensure idempotency (use a unique transaction ID to detect duplicates).</div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">⏱️ Other Resilience Patterns</div>
+    <table>
+      <tr><th>Pattern</th><th>What it does</th><th>Example</th></tr>
+      <tr><td><strong>Rate Limiter</strong></td><td>Limit how many requests/second your service accepts</td><td>Allow only 100 req/sec to Payment Service</td></tr>
+      <tr><td><strong>Bulkhead</strong></td><td>Isolate thread pools — one slow service can't exhaust all threads</td><td>10 threads for Payment calls, 10 for User calls — separate pools</td></tr>
+      <tr><td><strong>Timeout</strong></td><td>Fail fast if service doesn't respond within N seconds</td><td>Abandon request after 3s — don't wait forever</td></tr>
+    </table>
+  </div>
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq"><div class="iq-q">Q1. What is a Circuit Breaker? Explain its three states.</div><div class="iq-a">Circuit Breaker prevents cascading failures. <strong>CLOSED</strong>: normal — all calls go through. When failures exceed threshold (e.g., 50%), moves to <strong>OPEN</strong>: all calls fail immediately without hitting the service (fast-fail — no wasted threads). After a wait period, moves to <strong>HALF-OPEN</strong>: lets a few test calls through — if they succeed, back to CLOSED; if they fail, back to OPEN.</div></div>
+    <div class="iq"><div class="iq-q">Q2. What is the difference between Circuit Breaker and Retry?</div><div class="iq-a"><strong>Retry</strong> is for transient failures — try a few times hoping the issue resolves (brief network blip). <strong>Circuit Breaker</strong> is for sustained failures — stop sending calls when a service is consistently down so it can recover. Stack them: Retry inside Circuit Breaker — retry 3 times; if still failing, the breaker trips OPEN and stops all calls.</div></div>
+  </div>
+</div>
+
+<!-- 9 -->
+<div id="patterns" class="section">
+  <div class="section-title">🎨 Top 3 Design Patterns</div>
+  <div class="section-subtitle">The most asked patterns in interviews — know these inside out</div>
+
+  <div class="pattern">
+    <div class="pattern-num">PATTERN 01</div>
+    <div class="pattern-title">🔄 Saga Pattern</div>
+    <p style="color:var(--text-muted);margin-bottom:14px">Managing distributed transactions across multiple services without a shared database</p>
+    <div class="card">
+      <div class="card-title">💡 The Problem</div>
+      <p>In monoliths, you use ACID transactions — anything fails, everything rolls back. In microservices with separate DBs, <strong>you can't have one transaction spanning services</strong>. Saga is the solution.</p>
+      <div class="analogy"><strong>🧾 E-Commerce:</strong> Order = 1) Create Order + 2) Charge Payment + 3) Reserve Inventory. If step 3 fails, you must undo steps 1 and 2. Each step has a <strong>compensating transaction</strong> that reverses it.</div>
+    </div>
+    <div class="vs">
+      <div class="vs-box" style="background:var(--blue-dim);border-color:var(--blue)">
+        <div class="vs-title" style="color:var(--blue)">📢 Choreography Saga</div>
+        <ul class="vs-list"><li>No central coordinator</li><li>Each service listens to events and reacts</li><li>Services are truly decoupled</li><li>Hard to see the overall flow</li><li>Good for simple 2-3 step flows</li></ul>
+      </div>
+      <div class="vs-box" style="background:var(--orange-dim);border-color:var(--orange)">
+        <div class="vs-title" style="color:var(--orange)">🎭 Orchestration Saga</div>
+        <ul class="vs-list"><li>Central Saga Orchestrator controls flow</li><li>Orchestrator tells each service what to do</li><li>Easy to trace and debug</li><li>Single point of control</li><li>Good for complex multi-step flows</li></ul>
+      </div>
+    </div>
+<pre>
+<span class="cmt">// Choreography Saga — Event-based</span>
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">OrderService</span> {
+    <span class="kw">public void</span> <span class="met">createOrder</span>(<span class="cls">OrderRequest</span> req) {
+        <span class="cls">Order</span> order = orderRepo.<span class="met">save</span>(<span class="kw">new</span> <span class="cls">Order</span>(req, <span class="str">"PENDING"</span>));
+        kafkaTemplate.<span class="met">send</span>(<span class="str">"order-created"</span>, order); <span class="cmt">// Step 1 done</span>
+    }
+
+    <span class="ann">@KafkaListener(topics = "payment-failed")</span>
+    <span class="kw">public void</span> <span class="met">onPaymentFailed</span>(<span class="cls">PaymentFailedEvent</span> e) {
+        <span class="cmt">// COMPENSATING TRANSACTION — undo step 1</span>
+        orderRepo.<span class="met">updateStatus</span>(e.<span class="met">getOrderId</span>(), <span class="str">"CANCELLED"</span>);
+    }
+}
+
+<span class="ann">@KafkaListener(topics = "order-created")</span>
+<span class="kw">public void</span> <span class="met">onOrderCreated</span>(<span class="cls">Order</span> order) {
+    <span class="kw">try</span> {
+        <span class="met">processPayment</span>(order);
+        kafkaTemplate.<span class="met">send</span>(<span class="str">"payment-success"</span>, order.<span class="met">getId</span>());
+    } <span class="kw">catch</span> (<span class="cls">Exception</span> e) {
+        kafkaTemplate.<span class="met">send</span>(<span class="str">"payment-failed"</span>, order.<span class="met">getId</span>()); <span class="cmt">// Triggers rollback</span>
+    }
+}
+</pre>
+    <div class="iq-box">
+      <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+      <div class="iq"><div class="iq-q">Q1. What is the Saga Pattern and when do you use it?</div><div class="iq-a">Saga manages <strong>distributed transactions</strong> across multiple services each with their own DB. Instead of one ACID transaction, it's a sequence of local transactions linked by events/commands. Each step has a <strong>compensating transaction</strong> to undo it on failure. Use when an operation spans multiple services (order → payment → inventory) and you need consistency without a shared database.</div></div>
+      <div class="iq"><div class="iq-q">Q2. Choreography vs Orchestration — which do you prefer?</div><div class="iq-a"><strong>Choreography</strong>: services react to events — no central controller. Decoupled but hard to trace the overall flow. <strong>Orchestration</strong>: a Saga Orchestrator directs each step — easy to visualize and debug, but adds a central component. For complex multi-step business processes with error handling, prefer <strong>Orchestration</strong> — easier to manage and trace failures.</div></div>
+    </div>
+  </div>
+
+  <div class="pattern">
+    <div class="pattern-num">PATTERN 02</div>
+    <div class="pattern-title">📊 CQRS Pattern</div>
+    <p style="color:var(--text-muted);margin-bottom:14px">Command Query Responsibility Segregation — separate reads from writes</p>
+    <div class="card">
+      <div class="card-title">💡 What is CQRS?</div>
+      <p>Separate your model into <strong>Commands</strong> (writes — create, update, delete) and <strong>Queries</strong> (reads — get, search, list). Use different models and often different databases for each.</p>
+      <div class="analogy"><strong>📚 Library:</strong> Writing a book (Command) goes through editor, publisher, binding — complex, validated. Reading a book (Query) — just pick from the shelf — fast. CQRS separates these two very different operations.</div>
+    </div>
+    <div class="arch">
+      <div class="ar">
+        <div class="ab" style="border-color:var(--cyan);color:var(--cyan);background:var(--cyan-dim)">Client</div>
+      </div>
+      <div class="ar" style="gap:40px;margin-top:8px">
+        <div style="text-align:center">
+          <div style="color:var(--text-muted);font-size:10px;margin-bottom:4px">WRITE side</div>
+          <div class="ab" style="border-color:var(--orange);color:var(--orange);background:var(--orange-dim)">Command Handler<br><span style="font-size:10px">createOrder, updateOrder</span></div>
+          <div style="color:var(--text-muted);font-size:10px;margin:4px">↓ save</div>
+          <div class="ab" style="border-color:#334155;color:var(--text-muted)">Write DB (PostgreSQL)<br><span style="font-size:10px">Normalized, ACID</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-muted);font-size:10px;gap:2px">
+          <span>event →</span>
+          <span>syncs</span>
+          <span>read DB</span>
+        </div>
+        <div style="text-align:center">
+          <div style="color:var(--text-muted);font-size:10px;margin-bottom:4px">READ side</div>
+          <div class="ab" style="border-color:var(--green);color:var(--green);background:var(--green-dim)">Query Handler<br><span style="font-size:10px">getOrders, searchOrders</span></div>
+          <div style="color:var(--text-muted);font-size:10px;margin:4px">↓ query</div>
+          <div class="ab" style="border-color:#334155;color:var(--text-muted)">Read DB (MongoDB/ES)<br><span style="font-size:10px">Denormalized, fast reads</span></div>
+        </div>
+      </div>
+    </div>
+<pre>
+<span class="cmt">// Command side — handles writes with business logic</span>
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">OrderCommandService</span> {
+    <span class="kw">public void</span> <span class="met">createOrder</span>(<span class="cls">CreateOrderCommand</span> cmd) {
+        <span class="cls">Order</span> order = orderWriteRepo.<span class="met">save</span>(<span class="kw">new</span> <span class="cls">Order</span>(cmd));
+        eventBus.<span class="met">publish</span>(<span class="kw">new</span> <span class="cls">OrderCreatedEvent</span>(order)); <span class="cmt">// Sync read DB</span>
+    }
+}
+
+<span class="cmt">// Query side — optimized for fast reads</span>
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">OrderQueryService</span> {
+    <span class="kw">public</span> <span class="cls">List</span>&lt;<span class="cls">OrderView</span>&gt; <span class="met">getUserOrders</span>(<span class="cls">String</span> userId) {
+        <span class="kw">return</span> orderViewRepo.<span class="met">findByUserId</span>(userId); <span class="cmt">// Denormalized, fast</span>
+    }
+}
+
+<span class="cmt">// Event listener syncs write side changes to read DB</span>
+<span class="ann">@KafkaListener(topics = "order-events")</span>
+<span class="kw">public void</span> <span class="met">syncReadModel</span>(<span class="cls">OrderCreatedEvent</span> event) {
+    orderViewRepo.<span class="met">save</span>(<span class="kw">new</span> <span class="cls">OrderView</span>(event));
+}
+</pre>
+    <div class="tip"><strong>Why CQRS?</strong> 80-90% of app traffic is reads. CQRS lets you optimize reads independently — use Elasticsearch for full-text, Redis for caching — while writes use a normalized DB for consistency.</div>
+    <div class="iq-box">
+      <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+      <div class="iq"><div class="iq-q">Q1. What is CQRS and what problem does it solve?</div><div class="iq-a">CQRS separates read (Query) and write (Command) models. Traditional apps use one model for both — a compromise for neither. CQRS lets you: <strong>optimize reads independently</strong> (Elasticsearch, Redis), <strong>scale read replicas</strong> without scaling the write DB, and design write models for <strong>correctness</strong> while read models are designed for <strong>performance</strong>.</div></div>
+      <div class="iq"><div class="iq-q">Q2. What is the consistency model in CQRS?</div><div class="iq-a">CQRS with separate DBs is <strong>eventually consistent</strong> — after a write, the read DB syncs via events (Kafka). There's a brief window where reads are stale. This is an accepted trade-off for scalability. Design your UI to handle this — after creating an order, show "Order is being processed" rather than immediately querying the (possibly stale) read DB.</div></div>
+    </div>
+  </div>
+
+  <div class="pattern">
+    <div class="pattern-num">PATTERN 03</div>
+    <div class="pattern-title">🌿 Strangler Fig Pattern</div>
+    <p style="color:var(--text-muted);margin-bottom:14px">Incrementally migrate a monolith to microservices — no risky big-bang rewrite</p>
+    <div class="card">
+      <div class="card-title">💡 What is Strangler Fig?</div>
+      <p>A real strangler fig tree grows around a host tree, eventually replacing it. Similarly, you build microservices <strong>around</strong> your monolith, migrating one feature at a time, until the monolith is gone.</p>
+      <div class="analogy"><strong>🏚️ House Renovation:</strong> Instead of demolishing your house and building new (where do you live?), renovate one room at a time. You still live in the house while building. The monolith keeps running while you extract services.</div>
+    </div>
+    <div class="arch">
+      <div class="al">Phase 1 — All traffic hits Monolith</div>
+      <div class="ar">
+        <div class="ab" style="border-color:var(--cyan);color:var(--cyan);background:var(--cyan-dim)">Client</div>
+        <span style="font-size:16px;color:var(--text-muted)">→</span>
+        <div class="ab" style="border-color:#334155;color:var(--text-muted)">Monolith (everything)</div>
+      </div>
+      <div class="al" style="margin-top:12px">Phase 2 — Gateway routes some to new microservices</div>
+      <div class="ar">
+        <div class="ab" style="border-color:var(--cyan);color:var(--cyan);background:var(--cyan-dim)">Client</div>
+        <span style="font-size:16px;color:var(--text-muted)">→</span>
+        <div class="ab" style="border-color:var(--yellow);color:var(--yellow);background:#1a1200">API Gateway</div>
+      </div>
+      <div class="ar" style="gap:14px;margin-top:6px">
+        <div class="ab" style="border-color:#334155;color:var(--text-muted)">Monolith<br><span style="font-size:10px">(remaining)</span></div>
+        <div class="ab" style="border-color:var(--green);color:var(--green);background:var(--green-dim)">User Service<br><span style="font-size:10px">(extracted)</span></div>
+        <div class="ab" style="border-color:var(--blue);color:var(--blue);background:var(--blue-dim)">Payment Service<br><span style="font-size:10px">(extracted)</span></div>
+      </div>
+      <div class="al" style="margin-top:12px">Phase 3 — Monolith fully replaced</div>
+    </div>
+    <div class="iq-box">
+      <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+      <div class="iq"><div class="iq-q">Q1. How would you migrate a monolith to microservices?</div><div class="iq-a">Use the <strong>Strangler Fig Pattern</strong>: 1) Put an API Gateway in front of the monolith. 2) Pick a low-risk, well-defined domain (e.g., User Management). 3) Extract it as a standalone microservice. 4) Route that traffic through the Gateway to the new service. 5) Remove that code from the monolith. 6) Repeat. <strong>Zero downtime</strong>, reversible, and validates each service before moving on.</div></div>
+      <div class="iq"><div class="iq-q">Q2. What are other important microservice design patterns?</div><div class="iq-a"><strong>Sidecar</strong>: helper container alongside each service (logging, proxy — e.g., Envoy in service mesh). <strong>Bulkhead</strong>: isolate thread pools per dependency. <strong>Event Sourcing</strong>: store state as events — replay to rebuild state. <strong>API Composition</strong>: Gateway aggregates responses from multiple services into one. <strong>Database per Service</strong>: each service owns its own data store.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 10 -->
+<div id="cheatsheet" class="section">
+  <div class="section-title">📋 Quick Reference Cheatsheet</div>
+  <div class="section-subtitle">Everything in one place — last-minute revision</div>
+
+  <h3>Core Concepts — One Line Each</h3>
+  <table>
+    <tr><th>Concept</th><th>One-line definition</th></tr>
+    <tr><td><strong>Microservices</strong></td><td>Small independent services each doing one business job with their own DB</td></tr>
+    <tr><td><strong>Service Registry (Eureka)</strong></td><td>Phone book — services register by name, others look them up dynamically</td></tr>
+    <tr><td><strong>API Gateway</strong></td><td>Single entry point — routing, auth, rate limiting, logging for all services</td></tr>
+    <tr><td><strong>Load Balancer</strong></td><td>Distributes traffic across multiple instances of the same service</td></tr>
+    <tr><td><strong>Circuit Breaker</strong></td><td>Stops calling a failing service (fast-fail) to prevent cascading failures</td></tr>
+    <tr><td><strong>Feign Client</strong></td><td>Declare an HTTP client as an interface — Spring generates the call code</td></tr>
+    <tr><td><strong>Kafka</strong></td><td>High-throughput event streaming — pub/sub with persistent, replayable messages</td></tr>
+    <tr><td><strong>RabbitMQ</strong></td><td>Traditional message broker — task queues, routing, simpler flows</td></tr>
+    <tr><td><strong>Saga Pattern</strong></td><td>Distributed transactions via compensating steps — each step undoable on failure</td></tr>
+    <tr><td><strong>CQRS</strong></td><td>Separate read (Query) and write (Command) models + databases — optimize each</td></tr>
+    <tr><td><strong>Strangler Fig</strong></td><td>Extract monolith to microservices one domain at a time — zero downtime</td></tr>
+    <tr><td><strong>@LoadBalanced</strong></td><td>Annotation that enables client-side LB via Spring Cloud LoadBalancer</td></tr>
+    <tr><td><strong>@FeignClient</strong></td><td>Declare HTTP client as an interface — name matches Eureka service name</td></tr>
+    <tr><td><strong>@CircuitBreaker</strong></td><td>Resilience4j — adds CB + fallback method to a service call</td></tr>
+    <tr><td><strong>@KafkaListener</strong></td><td>Method subscribes to a Kafka topic and consumes messages</td></tr>
+  </table>
+
+  <h3>Communication Decision Guide</h3>
+  <div class="card blue">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:13px;line-height:2.2">
+      <div>Need immediate response? <span style="color:var(--fa)">→</span> <span style="color:var(--cyan)">REST / Feign (Synchronous)</span></div>
+      <div>Don't need to wait for response? <span style="color:var(--fa)">→</span> <span style="color:var(--orange)">Kafka / RabbitMQ (Async)</span></div>
+      <div>High-perf internal calls? <span style="color:var(--fa)">→</span> <span style="color:var(--purple)">gRPC</span></div>
+      <div>Multiple services react to one event? <span style="color:var(--fa)">→</span> <span style="color:var(--green)">Kafka Pub/Sub</span></div>
+      <div>One consumer processes each task? <span style="color:var(--fa)">→</span> <span style="color:var(--yellow)">RabbitMQ Queue</span></div>
+      <div>Need replay / audit log? <span style="color:var(--fa)">→</span> <span style="color:var(--green)">Kafka (persistent events)</span></div>
+    </div>
+  </div>
+
+  <h3>Resilience — Which Pattern for Which Problem?</h3>
+  <table>
+    <tr><th>Problem</th><th>Pattern</th><th>Resilience4j</th></tr>
+    <tr><td>Service keeps failing — wasting threads</td><td>Circuit Breaker</td><td><code>@CircuitBreaker</code></td></tr>
+    <tr><td>Occasional temporary network failures</td><td>Retry</td><td><code>@Retry</code></td></tr>
+    <tr><td>One slow service consuming all threads</td><td>Bulkhead</td><td><code>@Bulkhead</code></td></tr>
+    <tr><td>Service too slow — need to abandon call</td><td>Timeout</td><td><code>@TimeLimiter</code></td></tr>
+    <tr><td>Too many clients hammering your API</td><td>Rate Limiter</td><td><code>@RateLimiter</code></td></tr>
+  </table>
+
+  <h3>Top 8 Interview Questions — Quick Answers</h3>
+  <div style="display:flex;flex-direction:column;gap:9px;margin:14px 0">
+    <div style="padding:11px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--cyan);font-size:13px"><strong style="color:var(--cyan)">1.</strong> Monolith vs Microservices? <span style="color:var(--text-muted)">(know both pros and cons — don't just praise MS)</span></div>
+    <div style="padding:11px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--blue);font-size:13px"><strong style="color:var(--blue)">2.</strong> How do services communicate? <span style="color:var(--text-muted)">(Sync=REST/Feign when need response; Async=Kafka/RabbitMQ when not)</span></div>
+    <div style="padding:11px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--green);font-size:13px"><strong style="color:var(--green)">3.</strong> How does Service Discovery work? <span style="color:var(--text-muted)">(Register by name in Eureka, heartbeats, local cache on Eureka down)</span></div>
+    <div style="padding:11px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--orange);font-size:13px"><strong style="color:var(--orange)">4.</strong> What is Circuit Breaker? States? <span style="color:var(--text-muted)">(CLOSED normal → OPEN fail-fast → HALF-OPEN test)</span></div>
+    <div style="padding:11px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--purple);font-size:13px"><strong style="color:var(--purple)">5.</strong> Saga Pattern — choreography vs orchestration? <span style="color:var(--text-muted)">(distributed transactions with compensating steps)</span></div>
+    <div style="padding:11px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--red);font-size:13px"><strong style="color:var(--red)">6.</strong> Monolith to microservices migration? <span style="color:var(--text-muted)">(Strangler Fig — Gateway + one domain at a time)</span></div>
+    <div style="padding:11px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--yellow);font-size:13px"><strong style="color:var(--yellow)">7.</strong> What is CQRS? <span style="color:var(--text-muted)">(Separate read/write — eventually consistent — optimize each independently)</span></div>
+    <div style="padding:11px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--pink);font-size:13px"><strong style="color:var(--pink)">8.</strong> Kafka vs RabbitMQ? <span style="color:var(--text-muted)">(Kafka=high throughput+replay; RabbitMQ=task queues+routing)</span></div>
+  </div>
+
+  <h3>Spring Cloud Stack</h3>
+  <table>
+    <tr><th>Feature</th><th>Spring Cloud Component</th></tr>
+    <tr><td>Service Registry</td><td>Spring Cloud Netflix Eureka</td></tr>
+    <tr><td>API Gateway</td><td>Spring Cloud Gateway</td></tr>
+    <tr><td>Client-side Load Balancing</td><td>Spring Cloud LoadBalancer</td></tr>
+    <tr><td>Declarative HTTP Client</td><td>Spring Cloud OpenFeign</td></tr>
+    <tr><td>Circuit Breaker / Retry</td><td>Spring Cloud Resilience4j</td></tr>
+    <tr><td>Distributed Config</td><td>Spring Cloud Config Server</td></tr>
+    <tr><td>Distributed Tracing</td><td>Spring Cloud Sleuth + Zipkin</td></tr>
+    <tr><td>Kafka Integration</td><td>Spring Kafka</td></tr>
+    <tr><td>RabbitMQ Integration</td><td>Spring AMQP (spring-boot-starter-amqp)</td></tr>
+  </table>
+</div>
+
+</div>
+<script>
+function show(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(el) el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

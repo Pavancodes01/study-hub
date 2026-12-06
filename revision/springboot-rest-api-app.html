@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Spring Boot REST API — Complete Product App</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #f5f2eb;
+  --surface:  #faf8f3;
+  --surface2: #eeeae0;
+  --border:   #d8d2c2;
+  --ink:      #1a1710;
+  --ink-dim:  #6b6456;
+  --ink-dimmer: #a09688;
+  --red:      #c0392b;
+  --green:    #1a6b3c;
+  --blue:     #1a4a8a;
+  --orange:   #c05c0a;
+  --purple:   #5c1a8a;
+  --teal:     #0a6b5c;
+  --yellow:   #b8960a;
+  --code-bg:  #1a1710;
+  --code-text:#e8e0d0;
+  --get:      #1a6b3c;
+  --post:     #1a4a8a;
+  --put:      #c05c0a;
+  --delete:   #c0392b;
+  --patch:    #5c1a8a;
+}
+
+* { box-sizing: border-box; margin:0; padding:0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: 'Cabinet Grotesk', sans-serif; font-size: 15px; line-height: 1.6; }
+
+/* ─── HERO ─── */
+.hero {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 56px 48px 44px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 4px solid var(--orange);
+}
+.hero::after {
+  content: 'REST';
+  position: absolute;
+  right: -10px; bottom: -40px;
+  font-size: 200px;
+  font-weight: 900;
+  color: rgba(255,255,255,0.03);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  letter-spacing: -8px;
+  user-select: none;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 3px;
+  padding: 4px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  color: #c8b89a;
+}
+.hero h1 {
+  font-size: clamp(30px, 4.5vw, 52px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+  max-width: 700px;
+}
+.hero h1 em { color: #f0a050; font-style: normal; }
+.hero p { color: #a09080; margin-top: 14px; max-width: 580px; font-size: 15px; }
+.hero-chips { display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; }
+.chip {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  padding: 4px 10px; border-radius: 20px; border: 1px solid;
+}
+.chip-get    { color:#6effa0; border-color:#6effa080; background:rgba(110,255,160,0.08); }
+.chip-post   { color:#6ea8ff; border-color:#6ea8ff80; background:rgba(110,168,255,0.08); }
+.chip-put    { color:#ffb06e; border-color:#ffb06e80; background:rgba(255,176,110,0.08); }
+.chip-delete { color:#ff6e6e; border-color:#ff6e6e80; background:rgba(255,110,110,0.08); }
+.chip-patch  { color:#d46eff; border-color:#d46eff80; background:rgba(212,110,255,0.08); }
+
+/* ─── TOC ─── */
+.toc { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 48px; display:flex; gap:0; overflow-x:auto; scrollbar-width:none; }
+.toc::-webkit-scrollbar { display:none; }
+.toc a { color: var(--ink-dim); text-decoration:none; font-size:12px; font-family:'JetBrains Mono',monospace; letter-spacing:.3px; padding:13px 14px; border-bottom:2px solid transparent; white-space:nowrap; transition:all .2s; }
+.toc a:hover { color:var(--orange); border-bottom-color:var(--orange); }
+
+/* ─── LAYOUT ─── */
+.container { max-width:1380px; margin:0 auto; padding:44px 48px; display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+.full { grid-column:1/-1; }
+
+/* ─── SECTION LABEL ─── */
+.section-label {
+  grid-column:1/-1;
+  font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:3px; text-transform:uppercase;
+  color: var(--ink-dimmer);
+  padding: 10px 0 6px;
+  border-top: 1px solid var(--border);
+  margin-top: 6px;
+  display: flex; align-items:center; gap: 10px;
+}
+.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.card-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.card-title { font-weight: 700; font-size: 14px; letter-spacing: -.2px; }
+.card-body { padding: 20px; }
+.card-num { margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--ink-dimmer); }
+
+/* color bars */
+.bar-get    { border-top: 3px solid var(--get); }
+.bar-post   { border-top: 3px solid var(--post); }
+.bar-put    { border-top: 3px solid var(--put); }
+.bar-delete { border-top: 3px solid var(--delete); }
+.bar-patch  { border-top: 3px solid var(--patch); }
+.bar-ink    { border-top: 3px solid var(--ink); }
+.bar-teal   { border-top: 3px solid var(--teal); }
+.bar-yellow { border-top: 3px solid var(--yellow); }
+.bar-purple { border-top: 3px solid var(--purple); }
+
+/* ─── CODE BLOCKS ─── */
+pre {
+  background: var(--code-bg);
+  border-radius: 6px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--code-text);
+  margin: 10px 0;
+  border: 1px solid #2e2a20;
+}
+.kw   { color: #d46eff; }  /* keywords */
+.an   { color: #f0a050; }  /* annotations */
+.str  { color: #98e86a; }  /* strings */
+.cls  { color: #6ea8ff; }  /* class names */
+.fn   { color: #79deff; }  /* function/method */
+.cm   { color: #5a5040; }  /* comments */
+.num  { color: #ff9a7a; }  /* numbers */
+.ret  { color: #e8e0d0; }  /* return types */
+
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 6px;
+  color: var(--orange);
+}
+
+/* ─── QA ─── */
+.qa { margin-bottom: 16px; }
+.qa:last-child { margin-bottom:0; }
+.q { font-weight: 700; font-size: 13.5px; margin-bottom: 5px; display:flex; gap:8px; align-items:flex-start; }
+.qn { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--ink-dimmer); background:var(--surface2); border:1px solid var(--border); border-radius:3px; padding:1px 5px; flex-shrink:0; margin-top:2px; }
+.a { color: var(--ink-dim); font-size:13.5px; border-left:2px solid var(--border); margin-left:6px; padding-left:12px; }
+.a em     { color: var(--blue);   font-style:normal; font-weight:600; }
+.a strong { color: var(--ink);    font-weight:700; }
+.a .bad   { color: var(--red);    font-weight:600; }
+.a .good  { color: var(--green);  font-weight:600; }
+
+/* ─── HTTP METHOD BADGE ─── */
+.method-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 3px;
+  letter-spacing: .5px;
+  margin-right: 6px;
+}
+.m-get    { background:#e8f7ee; color:var(--get);    border:1px solid #b8e0c8; }
+.m-post   { background:#e8eef7; color:var(--post);   border:1px solid #b8c8e0; }
+.m-put    { background:#f7f0e8; color:var(--put);    border:1px solid #e0c8b8; }
+.m-delete { background:#f7e8e8; color:var(--delete); border:1px solid #e0b8b8; }
+.m-patch  { background:#f3e8f7; color:var(--patch);  border:1px solid #d0b8e0; }
+
+/* ─── ENDPOINT ROWS ─── */
+.endpoint {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.endpoint:last-child { margin-bottom: 0; }
+.ep-url { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink); font-weight:500; }
+.ep-desc { color:var(--ink-dim); font-size:12.5px; margin-top:2px; }
+
+/* ─── FLOW DIAGRAM ─── */
+.flow {
+  display: flex; align-items: center; gap: 0;
+  overflow-x: auto;
+  padding: 16px 0;
+}
+.flow-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 10px 14px;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.flow-box strong { display:block; font-size:11px; color:var(--ink-dim); font-weight:500; margin-bottom:2px; font-family:'JetBrains Mono',monospace; }
+.flow-box span { font-weight:700; }
+.flow-arrow { padding:0 8px; color:var(--ink-dimmer); font-size:18px; flex-shrink:0; }
+.flow-box.active { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.flow-box.active strong { color:#a09080; }
+
+/* ─── TABLE ─── */
+.tbl { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+.tbl th { background:var(--surface2); color:var(--ink-dim); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:1px; padding:8px 12px; text-align:left; border-bottom:1px solid var(--border); }
+.tbl td { padding:8px 12px; border-bottom:1px solid var(--border); color:var(--ink-dim); vertical-align:top; }
+.tbl td:first-child { color:var(--ink); font-weight:600; font-family:'JetBrains Mono',monospace; font-size:11.5px; }
+.tbl tr:last-child td { border-bottom:none; }
+.tbl tr:hover td { background: rgba(0,0,0,0.02); }
+
+/* ─── ANNOTATION PILL ─── */
+.ann {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  background: #fff8ee;
+  border: 1px solid #f0c890;
+  border-radius: 3px;
+  padding: 2px 7px;
+  color: var(--orange);
+  font-weight: 500;
+}
+
+/* ─── CALLOUT ─── */
+.callout {
+  border-radius: 5px;
+  padding: 11px 14px;
+  font-size: 13px;
+  color: var(--ink-dim);
+  margin: 10px 0 0;
+  border-left: 3px solid;
+}
+.callout strong { font-weight: 700; }
+.co-green  { background:#f0f9f4; border-color:var(--green);  } .co-green strong  { color:var(--green);  }
+.co-blue   { background:#f0f4f9; border-color:var(--blue);   } .co-blue strong   { color:var(--blue);   }
+.co-red    { background:#f9f0f0; border-color:var(--red);    } .co-red strong    { color:var(--red);    }
+.co-orange { background:#fdf5ee; border-color:var(--orange); } .co-orange strong { color:var(--orange); }
+.co-purple { background:#f5f0f9; border-color:var(--purple); } .co-purple strong { color:var(--purple); }
+
+/* ─── REQUEST BOX ─── */
+.http-box {
+  background: var(--code-bg);
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 10px 0;
+  border: 1px solid #2e2a20;
+}
+.http-box-header {
+  padding: 7px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+.hh-req  { background: #1e2a1e; color: #6effa0; }
+.hh-res  { background: #1e1e2a; color: #6ea8ff; }
+.http-box pre { border-radius: 0; border:none; margin:0; padding: 12px 14px; }
+
+/* divider */
+hr.div { border:none; border-top:1px solid var(--border); margin:16px 0; }
+
+/* FOOTER */
+.footer { text-align:center; padding:32px; color:var(--ink-dimmer); font-family:'JetBrains Mono',monospace; font-size:11px; border-top:3px solid var(--ink); margin-top:20px; background:var(--surface); }
+
+@media(max-width:900px) {
+  .container { grid-template-columns:1fr; padding:24px 20px; }
+  .full { grid-column:1; }
+  .hero { padding:36px 20px 28px; }
+  .toc { padding:0 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Spring Boot · REST API</div>
+  <h1>Complete <em>Product API</em><br/>Application</h1>
+  <p>Every annotation explained with a real working Product CRUD app — from @RestController to @RequestHeader — built step by step so it all makes sense.</p>
+  <div class="hero-chips">
+    <span class="chip chip-get">GET — Read</span>
+    <span class="chip chip-post">POST — Create</span>
+    <span class="chip chip-put">PUT — Full Update</span>
+    <span class="chip chip-delete">DELETE — Remove</span>
+    <span class="chip chip-patch">PATCH — Partial Update</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="toc">
+  <a href="#overview">App Overview</a>
+  <a href="#restcontroller">@RestController</a>
+  <a href="#requestmapping">@RequestMapping</a>
+  <a href="#get">@GetMapping</a>
+  <a href="#post">@PostMapping</a>
+  <a href="#put">@PutMapping</a>
+  <a href="#delete">@DeleteMapping</a>
+  <a href="#patch">@PatchMapping</a>
+  <a href="#params">@PathVariable & @RequestParam</a>
+  <a href="#body">@RequestBody</a>
+  <a href="#header">@RequestHeader</a>
+  <a href="#fullcode">Full Code</a>
+</nav>
+
+<div class="container">
+
+  <!-- ═══ APP OVERVIEW ═══ -->
+  <div class="section-label" id="overview">01 — What We Are Building</div>
+
+  <div class="card bar-ink full">
+    <div class="card-header">
+      <span class="card-title">Product CRUD API — The Big Picture</span>
+    </div>
+    <div class="card-body">
+      <p style="color:var(--ink-dim);font-size:14px;margin-bottom:16px;">We're building a REST API for managing products in an e-commerce store. Think: <strong>Amazon's product management backend</strong> — simplified. It can list products, add a new one, update it, partially update it, and delete it.</p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dimmer);margin-bottom:10px;">All 5 Endpoints</p>
+          <div class="endpoint">
+            <span class="method-badge m-get">GET</span>
+            <div>
+              <div class="ep-url">/api/products?category=electronics</div>
+              <div class="ep-desc">List all products (optionally filter by category)</div>
+            </div>
+          </div>
+          <div class="endpoint">
+            <span class="method-badge m-get">GET</span>
+            <div>
+              <div class="ep-url">/api/products/{id}</div>
+              <div class="ep-desc">Get one product by its ID</div>
+            </div>
+          </div>
+          <div class="endpoint">
+            <span class="method-badge m-post">POST</span>
+            <div>
+              <div class="ep-url">/api/products</div>
+              <div class="ep-desc">Create a new product (JSON body required)</div>
+            </div>
+          </div>
+          <div class="endpoint">
+            <span class="method-badge m-put">PUT</span>
+            <div>
+              <div class="ep-url">/api/products/{id}</div>
+              <div class="ep-desc">Replace the entire product</div>
+            </div>
+          </div>
+          <div class="endpoint">
+            <span class="method-badge m-patch">PATCH</span>
+            <div>
+              <div class="ep-url">/api/products/{id}</div>
+              <div class="ep-desc">Update only specific fields (e.g., just price)</div>
+            </div>
+          </div>
+          <div class="endpoint">
+            <span class="method-badge m-delete">DELETE</span>
+            <div>
+              <div class="ep-url">/api/products/{id}</div>
+              <div class="ep-desc">Remove a product permanently</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dimmer);margin-bottom:10px;">Request Flow</p>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:16px;">
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="width:80px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dimmer);">Client</span>
+                <span style="flex:1;height:2px;background:var(--border);position:relative;">
+                  <span style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--ink-dimmer);font-family:'JetBrains Mono',monospace;white-space:nowrap;">HTTP Request</span>
+                </span>
+                <span style="width:110px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dimmer);">Spring Boot</span>
+              </div>
+              <div style="margin:8px 0;border:1px dashed var(--border);border-radius:4px;padding:8px;">
+                <div style="font-size:11px;color:var(--ink-dimmer);font-family:'JetBrains Mono',monospace;margin-bottom:6px;">Spring processes in order:</div>
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <div style="background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:5px 10px;font-size:12px;display:flex;gap:8px;"><span style="font-family:'JetBrains Mono',monospace;color:var(--orange);">1</span> <strong>DispatcherServlet</strong> — receives all requests</div>
+                  <div style="background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:5px 10px;font-size:12px;display:flex;gap:8px;"><span style="font-family:'JetBrains Mono',monospace;color:var(--orange);">2</span> <strong>HandlerMapping</strong> — finds the right controller method</div>
+                  <div style="background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:5px 10px;font-size:12px;display:flex;gap:8px;"><span style="font-family:'JetBrains Mono',monospace;color:var(--orange);">3</span> <strong>Controller Method</strong> — your code runs</div>
+                  <div style="background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:5px 10px;font-size:12px;display:flex;gap:8px;"><span style="font-family:'JetBrains Mono',monospace;color:var(--orange);">4</span> <strong>JSON Serialization</strong> — object → JSON (Jackson)</div>
+                  <div style="background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:5px 10px;font-size:12px;display:flex;gap:8px;"><span style="font-family:'JetBrains Mono',monospace;color:var(--orange);">5</span> <strong>HTTP Response</strong> — sent back to client</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="callout co-blue" style="margin-top:12px;">
+            <strong>Key Insight:</strong> You write step 3 — Spring handles everything else automatically. Annotations are how you <em>configure</em> Spring's behavior without writing boilerplate.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RESTCONTROLLER ═══ -->
+  <div class="section-label" id="restcontroller">02 — @RestController</div>
+
+  <div class="card bar-ink">
+    <div class="card-header">
+      <span class="ann">@RestController</span>
+      <span class="card-title" style="margin-left:4px;">The Class-Level Annotation</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q">What does it do?</div>
+        <div class="a">Tells Spring: <em>"This class handles HTTP requests and every method returns data (JSON), not a view page."</em> It's a shortcut for <code>@Controller</code> + <code>@ResponseBody</code> combined.</div>
+      </div>
+      <pre><span class="cm">// @RestController = @Controller + @ResponseBody</span>
+<span class="cm">// Without @ResponseBody, Spring tries to find an HTML view file</span>
+<span class="cm">// With @ResponseBody, the return value IS the HTTP response (as JSON)</span>
+
+<span class="an">@RestController</span>                           <span class="cm">// marks this class as a REST API handler</span>
+<span class="kw">public class</span> <span class="cls">ProductController</span> {
+
+    <span class="kw">public</span> <span class="cls">Product</span> <span class="fn">getProduct</span>() {
+        <span class="kw">return new</span> <span class="cls">Product</span>(<span class="str">"P1"</span>, <span class="str">"Laptop"</span>, <span class="num">75000</span>);
+        <span class="cm">// Spring auto-converts this object → {"id":"P1","name":"Laptop","price":75000}</span>
+    }
+}</pre>
+      <div class="callout co-orange">
+        <strong>Jackson library</strong> (included automatically in Spring Boot) does the Java object → JSON conversion. You don't need to write any JSON manually.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ REQUESTMAPPING ═══ -->
+  <div class="section-label" id="requestmapping">03 — @RequestMapping</div>
+
+  <div class="card bar-yellow">
+    <div class="card-header">
+      <span class="ann">@RequestMapping</span>
+      <span class="card-title" style="margin-left:4px;">The Base URL Prefix</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q">What does it do?</div>
+        <div class="a">Sets the <em>base URL</em> for the entire controller. All methods inside share this prefix. Think of it like a folder path — everything inside is relative to it.</div>
+      </div>
+      <pre><span class="an">@RestController</span>
+<span class="an">@RequestMapping</span>(<span class="str">"/api/products"</span>)   <span class="cm">// ALL methods in this class start with /api/products</span>
+<span class="kw">public class</span> <span class="cls">ProductController</span> {
+
+    <span class="an">@GetMapping</span>           <span class="cm">// full URL → GET /api/products</span>
+    <span class="kw">public</span> <span class="cls">List</span> <span class="fn">getAll</span>() { ... }
+
+    <span class="an">@GetMapping</span>(<span class="str">"/{id}"</span>)  <span class="cm">// full URL → GET /api/products/{id}</span>
+    <span class="kw">public</span> <span class="cls">Product</span> <span class="fn">getOne</span>(...) { ... }
+}</pre>
+      <table class="tbl">
+        <tr><th>Without @RequestMapping</th><th>With @RequestMapping("/api/products")</th></tr>
+        <tr><td>Each method needs full path: "/api/products/..."</td><td>Each method just adds: "/{id}" or "" — prefix is inherited</td></tr>
+        <tr><td>Repetitive and error-prone</td><td>Change base URL in one place ✅</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ GET ═══ -->
+  <div class="section-label" id="get">04 — @GetMapping</div>
+
+  <div class="card bar-get full">
+    <div class="card-header">
+      <span class="method-badge m-get">GET</span>
+      <span class="ann">@GetMapping</span>
+      <span class="card-title" style="margin-left:4px;">Read / Fetch Data — Safe & Idempotent</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q">When to use GET?</div>
+            <div class="a">To <em>read/fetch</em> data without changing anything. Safe: calling it 10 times has no side effect. Examples: list products, get product by ID, search products.</div>
+          </div>
+          <pre><span class="cm">// Endpoint 1: GET /api/products → list all (optionally filter)</span>
+<span class="an">@GetMapping</span>
+<span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">List</span>&lt;<span class="cls">Product</span>&gt;&gt; <span class="fn">getAllProducts</span>(
+    <span class="an">@RequestParam</span>(required = <span class="kw">false</span>) <span class="cls">String</span> category
+) {
+    <span class="kw">if</span> (category != <span class="kw">null</span>) {
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">ok</span>(
+            products.stream()
+                .filter(p -> p.getCategory().equals(category))
+                .collect(<span class="cls">Collectors</span>.<span class="fn">toList</span>())
+        );
+    }
+    <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">ok</span>(products);
+}
+
+<span class="cm">// Endpoint 2: GET /api/products/123 → get one product</span>
+<span class="an">@GetMapping</span>(<span class="str">"/{id}"</span>)
+<span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">getProductById</span>(
+    <span class="an">@PathVariable</span> <span class="cls">String</span> id
+) {
+    <span class="kw">return</span> products.stream()
+        .filter(p -> p.getId().equals(id))
+        .findFirst()
+        .map(<span class="cls">ResponseEntity</span>::<span class="fn">ok</span>)
+        .orElse(<span class="cls">ResponseEntity</span>.<span class="fn">notFound</span>().<span class="fn">build</span>());
+}</pre>
+        </div>
+        <div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dimmer);margin-bottom:10px;">HTTP Request &amp; Response</p>
+          <div class="http-box">
+            <div class="http-box-header hh-req">▶ REQUEST</div>
+            <pre>GET /api/products?category=electronics HTTP/1.1
+Host: localhost:8080
+Authorization: Bearer eyJhbGc...</pre>
+          </div>
+          <div class="http-box">
+            <div class="http-box-header hh-res">◀ RESPONSE</div>
+            <pre>HTTP/1.1 200 OK
+Content-Type: application/json
+
+[
+  { "id": "P1", "name": "Laptop",
+    "price": 75000, "category": "electronics" },
+  { "id": "P2", "name": "Phone",
+    "price": 25000, "category": "electronics" }
+]</pre>
+          </div>
+          <div class="callout co-green">
+            <strong>ResponseEntity</strong> wraps your data with a status code. <code>ResponseEntity.ok(data)</code> = 200. <code>.notFound().build()</code> = 404. Better than returning raw objects.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ POST ═══ -->
+  <div class="section-label" id="post">05 — @PostMapping</div>
+
+  <div class="card bar-post full">
+    <div class="card-header">
+      <span class="method-badge m-post">POST</span>
+      <span class="ann">@PostMapping</span>
+      <span class="card-title" style="margin-left:4px;">Create — Sends JSON body to server</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q">When to use POST?</div>
+            <div class="a">To <em>create</em> a new resource. Sends data in the request body as JSON. Not idempotent — calling it twice creates two products.</div>
+          </div>
+          <pre><span class="cm">// ProductDto — what the client sends</span>
+<span class="kw">public class</span> <span class="cls">ProductDto</span> {
+    <span class="kw">private</span> <span class="cls">String</span> name;
+    <span class="kw">private</span> <span class="cls">String</span> category;
+    <span class="kw">private double</span> price;
+    <span class="cm">// getters + setters</span>
+}
+
+<span class="cm">// POST /api/products</span>
+<span class="an">@PostMapping</span>
+<span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">createProduct</span>(
+    <span class="an">@RequestBody</span> <span class="cls">ProductDto</span> dto,        <span class="cm">// JSON body → Java object</span>
+    <span class="an">@RequestHeader</span>(<span class="str">"Authorization"</span>) <span class="cls">String</span> token  <span class="cm">// from header</span>
+) {
+    <span class="cm">// Validate auth token</span>
+    <span class="kw">if</span> (!<span class="fn">isValidToken</span>(token)) {
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">status</span>(<span class="num">401</span>).<span class="fn">build</span>();
+    }
+    <span class="cm">// Create product with a generated ID</span>
+    <span class="cls">Product</span> newProduct = <span class="kw">new</span> <span class="cls">Product</span>(
+        <span class="cls">UUID</span>.<span class="fn">randomUUID</span>().<span class="fn">toString</span>(),
+        dto.<span class="fn">getName</span>(), dto.<span class="fn">getCategory</span>(), dto.<span class="fn">getPrice</span>()
+    );
+    products.<span class="fn">add</span>(newProduct);
+    <span class="cm">// 201 Created + Location header</span>
+    <span class="kw">return</span> <span class="cls">ResponseEntity</span>
+        .<span class="fn">status</span>(<span class="cls">HttpStatus</span>.CREATED)
+        .<span class="fn">body</span>(newProduct);
+}</pre>
+        </div>
+        <div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dimmer);margin-bottom:10px;">HTTP Request &amp; Response</p>
+          <div class="http-box">
+            <div class="http-box-header hh-req">▶ REQUEST</div>
+            <pre>POST /api/products HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Authorization: Bearer eyJhbGc...
+
+{
+  "name": "Wireless Mouse",
+  "category": "electronics",
+  "price": 1299.99
+}</pre>
+          </div>
+          <div class="http-box">
+            <div class="http-box-header hh-res">◀ RESPONSE</div>
+            <pre>HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "id": "a3f2-89bc-...",
+  "name": "Wireless Mouse",
+  "category": "electronics",
+  "price": 1299.99
+}</pre>
+          </div>
+          <div class="callout co-blue">
+            <strong>201 Created</strong> is the correct status for a successful POST. Don't return 200 for creation — it signals that something already existed was returned.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PUT ═══ -->
+  <div class="section-label" id="put">06 — @PutMapping</div>
+
+  <div class="card bar-put full">
+    <div class="card-header">
+      <span class="method-badge m-put">PUT</span>
+      <span class="ann">@PutMapping("/{id}")</span>
+      <span class="card-title" style="margin-left:4px;">Full Replace — Send entire object</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q">When to use PUT?</div>
+            <div class="a"><em>Full replacement</em> — you send the entire product object. Missing fields become null/default. Idempotent — calling it 5 times gives the same result.</div>
+          </div>
+          <div class="qa">
+            <div class="q">PUT vs POST — The key difference?</div>
+            <div class="a">PUT targets a <em>specific resource</em> via ID in URL <code>PUT /products/123</code>. POST creates a <em>new resource</em> <code>POST /products</code> (server decides the ID).</div>
+          </div>
+          <pre><span class="cm">// PUT /api/products/{id}</span>
+<span class="an">@PutMapping</span>(<span class="str">"/{id}"</span>)
+<span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">updateProduct</span>(
+    <span class="an">@PathVariable</span> <span class="cls">String</span> id,
+    <span class="an">@RequestBody</span> <span class="cls">ProductDto</span> dto,
+    <span class="an">@RequestHeader</span>(<span class="str">"Authorization"</span>) <span class="cls">String</span> token
+) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; products.<span class="fn">size</span>(); i++) {
+        <span class="kw">if</span> (products.<span class="fn">get</span>(i).<span class="fn">getId</span>().<span class="fn">equals</span>(id)) {
+            <span class="cm">// FULL REPLACE — update every field</span>
+            <span class="cls">Product</span> updated = <span class="kw">new</span> <span class="cls">Product</span>(
+                id,
+                dto.<span class="fn">getName</span>(),       <span class="cm">// ← all fields replaced</span>
+                dto.<span class="fn">getCategory</span>(),
+                dto.<span class="fn">getPrice</span>()
+            );
+            products.<span class="fn">set</span>(i, updated);
+            <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">ok</span>(updated);
+        }
+    }
+    <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">notFound</span>().<span class="fn">build</span>();
+}</pre>
+        </div>
+        <div>
+          <div class="http-box">
+            <div class="http-box-header hh-req">▶ REQUEST — Full object required</div>
+            <pre>PUT /api/products/P1 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGc...
+
+{
+  "name": "Gaming Laptop",
+  "category": "electronics",
+  "price": 95000.00
+}
+<span style="color:#5a5040">// ALL fields must be sent — missing fields become null!</span></pre>
+          </div>
+          <div class="http-box">
+            <div class="http-box-header hh-res">◀ RESPONSE</div>
+            <pre>HTTP/1.1 200 OK
+
+{
+  "id": "P1",
+  "name": "Gaming Laptop",
+  "category": "electronics",
+  "price": 95000.00
+}</pre>
+          </div>
+          <div class="callout co-orange">
+            <strong>PUT rule:</strong> If you only send <code>{"name": "Gaming Laptop"}</code> and omit price — price becomes <code>null</code> or <code>0</code>. For partial updates, use <strong>PATCH</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ DELETE ═══ -->
+  <div class="section-label" id="delete">07 — @DeleteMapping</div>
+
+  <div class="card bar-delete">
+    <div class="card-header">
+      <span class="method-badge m-delete">DELETE</span>
+      <span class="ann">@DeleteMapping("/{id}")</span>
+      <span class="card-title" style="margin-left:4px;">Remove a Resource</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q">When to use DELETE?</div>
+        <div class="a">To <em>remove</em> a resource by ID. Idempotent — deleting the same ID twice is fine (second call just returns 404). Typically no request body needed.</div>
+      </div>
+      <pre><span class="cm">// DELETE /api/products/{id}</span>
+<span class="an">@DeleteMapping</span>(<span class="str">"/{id}"</span>)
+<span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Void</span>&gt; <span class="fn">deleteProduct</span>(
+    <span class="an">@PathVariable</span> <span class="cls">String</span> id,
+    <span class="an">@RequestHeader</span>(<span class="str">"Authorization"</span>) <span class="cls">String</span> token
+) {
+    <span class="kw">boolean</span> removed = products.<span class="fn">removeIf</span>(p -> p.<span class="fn">getId</span>().<span class="fn">equals</span>(id));
+    <span class="kw">if</span> (removed) {
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">noContent</span>().<span class="fn">build</span>();  <span class="cm">// 204 No Content</span>
+    }
+    <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">notFound</span>().<span class="fn">build</span>();      <span class="cm">// 404 Not Found</span>
+}</pre>
+      <div class="callout co-red">
+        <strong>204 No Content</strong> is the correct response for a successful DELETE — don't return the deleted object, return nothing (Void). The resource no longer exists.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PATCH ═══ -->
+  <div class="section-label" id="patch">08 — @PatchMapping</div>
+
+  <div class="card bar-patch">
+    <div class="card-header">
+      <span class="method-badge m-patch">PATCH</span>
+      <span class="ann">@PatchMapping("/{id}")</span>
+      <span class="card-title" style="margin-left:4px;">Partial Update — Only Changed Fields</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q">PATCH vs PUT — the real difference?</div>
+        <div class="a"><em>PATCH</em>: Send only the fields you want to change. Other fields stay untouched. <em>PUT</em>: Replace the entire object — all fields required.</div>
+      </div>
+      <pre><span class="cm">// PATCH /api/products/{id}</span>
+<span class="an">@PatchMapping</span>(<span class="str">"/{id}"</span>)
+<span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">patchProduct</span>(
+    <span class="an">@PathVariable</span> <span class="cls">String</span> id,
+    <span class="an">@RequestBody</span> <span class="cls">Map</span>&lt;<span class="cls">String</span>, <span class="cls">Object</span>&gt; updates <span class="cm">// flexible: only changed fields</span>
+) {
+    <span class="kw">return</span> products.stream()
+        .filter(p -> p.<span class="fn">getId</span>().<span class="fn">equals</span>(id))
+        .findFirst()
+        .map(product -> {
+            <span class="cm">// Apply only the fields present in the request</span>
+            <span class="kw">if</span> (updates.<span class="fn">containsKey</span>(<span class="str">"name"</span>))
+                product.<span class="fn">setName</span>((<span class="cls">String</span>) updates.<span class="fn">get</span>(<span class="str">"name"</span>));
+            <span class="kw">if</span> (updates.<span class="fn">containsKey</span>(<span class="str">"price"</span>))
+                product.<span class="fn">setPrice</span>((<span class="cls">Double</span>) updates.<span class="fn">get</span>(<span class="str">"price"</span>));
+            <span class="cm">// category, stock etc. untouched if not in request</span>
+            <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">ok</span>(product);
+        })
+        .orElse(<span class="cls">ResponseEntity</span>.<span class="fn">notFound</span>().<span class="fn">build</span>());
+}</pre>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;">
+        <div class="http-box">
+          <div class="http-box-header hh-req">▶ PATCH Request — only price</div>
+          <pre>PATCH /api/products/P1
+Content-Type: application/json
+
+{ "price": 69999.00 }
+<span style="color:#5a5040">// name, category unchanged ✅</span></pre>
+        </div>
+        <div class="http-box">
+          <div class="http-box-header hh-req">▶ PUT Request — must send all</div>
+          <pre>PUT /api/products/P1
+Content-Type: application/json
+
+{ "name": "Laptop",
+  "category": "electronics",
+  "price": 69999.00 }
+<span style="color:#5a5040">// All fields required ⚠️</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PARAMS ═══ -->
+  <div class="section-label" id="params">09 — @PathVariable & @RequestParam</div>
+
+  <div class="card bar-teal full">
+    <div class="card-header">
+      <span class="ann">@PathVariable</span>
+      <span style="margin:0 6px;color:var(--ink-dimmer)">vs</span>
+      <span class="ann">@RequestParam</span>
+      <span class="card-title" style="margin-left:4px;">Two Ways to Pass Data via URL</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        <div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:10px;">@PathVariable — Part of the URL path</p>
+          <div class="qa">
+            <div class="q">What is it?</div>
+            <div class="a">Extracts a variable embedded in the URL path itself. Defined in the mapping with <code>{}</code> curly braces.</div>
+          </div>
+          <pre><span class="cm">// URL: GET /api/products/123</span>
+<span class="cm">//                        ↑ this is the {id}</span>
+
+<span class="an">@GetMapping</span>(<span class="str">"/{id}"</span>)
+<span class="kw">public</span> <span class="cls">Product</span> <span class="fn">getById</span>(<span class="an">@PathVariable</span> <span class="cls">String</span> id) {
+    <span class="cm">// id = "123"</span>
+}
+
+<span class="cm">// Multiple path variables</span>
+<span class="cm">// URL: /api/shops/42/products/123</span>
+<span class="an">@GetMapping</span>(<span class="str">"/shops/{shopId}/products/{productId}"</span>)
+<span class="kw">public</span> <span class="cls">Product</span> <span class="fn">get</span>(
+    <span class="an">@PathVariable</span> <span class="cls">String</span> shopId,
+    <span class="an">@PathVariable</span> <span class="cls">String</span> productId
+) { ... }
+
+<span class="cm">// Custom name (if variable name differs)</span>
+<span class="an">@PathVariable</span>(<span class="str">"id"</span>) <span class="cls">String</span> productId</pre>
+          <div class="callout co-green">
+            <strong>Use PathVariable when:</strong> the value is a mandatory part of identifying the resource — like <code>/products/123</code>. The ID is not optional.
+          </div>
+        </div>
+        <div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:10px;">@RequestParam — Query string (?key=value)</p>
+          <div class="qa">
+            <div class="q">What is it?</div>
+            <div class="a">Reads values from the <em>query string</em> — the part after <code>?</code> in the URL. Often optional, with default values.</div>
+          </div>
+          <pre><span class="cm">// URL: /api/products?category=electronics&page=1&size=10</span>
+<span class="an">@GetMapping</span>
+<span class="kw">public</span> <span class="cls">List</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">getAll</span>(
+    <span class="an">@RequestParam</span>(required = <span class="kw">false</span>) <span class="cls">String</span> category, <span class="cm">// optional</span>
+    <span class="an">@RequestParam</span>(defaultValue = <span class="str">"0"</span>)  <span class="kw">int</span> page,     <span class="cm">// default 0</span>
+    <span class="an">@RequestParam</span>(defaultValue = <span class="str">"10"</span>) <span class="kw">int</span> size      <span class="cm">// default 10</span>
+) {
+    <span class="cm">// category = "electronics" (or null if not provided)</span>
+    <span class="cm">// page = 1</span>
+    <span class="cm">// size = 10</span>
+}
+
+<span class="cm">// Required by default (throws 400 if missing)</span>
+<span class="an">@RequestParam</span> <span class="cls">String</span> sortBy
+
+<span class="cm">// Map all params at once</span>
+<span class="an">@RequestParam</span> <span class="cls">Map</span>&lt;<span class="cls">String</span>, <span class="cls">String</span>&gt; allParams</pre>
+          <div class="callout co-blue">
+            <strong>Use RequestParam when:</strong> values are optional filters, pagination, or search terms. They appear after <code>?</code> and can be skipped.
+          </div>
+        </div>
+      </div>
+      <hr class="div"/>
+      <table class="tbl">
+        <tr><th></th><th>@PathVariable</th><th>@RequestParam</th></tr>
+        <tr><td>Position in URL</td><td>/products/<strong>123</strong> (in path)</td><td>/products?category=<strong>electronics</strong> (after ?)</td></tr>
+        <tr><td>Optional?</td><td>No — always required</td><td>Yes — set required=false or defaultValue</td></tr>
+        <tr><td>Purpose</td><td>Identify a specific resource</td><td>Filter, sort, paginate, search</td></tr>
+        <tr><td>Example</td><td><code>@PathVariable String id</code></td><td><code>@RequestParam(defaultValue="0") int page</code></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ REQUESTBODY ═══ -->
+  <div class="section-label" id="body">10 — @RequestBody</div>
+
+  <div class="card bar-purple full">
+    <div class="card-header">
+      <span class="ann">@RequestBody</span>
+      <span class="card-title" style="margin-left:4px;">JSON Body → Java Object (Deserialization)</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        <div>
+          <div class="qa">
+            <div class="q">What does @RequestBody do?</div>
+            <div class="a">Reads the <em>HTTP request body</em> (JSON) and <em>automatically converts</em> it into a Java object. Uses Jackson library. This is how POST/PUT/PATCH receive data.</div>
+          </div>
+          <pre><span class="cm">// The DTO (Data Transfer Object) class</span>
+<span class="kw">public class</span> <span class="cls">ProductDto</span> {
+    <span class="kw">private</span> <span class="cls">String</span> name;
+    <span class="kw">private</span> <span class="cls">String</span> category;
+    <span class="kw">private double</span> price;
+    <span class="kw">private int</span>    stock;
+
+    <span class="cm">// getters and setters (or use @Data from Lombok)</span>
+}</pre>
+          <pre><span class="an">@PostMapping</span>
+<span class="kw">public</span> <span class="cls">Product</span> <span class="fn">create</span>(<span class="an">@RequestBody</span> <span class="cls">ProductDto</span> dto) {
+    <span class="cm">// JSON from client is auto-mapped to dto object</span>
+    <span class="cm">// dto.getName() → "Wireless Mouse"</span>
+    <span class="cm">// dto.getPrice() → 1299.99</span>
+}</pre>
+          <div class="callout co-purple">
+            <strong>Validation tip:</strong> Add <code>@Valid</code> alongside <code>@RequestBody</code> and use <code>@NotNull</code>, <code>@Min</code>, <code>@Size</code> on DTO fields to auto-validate incoming JSON.
+          </div>
+          <pre><span class="kw">public class</span> <span class="cls">ProductDto</span> {
+    <span class="an">@NotBlank</span>(message = <span class="str">"Name is required"</span>)
+    <span class="kw">private</span> <span class="cls">String</span> name;
+
+    <span class="an">@Positive</span>(message = <span class="str">"Price must be > 0"</span>)
+    <span class="kw">private double</span> price;
+}
+
+<span class="cm">// In controller:</span>
+<span class="kw">public</span> <span class="cls">Product</span> <span class="fn">create</span>(<span class="an">@Valid</span> <span class="an">@RequestBody</span> <span class="cls">ProductDto</span> dto) { ... }</pre>
+        </div>
+        <div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dimmer);margin-bottom:10px;">How Jackson Deserialization Works</p>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:16px;">
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:8px 12px;">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dimmer);margin-bottom:4px;">① CLIENT SENDS JSON</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#5c1a8a;">{ "name": "Laptop", "price": 75000 }</div>
+              </div>
+              <div style="text-align:center;color:var(--ink-dimmer);font-size:18px;">↓</div>
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:8px 12px;">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dimmer);margin-bottom:4px;">② JACKSON READS IT</div>
+                <div style="font-size:12.5px;color:var(--ink-dim);">Matches JSON keys to Java field names</div>
+              </div>
+              <div style="text-align:center;color:var(--ink-dimmer);font-size:18px;">↓</div>
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:8px 12px;">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dimmer);margin-bottom:4px;">③ JAVA OBJECT READY</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#1a4a8a;">ProductDto dto<br/>dto.getName() → "Laptop"<br/>dto.getPrice() → 75000.0</div>
+              </div>
+            </div>
+          </div>
+          <div class="callout co-orange" style="margin-top:12px;">
+            <strong>DTO vs Entity:</strong> Never use your database Entity class as @RequestBody directly. Use a DTO — it prevents over-posting attacks (client setting fields like "isAdmin" that they shouldn't).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ REQUESTHEADER ═══ -->
+  <div class="section-label" id="header">11 — @RequestHeader</div>
+
+  <div class="card bar-ink full">
+    <div class="card-header">
+      <span class="ann">@RequestHeader</span>
+      <span class="card-title" style="margin-left:4px;">Read HTTP Headers — Auth Tokens, API Keys, Custom Headers</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        <div>
+          <div class="qa">
+            <div class="q">What are HTTP headers?</div>
+            <div class="a">Key-value metadata attached to every HTTP request — not visible in the URL. Used for auth tokens, content type, API keys, tracking IDs, custom metadata.</div>
+          </div>
+          <pre><span class="cm">// Read a specific header</span>
+<span class="kw">public</span> <span class="cls">Product</span> <span class="fn">create</span>(
+    <span class="an">@RequestHeader</span>(<span class="str">"Authorization"</span>) <span class="cls">String</span> token,
+    <span class="an">@RequestHeader</span>(<span class="str">"X-API-Key"</span>)     <span class="cls">String</span> apiKey
+) {
+    <span class="cm">// token = "Bearer eyJhbGciOiJIUzI1NiJ9..."</span>
+    <span class="cm">// apiKey = "sk-abc-123"</span>
+}
+
+<span class="cm">// Optional header with default</span>
+<span class="an">@RequestHeader</span>(value = <span class="str">"X-Language"</span>,
+               required = <span class="kw">false</span>,
+               defaultValue = <span class="str">"en"</span>) <span class="cls">String</span> lang
+
+<span class="cm">// Read ALL headers at once</span>
+<span class="an">@RequestHeader</span> <span class="cls">HttpHeaders</span> headers
+headers.<span class="fn">getFirst</span>(<span class="str">"Authorization"</span>)</pre>
+          <div class="callout co-green">
+            <strong>In production</strong>, auth token validation is handled by Spring Security + JWT filters — not manually in each method. But understanding @RequestHeader is important for custom use cases.
+          </div>
+        </div>
+        <div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dimmer);margin-bottom:10px;">Common Headers in APIs</p>
+          <table class="tbl">
+            <tr><th>Header</th><th>Purpose</th><th>Example Value</th></tr>
+            <tr><td>Authorization</td><td>Bearer/JWT token for auth</td><td>Bearer eyJhbG...</td></tr>
+            <tr><td>Content-Type</td><td>Body format</td><td>application/json</td></tr>
+            <tr><td>Accept</td><td>Expected response format</td><td>application/json</td></tr>
+            <tr><td>X-API-Key</td><td>API key auth</td><td>sk-abc-12345</td></tr>
+            <tr><td>X-Request-ID</td><td>Trace/correlation ID</td><td>uuid-v4-string</td></tr>
+            <tr><td>X-User-ID</td><td>Custom user context</td><td>user-789</td></tr>
+          </table>
+          <div class="http-box" style="margin-top:10px;">
+            <div class="http-box-header hh-req">▶ Full Request with Headers</div>
+            <pre>POST /api/products HTTP/1.1
+Host: localhost:8080
+<span style="color:#f0a050">Authorization: Bearer eyJhbGc...</span>   ← @RequestHeader
+<span style="color:#f0a050">Content-Type: application/json</span>    ← auto-handled
+<span style="color:#f0a050">X-API-Key: sk-abc-123</span>             ← @RequestHeader
+<span style="color:#f0a050">Accept: application/json</span>          ← auto-handled
+
+{ "name": "Mouse", "price": 999 }  ← @RequestBody</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FULL CODE ═══ -->
+  <div class="section-label" id="fullcode">12 — Complete Application Code</div>
+
+  <!-- MODEL -->
+  <div class="card bar-ink">
+    <div class="card-header">
+      <span class="card-title">① Product.java — The Model</span>
+    </div>
+    <div class="card-body">
+<pre><span class="cm">// Product entity (in real app, annotate with @Entity for JPA)</span>
+<span class="kw">public class</span> <span class="cls">Product</span> {
+    <span class="kw">private</span> <span class="cls">String</span> id;
+    <span class="kw">private</span> <span class="cls">String</span> name;
+    <span class="kw">private</span> <span class="cls">String</span> category;
+    <span class="kw">private double</span> price;
+    <span class="kw">private int</span>    stock;
+
+    <span class="cm">// Constructors</span>
+    <span class="kw">public</span> <span class="fn">Product</span>() {}
+    <span class="kw">public</span> <span class="fn">Product</span>(<span class="cls">String</span> id, <span class="cls">String</span> name, <span class="cls">String</span> category, <span class="kw">double</span> price, <span class="kw">int</span> stock) {
+        <span class="kw">this</span>.id = id; <span class="kw">this</span>.name = name; <span class="kw">this</span>.category = category;
+        <span class="kw">this</span>.price = price; <span class="kw">this</span>.stock = stock;
+    }
+    <span class="cm">// getters and setters...</span>
+}</pre>
+    </div>
+  </div>
+
+  <!-- DTO -->
+  <div class="card bar-purple">
+    <div class="card-header">
+      <span class="card-title">② ProductDto.java — Request Body Shape</span>
+    </div>
+    <div class="card-body">
+<pre><span class="kw">public class</span> <span class="cls">ProductDto</span> {
+    <span class="an">@NotBlank</span>(message = <span class="str">"Name required"</span>)
+    <span class="kw">private</span> <span class="cls">String</span> name;
+
+    <span class="an">@NotBlank</span>(message = <span class="str">"Category required"</span>)
+    <span class="kw">private</span> <span class="cls">String</span> category;
+
+    <span class="an">@Positive</span>(message = <span class="str">"Price must be positive"</span>)
+    <span class="kw">private double</span> price;
+
+    <span class="an">@Min</span>(value = <span class="num">0</span>, message = <span class="str">"Stock cannot be negative"</span>)
+    <span class="kw">private int</span> stock;
+
+    <span class="cm">// getters and setters...</span>
+}</pre>
+    </div>
+  </div>
+
+  <!-- CONTROLLER -->
+  <div class="card bar-get full">
+    <div class="card-header">
+      <span class="card-title">③ ProductController.java — The Full Controller</span>
+    </div>
+    <div class="card-body">
+<pre><span class="an">@RestController</span>                      <span class="cm">// ① marks as REST controller (no views)</span>
+<span class="an">@RequestMapping</span>(<span class="str">"/api/products"</span>)   <span class="cm">// ② base URL for all endpoints in this class</span>
+<span class="kw">public class</span> <span class="cls">ProductController</span> {
+
+    <span class="cm">// Simulated in-memory DB (in real app, inject ProductService / ProductRepository)</span>
+    <span class="kw">private</span> <span class="cls">List</span>&lt;<span class="cls">Product</span>&gt; products = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(<span class="cls">Arrays</span>.<span class="fn">asList</span>(
+        <span class="kw">new</span> <span class="cls">Product</span>(<span class="str">"P1"</span>, <span class="str">"Laptop"</span>,       <span class="str">"electronics"</span>, <span class="num">75000</span>, <span class="num">50</span>),
+        <span class="kw">new</span> <span class="cls">Product</span>(<span class="str">"P2"</span>, <span class="str">"Wireless Mouse"</span>, <span class="str">"electronics"</span>, <span class="num">1299</span>,  <span class="num">200</span>),
+        <span class="kw">new</span> <span class="cls">Product</span>(<span class="str">"P3"</span>, <span class="str">"Java Book"</span>,     <span class="str">"books"</span>,       <span class="num">599</span>,   <span class="num">100</span>)
+    ));
+
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="cm">// GET /api/products              → all products</span>
+    <span class="cm">// GET /api/products?category=X   → filtered</span>
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="an">@GetMapping</span>                                              <span class="cm">// ③ HTTP GET method</span>
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">List</span>&lt;<span class="cls">Product</span>&gt;&gt; <span class="fn">getAllProducts</span>(
+        <span class="an">@RequestParam</span>(required = <span class="kw">false</span>) <span class="cls">String</span> category,    <span class="cm">// ④ optional query param</span>
+        <span class="an">@RequestParam</span>(defaultValue = <span class="str">"0"</span>)  <span class="kw">int</span> page,
+        <span class="an">@RequestParam</span>(defaultValue = <span class="str">"10"</span>) <span class="kw">int</span> size
+    ) {
+        <span class="cls">List</span>&lt;<span class="cls">Product</span>&gt; result = (category != <span class="kw">null</span>)
+            ? products.stream().filter(p -> p.<span class="fn">getCategory</span>().<span class="fn">equals</span>(category))
+                              .collect(<span class="cls">Collectors</span>.<span class="fn">toList</span>())
+            : products;
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">ok</span>(result);
+    }
+
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="cm">// GET /api/products/{id}  → single product</span>
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="an">@GetMapping</span>(<span class="str">"/{id}"</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">getProductById</span>(
+        <span class="an">@PathVariable</span> <span class="cls">String</span> id,                            <span class="cm">// ⑤ from URL path</span>
+        <span class="an">@RequestHeader</span>(value = <span class="str">"Authorization"</span>,
+                       required = <span class="kw">false</span>) <span class="cls">String</span> token    <span class="cm">// ⑥ from HTTP header</span>
+    ) {
+        <span class="kw">return</span> products.stream()
+            .filter(p -> p.<span class="fn">getId</span>().<span class="fn">equals</span>(id))
+            .findFirst()
+            .map(<span class="cls">ResponseEntity</span>::<span class="fn">ok</span>)                       <span class="cm">// 200 OK with body</span>
+            .orElse(<span class="cls">ResponseEntity</span>.<span class="fn">notFound</span>().<span class="fn">build</span>());    <span class="cm">// 404 Not Found</span>
+    }
+
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="cm">// POST /api/products  → create new product</span>
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="an">@PostMapping</span>                                             <span class="cm">// ⑦ HTTP POST method</span>
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">createProduct</span>(
+        <span class="an">@Valid</span> <span class="an">@RequestBody</span> <span class="cls">ProductDto</span> dto,                <span class="cm">// ⑧ JSON body → Java DTO</span>
+        <span class="an">@RequestHeader</span>(<span class="str">"Authorization"</span>) <span class="cls">String</span> token       <span class="cm">// ⑨ auth header</span>
+    ) {
+        <span class="cls">Product</span> newProduct = <span class="kw">new</span> <span class="cls">Product</span>(
+            <span class="str">"P"</span> + (products.<span class="fn">size</span>() + <span class="num">1</span>),
+            dto.<span class="fn">getName</span>(), dto.<span class="fn">getCategory</span>(), dto.<span class="fn">getPrice</span>(), dto.<span class="fn">getStock</span>()
+        );
+        products.<span class="fn">add</span>(newProduct);
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">status</span>(<span class="cls">HttpStatus</span>.CREATED).<span class="fn">body</span>(newProduct); <span class="cm">// 201</span>
+    }
+
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="cm">// PUT /api/products/{id}  → full replace</span>
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="an">@PutMapping</span>(<span class="str">"/{id}"</span>)                                    <span class="cm">// ⑩ HTTP PUT method</span>
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">updateProduct</span>(
+        <span class="an">@PathVariable</span> <span class="cls">String</span> id,
+        <span class="an">@Valid</span> <span class="an">@RequestBody</span> <span class="cls">ProductDto</span> dto,
+        <span class="an">@RequestHeader</span>(<span class="str">"Authorization"</span>) <span class="cls">String</span> token
+    ) {
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; products.<span class="fn">size</span>(); i++) {
+            <span class="kw">if</span> (products.<span class="fn">get</span>(i).<span class="fn">getId</span>().<span class="fn">equals</span>(id)) {
+                <span class="cls">Product</span> updated = <span class="kw">new</span> <span class="cls">Product</span>(id,
+                    dto.<span class="fn">getName</span>(), dto.<span class="fn">getCategory</span>(), dto.<span class="fn">getPrice</span>(), dto.<span class="fn">getStock</span>());
+                products.<span class="fn">set</span>(i, updated);
+                <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">ok</span>(updated);
+            }
+        }
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">notFound</span>().<span class="fn">build</span>();
+    }
+
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="cm">// PATCH /api/products/{id}  → partial update</span>
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="an">@PatchMapping</span>(<span class="str">"/{id}"</span>)                                  <span class="cm">// ⑪ HTTP PATCH method</span>
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">patchProduct</span>(
+        <span class="an">@PathVariable</span> <span class="cls">String</span> id,
+        <span class="an">@RequestBody</span> <span class="cls">Map</span>&lt;<span class="cls">String</span>, <span class="cls">Object</span>&gt; updates           <span class="cm">// flexible map for partial fields</span>
+    ) {
+        <span class="kw">return</span> products.stream()
+            .filter(p -> p.<span class="fn">getId</span>().<span class="fn">equals</span>(id))
+            .findFirst()
+            .map(p -> {
+                <span class="kw">if</span> (updates.<span class="fn">containsKey</span>(<span class="str">"name"</span>))     p.<span class="fn">setName</span>((<span class="cls">String</span>)  updates.<span class="fn">get</span>(<span class="str">"name"</span>));
+                <span class="kw">if</span> (updates.<span class="fn">containsKey</span>(<span class="str">"price"</span>))    p.<span class="fn">setPrice</span>((<span class="cls">Double</span>)  updates.<span class="fn">get</span>(<span class="str">"price"</span>));
+                <span class="kw">if</span> (updates.<span class="fn">containsKey</span>(<span class="str">"stock"</span>))    p.<span class="fn">setStock</span>((<span class="cls">Integer</span>) updates.<span class="fn">get</span>(<span class="str">"stock"</span>));
+                <span class="kw">if</span> (updates.<span class="fn">containsKey</span>(<span class="str">"category"</span>)) p.<span class="fn">setCategory</span>((<span class="cls">String</span>) updates.<span class="fn">get</span>(<span class="str">"category"</span>));
+                <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">ok</span>(p);
+            })
+            .orElse(<span class="cls">ResponseEntity</span>.<span class="fn">notFound</span>().<span class="fn">build</span>());
+    }
+
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="cm">// DELETE /api/products/{id}  → remove product</span>
+    <span class="cm">// ─────────────────────────────────────────────────────</span>
+    <span class="an">@DeleteMapping</span>(<span class="str">"/{id}"</span>)                                 <span class="cm">// ⑫ HTTP DELETE method</span>
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Void</span>&gt; <span class="fn">deleteProduct</span>(
+        <span class="an">@PathVariable</span> <span class="cls">String</span> id,
+        <span class="an">@RequestHeader</span>(<span class="str">"Authorization"</span>) <span class="cls">String</span> token
+    ) {
+        <span class="kw">boolean</span> removed = products.<span class="fn">removeIf</span>(p -> p.<span class="fn">getId</span>().<span class="fn">equals</span>(id));
+        <span class="kw">return</span> removed
+            ? <span class="cls">ResponseEntity</span>.<span class="fn">noContent</span>().<span class="fn">build</span>()     <span class="cm">// 204 No Content</span>
+            : <span class="cls">ResponseEntity</span>.<span class="fn">notFound</span>().<span class="fn">build</span>();    <span class="cm">// 404 Not Found</span>
+    }
+}</pre>
+    </div>
+  </div>
+
+  <!-- QUICK REFERENCE -->
+  <div class="section-label">13 — Quick Reference Summary</div>
+
+  <div class="card bar-ink full">
+    <div class="card-header">
+      <span class="card-title">All Annotations at a Glance</span>
+    </div>
+    <div class="card-body">
+      <table class="tbl">
+        <tr><th>Annotation</th><th>Level</th><th>What it does</th><th>Example</th></tr>
+        <tr>
+          <td>@RestController</td><td>Class</td>
+          <td>Marks class as REST API handler. Returns data (JSON), not views. = @Controller + @ResponseBody</td>
+          <td><code>@RestController</code></td>
+        </tr>
+        <tr>
+          <td>@RequestMapping</td><td>Class / Method</td>
+          <td>Sets base URL prefix for all methods. Also works on method level for generic mapping.</td>
+          <td><code>@RequestMapping("/api/products")</code></td>
+        </tr>
+        <tr>
+          <td>@GetMapping</td><td>Method</td>
+          <td>Maps HTTP GET requests. Used to fetch/read data. No body needed.</td>
+          <td><code>@GetMapping("/{id}")</code></td>
+        </tr>
+        <tr>
+          <td>@PostMapping</td><td>Method</td>
+          <td>Maps HTTP POST requests. Creates a new resource. Sends JSON body. Returns 201.</td>
+          <td><code>@PostMapping</code></td>
+        </tr>
+        <tr>
+          <td>@PutMapping</td><td>Method</td>
+          <td>Maps HTTP PUT requests. Full replace of a resource. All fields required. Returns 200.</td>
+          <td><code>@PutMapping("/{id}")</code></td>
+        </tr>
+        <tr>
+          <td>@DeleteMapping</td><td>Method</td>
+          <td>Maps HTTP DELETE requests. Removes a resource. No body. Returns 204.</td>
+          <td><code>@DeleteMapping("/{id}")</code></td>
+        </tr>
+        <tr>
+          <td>@PatchMapping</td><td>Method</td>
+          <td>Maps HTTP PATCH requests. Partial update — only send changed fields.</td>
+          <td><code>@PatchMapping("/{id}")</code></td>
+        </tr>
+        <tr>
+          <td>@PathVariable</td><td>Parameter</td>
+          <td>Extracts value from URL path. Defined with {curly braces} in mapping. Always required.</td>
+          <td><code>@PathVariable String id</code></td>
+        </tr>
+        <tr>
+          <td>@RequestParam</td><td>Parameter</td>
+          <td>Reads from query string (?key=val). Can be optional with defaultValue.</td>
+          <td><code>@RequestParam(defaultValue="0") int page</code></td>
+        </tr>
+        <tr>
+          <td>@RequestBody</td><td>Parameter</td>
+          <td>Reads HTTP request body (JSON) and maps to Java object via Jackson. Used in POST/PUT/PATCH.</td>
+          <td><code>@RequestBody ProductDto dto</code></td>
+        </tr>
+        <tr>
+          <td>@RequestHeader</td><td>Parameter</td>
+          <td>Reads a specific HTTP header (Authorization, API-Key, custom headers).</td>
+          <td><code>@RequestHeader("Authorization") String token</code></td>
+        </tr>
+      </table>
+      <hr class="div"/>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:10px;margin-top:4px;">
+        <div class="callout co-green" style="margin:0;text-align:center;">
+          <strong>GET</strong><br/>Read data<br/>200 OK<br/>No body
+        </div>
+        <div class="callout co-blue" style="margin:0;text-align:center;">
+          <strong>POST</strong><br/>Create new<br/>201 Created<br/>JSON body
+        </div>
+        <div class="callout co-orange" style="margin:0;text-align:center;">
+          <strong>PUT</strong><br/>Full replace<br/>200 OK<br/>All fields
+        </div>
+        <div class="callout co-purple" style="margin:0;text-align:center;">
+          <strong>PATCH</strong><br/>Partial update<br/>200 OK<br/>Only changed
+        </div>
+        <div class="callout co-red" style="margin:0;text-align:center;">
+          <strong>DELETE</strong><br/>Remove<br/>204 No Content<br/>No body
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  SPRING BOOT REST API · Complete Product Application · Built for Pavan · Happy Coding! ☕
+</div>
+
+</body>
+</html>

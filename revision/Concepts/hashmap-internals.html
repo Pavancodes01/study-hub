@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive HashMap Visualization</title>
+    <style>
+        :root {
+            --bg-color: #1e1e2e;
+            --panel-bg: #282a36;
+            --text-color: #f8f8f2;
+            --accent: #bd93f9;
+            --string: #f1fa8c;
+            --number: #8be9fd;
+            --comment: #6272a4;
+            --highlight: #44475a;
+            --success: #50fa7b;
+            --warning: #ffb86c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-size: 14px;
+        }
+
+        header {
+            padding: 15px 20px;
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid #444;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .title { font-weight: bold; font-size: 1.2rem; color: var(--accent); margin-right: auto; }
+
+        .input-group { display: flex; gap: 10px; align-items: center; }
+        
+        input {
+            background: var(--bg-color);
+            border: 1px solid var(--comment);
+            color: var(--text-color);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: monospace;
+            width: 120px;
+        }
+
+        button {
+            background: var(--accent);
+            color: var(--bg-color);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.9; }
+        button:disabled { background: var(--comment); cursor: not-allowed; }
+
+        .status-bar {
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--success);
+            border-bottom: 1px solid #444;
+            min-height: 50px;
+            font-weight: bold;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        /* STACK (VARIABLES) */
+        .side-panel {
+            flex: 1;
+            max-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .mem-section {
+            background: var(--panel-bg);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid var(--comment);
+            position: relative;
+        }
+
+        .mem-label {
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            background: var(--bg-color);
+            padding: 0 5px;
+            color: var(--comment);
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .stack-var {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #444;
+        }
+        .stack-var:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+        .var-name { font-size: 0.8rem; color: var(--comment); margin-bottom: 4px; }
+        .var-val { font-family: monospace; font-size: 1.2rem; color: var(--number); font-weight: bold; }
+        .str { color: var(--string); }
+
+        /* HASHMAP BUCKETS */
+        .buckets-panel {
+            flex: 2;
+            background: var(--panel-bg);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid var(--comment);
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .buckets-container { display: flex; flex-direction: column; gap: 15px; }
+
+        .bucket-row {
+            display: flex;
+            align-items: center;
+            min-height: 70px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+            padding: 10px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .bucket-row.active {
+            border-left-color: var(--accent);
+            background: rgba(189, 147, 249, 0.1);
+        }
+
+        .bucket-index {
+            width: 60px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--comment);
+            border-right: 2px dashed #444;
+            padding-right: 15px;
+            margin-right: 15px;
+            font-size: 1.1rem;
+        }
+
+        .bucket-nodes { display: flex; align-items: center; flex-grow: 1; gap: 10px; }
+
+        .node {
+            background: var(--highlight);
+            border: 2px solid #555;
+            border-radius: 6px;
+            padding: 10px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 100px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .node.checking { border-color: var(--warning); box-shadow: 0 0 15px rgba(255, 184, 108, 0.5); }
+        .node.match { border-color: var(--success); box-shadow: 0 0 15px rgba(80, 250, 123, 0.5); }
+        .node.new { border-color: var(--accent); animation: popIn 0.4s ease-out; }
+
+        .node-key { font-weight: bold; color: var(--string); margin-bottom: 5px; }
+        .node-val { color: var(--number); font-family: monospace; }
+
+        .arrow { color: var(--comment); font-weight: bold; font-size: 1.5rem; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="title">Interactive HashMap (4 Buckets)</div>
+    <div class="input-group">
+        <input type="text" id="inputKey" placeholder="Key (e.g., Apple)">
+        <input type="text" id="inputVal" placeholder="Value (e.g., 100)">
+        <button id="btnAdd">Queue Put Operation</button>
+        <button id="btnNext" disabled>Next Step ⏭</button>
+    </div>
+</header>
+
+<div class="status-bar" id="statusText">Enter a Key and Value above to start!</div>
+
+<div class="main-container">
+    <div class="side-panel">
+        <div class="mem-section">
+            <div class="mem-label">CURRENT OPERATION</div>
+            <div class="stack-var">
+                <div class="var-name">Input Key</div>
+                <div class="var-val str" id="var-key">"-"</div>
+            </div>
+            <div class="stack-var">
+                <div class="var-name">Input Value</div>
+                <div class="var-val" id="var-val">-</div>
+            </div>
+            <div class="stack-var">
+                <div class="var-name">1. key.hashCode()</div>
+                <div class="var-val" id="var-hash">-</div>
+            </div>
+            <div class="stack-var">
+                <div class="var-name">2. Index = Hash % 4</div>
+                <div class="var-val" id="var-index" style="color: var(--accent);">-</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="buckets-panel">
+        <div class="mem-label">MEMORY (BUCKET ARRAY)</div>
+        <div class="buckets-container" id="buckets-container">
+            </div>
+    </div>
+</div>
+
+<script>
+    // --- DOM Elements ---
+    const inputKey = document.getElementById('inputKey');
+    const inputVal = document.getElementById('inputVal');
+    const btnAdd = document.getElementById('btnAdd');
+    const btnNext = document.getElementById('btnNext');
+    const statusText = document.getElementById('statusText');
+    
+    const varKey = document.getElementById('var-key');
+    const varVal = document.getElementById('var-val');
+    const varHash = document.getElementById('var-hash');
+    const varIndex = document.getElementById('var-index');
+    const bucketsContainer = document.getElementById('buckets-container');
+
+    // --- HashMap State ---
+    const NUM_BUCKETS = 4;
+    // Array of arrays to represent buckets and linked lists
+    let mapData = Array.from({ length: NUM_BUCKETS }, () => []); 
+    
+    // --- Simulation Queue ---
+    let executionQueue = [];
+
+    // --- Java String HashCode Replica ---
+    // This accurately mimics how Java hashes strings!
+    function javaStringHashCode(string) {
+        let hash = 0;
+        for (let i = 0; i < string.length; i++) {
+            let char = string.charCodeAt(i);
+            hash = ((hash << 5) - hash) + char;
+            hash = hash & hash; // Convert to 32bit integer
+        }
+        return hash;
+    }
+
+    // --- Initial Render ---
+    function renderBuckets(activeBucket = -1, checkingNode = -1, matchNode = -1, newNode = -1) {
+        bucketsContainer.innerHTML = '';
+        
+        mapData.forEach((bucketList, bIdx) => {
+            const row = document.createElement('div');
+            row.className = `bucket-row ${activeBucket === bIdx ? 'active' : ''}`;
+            
+            const idxDiv = document.createElement('div');
+            idxDiv.className = 'bucket-index';
+            idxDiv.innerText = `Index ${bIdx}`;
+            row.appendChild(idxDiv);
+
+            const nodesDiv = document.createElement('div');
+            nodesDiv.className = 'bucket-nodes';
+
+            if (bucketList.length === 0) {
+                nodesDiv.innerHTML = '<span style="color:var(--comment);">null (Empty)</span>';
+            } else {
+                bucketList.forEach((nodeData, nIdx) => {
+                    const node = document.createElement('div');
+                    node.className = 'node';
+                    
+                    if (activeBucket === bIdx) {
+                        if (checkingNode === nIdx) node.classList.add('checking');
+                        if (matchNode === nIdx) node.classList.add('match');
+                        if (newNode === nIdx) node.classList.add('new');
+                    }
+
+                    node.innerHTML = `
+                        <div class="node-key">"${nodeData.k}"</div>
+                        <div class="node-val">${nodeData.v}</div>
+                    `;
+                    nodesDiv.appendChild(node);
+
+                    // Add arrow if not the last node
+                    if (nIdx < bucketList.length - 1) {
+                        const arrow = document.createElement('div');
+                        arrow.className = 'arrow';
+                        arrow.innerText = '→';
+                        nodesDiv.appendChild(arrow);
+                    }
+                });
+            }
+            row.appendChild(nodesDiv);
+            bucketsContainer.appendChild(row);
+        });
+    }
+
+    renderBuckets();
+
+    // --- Logic for planning the steps ---
+    function queuePutOperation() {
+        const k = inputKey.value.trim();
+        const v = inputVal.value.trim();
+        if (!k) return alert("Please enter a Key");
+
+        // Disable input while running
+        inputKey.disabled = true;
+        inputVal.disabled = true;
+        btnAdd.disabled = true;
+        btnNext.disabled = false;
+
+        const hash = javaStringHashCode(k);
+        // Using Math.abs to handle negative hash codes
+        const index = Math.abs(hash % NUM_BUCKETS);
+
+        // Step 1: Calculate Hash
+        executionQueue.push(() => {
+            varKey.innerText = `"${k}"`;
+            varVal.innerText = v;
+            varHash.innerText = hash;
+            varIndex.innerText = "-";
+            statusText.innerText = `1. Calculated HashCode for "${k}". The internal Java algorithm gave us: ${hash}.`;
+            renderBuckets();
+        });
+
+        // Step 2: Calculate Index
+        executionQueue.push(() => {
+            varIndex.innerText = index;
+            statusText.innerText = `2. Calculated Index: Math.abs(${hash} % ${NUM_BUCKETS} buckets) = Index ${index}. We will look in Bucket ${index}.`;
+            renderBuckets(index);
+        });
+
+        // Step 3: Check Bucket
+        const bucket = mapData[index];
+        if (bucket.length === 0) {
+            executionQueue.push(() => {
+                statusText.innerText = `3. Bucket ${index} is empty! We can just drop the new Node right here.`;
+                bucket.push({ k: k, v: v });
+                renderBuckets(index, -1, -1, 0); // Highlight new node
+            });
+        } else {
+            // Traverse Linked List
+            let foundMatch = false;
+            for (let nIdx = 0; nIdx < bucket.length; nIdx++) {
+                const existingNode = bucket[nIdx];
+                
+                // Visual Check Step
+                executionQueue.push(() => {
+                    statusText.innerText = `Checking node ${nIdx} in Bucket ${index}: Does "${existingNode.k}".equals("${k}")?`;
+                    renderBuckets(index, nIdx); // Highlight node being checked
+                });
+
+                if (existingNode.k === k) {
+                    // Match!
+                    foundMatch = true;
+                    executionQueue.push(() => {
+                        statusText.innerText = `Yes! Equals is TRUE. We found the existing key. Overwriting value from ${existingNode.v} to ${v}.`;
+                        existingNode.v = v; // Update actual data
+                        renderBuckets(index, -1, nIdx); // Highlight match
+                    });
+                    break;
+                } else {
+                    // No match
+                    executionQueue.push(() => {
+                        statusText.innerText = `No. Equals is FALSE. Moving to the next node...`;
+                        renderBuckets(index); 
+                    });
+                }
+            }
+
+            // If we traversed the whole list and didn't find it, append to the end
+            if (!foundMatch) {
+                executionQueue.push(() => {
+                    statusText.innerText = `Reached the end of the Linked List in Bucket ${index}. Key not found. Attaching a new Node to the end!`;
+                    bucket.push({ k: k, v: v });
+                    renderBuckets(index, -1, -1, bucket.length - 1); // Highlight new node at end
+                });
+            }
+        }
+
+        // Final Step: Cleanup
+        executionQueue.push(() => {
+            statusText.innerText = `Operation complete! Waiting for next input...`;
+            varKey.innerText = "-";
+            varVal.innerText = "-";
+            varHash.innerText = "-";
+            varIndex.innerText = "-";
+            inputKey.value = '';
+            inputVal.value = '';
+            inputKey.disabled = false;
+            inputVal.disabled = false;
+            btnAdd.disabled = false;
+            btnNext.disabled = true;
+            renderBuckets();
+            inputKey.focus();
+        });
+
+        // Trigger first step automatically
+        executeNextStep();
+    }
+
+    function executeNextStep() {
+        if (executionQueue.length > 0) {
+            const stepFunction = executionQueue.shift();
+            stepFunction();
+        }
+    }
+
+    // --- Event Listeners ---
+    btnAdd.addEventListener('click', queuePutOperation);
+    btnNext.addEventListener('click', executeNextStep);
+    
+    // Allow pressing Enter in the value field to trigger Add
+    inputVal.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !btnAdd.disabled) {
+            queuePutOperation();
+        }
+    });
+
+</script>
+</body>
+</html>

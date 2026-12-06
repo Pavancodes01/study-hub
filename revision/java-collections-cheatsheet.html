@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Java Collections Interview Cheat Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e2a;
+    --border: #252836;
+    --accent: #e8ff47;
+    --accent2: #47c8ff;
+    --accent3: #ff6b6b;
+    --accent4: #b47aff;
+    --accent5: #47ffb4;
+    --accent6: #ffa047;
+    --text: #e8eaf0;
+    --text-dim: #8890a8;
+    --text-dimmer: #4a5068;
+    --code-bg: #0a0c11;
+    --tag-bg: #1e2235;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.7; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0d0f14 0%, #13161e 40%, #0f1a26 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 36px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before { content:''; position:absolute; top:-80px; right:-80px; width:400px; height:400px; background:radial-gradient(circle,rgba(71,255,180,0.07) 0%,transparent 70%); border-radius:50%; }
+  .hero::after  { content:''; position:absolute; bottom:-60px; left:20%; width:300px; height:300px; background:radial-gradient(circle,rgba(71,200,255,0.05) 0%,transparent 70%); border-radius:50%; }
+  .hero-tag { display:inline-block; background:rgba(71,255,180,0.1); color:var(--accent5); border:1px solid rgba(71,255,180,0.25); border-radius:4px; padding:3px 10px; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; margin-bottom:16px; }
+  .hero h1 { font-family:'Syne',sans-serif; font-size:clamp(32px,5vw,56px); font-weight:800; line-height:1.05; letter-spacing:-1px; }
+  .hero h1 span { color:var(--accent5); }
+  .hero p { color:var(--text-dim); margin-top:12px; font-size:14px; max-width:560px; }
+  .hero-meta { display:flex; gap:24px; margin-top:20px; flex-wrap:wrap; }
+  .hero-meta span { font-family:'DM Mono',monospace; font-size:11px; color:var(--text-dimmer); letter-spacing:1px; }
+  .hero-meta span b { color:var(--accent2); font-weight:500; }
+
+  /* NAV */
+  .toc { background:var(--surface); border-bottom:1px solid var(--border); padding:0 40px; display:flex; gap:0; overflow-x:auto; scrollbar-width:none; }
+  .toc::-webkit-scrollbar { display:none; }
+  .toc a { color:var(--text-dim); text-decoration:none; font-size:12px; font-family:'DM Mono',monospace; letter-spacing:.5px; padding:14px 14px; border-bottom:2px solid transparent; white-space:nowrap; transition:all .2s; }
+  .toc a:hover { color:var(--accent5); border-bottom-color:var(--accent5); }
+
+  /* LAYOUT */
+  .container { max-width:1400px; margin:0 auto; padding:40px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .full-width { grid-column:1/-1; }
+
+  /* CARDS */
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .card-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; }
+  .card-icon { width:28px; height:28px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+  .card-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; letter-spacing:.3px; }
+  .card-num { margin-left:auto; font-family:'DM Mono',monospace; font-size:10px; color:var(--text-dimmer); }
+  .card-body { padding:20px; }
+
+  .t-green .card-icon { background:rgba(71,255,180,0.12); } .t-green .card-title { color:var(--accent5); }
+  .t-blue  .card-icon { background:rgba(71,200,255,0.12); } .t-blue  .card-title { color:var(--accent2); }
+  .t-red   .card-icon { background:rgba(255,107,107,0.12);} .t-red   .card-title { color:var(--accent3); }
+  .t-purple.card-icon { background:rgba(180,122,255,0.12);} .t-purple .card-title { color:var(--accent4); }
+  .t-yellow.card-icon { background:rgba(232,255,71,0.12); } .t-yellow .card-title { color:var(--accent);  }
+  .t-orange.card-icon { background:rgba(255,160,71,0.12); } .t-orange .card-title { color:var(--accent6); }
+
+  /* QA */
+  .qa { margin-bottom:16px; }
+  .qa:last-child { margin-bottom:0; }
+  .q { font-weight:500; color:var(--text); margin-bottom:5px; display:flex; gap:8px; align-items:flex-start; }
+  .q-num { font-family:'DM Mono',monospace; font-size:10px; color:var(--text-dimmer); background:var(--tag-bg); border-radius:3px; padding:1px 5px; flex-shrink:0; margin-top:2px; }
+  .a { color:var(--text-dim); font-size:13px; border-left:2px solid var(--border); margin-left:8px; padding-left:12px; margin-bottom:6px; }
+  .a em { color:var(--accent2); font-style:normal; font-weight:500; }
+  .a strong { color:var(--text); font-weight:500; }
+
+  /* CODE */
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:6px; padding:12px 14px; overflow-x:auto; margin:8px 0; font-family:'DM Mono',monospace; font-size:12px; line-height:1.65; color:#c8d0e8; }
+  .kw  { color:#b47aff; }
+  .cls { color:#ffa047; }
+  .fn  { color:#47c8ff; }
+  .str { color:#47ffb4; }
+  .cm  { color:#4a5068; }
+  .dc  { color:#e8ff47; }
+  .num { color:#ff9580; }
+  code { font-family:'DM Mono',monospace; font-size:12px; background:var(--tag-bg); border:1px solid var(--border); border-radius:3px; padding:1px 5px; color:var(--accent2); }
+
+  /* TABLE */
+  .tbl { width:100%; border-collapse:collapse; margin-top:8px; font-size:12.5px; }
+  .tbl th { background:var(--code-bg); color:var(--text-dim); font-weight:500; font-size:10.5px; text-transform:uppercase; letter-spacing:1px; padding:8px 10px; text-align:left; border-bottom:1px solid var(--border); }
+  .tbl td { padding:7px 10px; border-bottom:1px solid var(--border); color:var(--text-dim); vertical-align:top; }
+  .tbl td:first-child { color:var(--text); font-weight:500; font-family:'DM Mono',monospace; font-size:11.5px; }
+  .tbl tr:last-child td { border-bottom:none; }
+  .tbl tr:hover td { background:rgba(255,255,255,0.02); }
+
+  /* BADGES */
+  .badge { display:inline-block; font-family:'DM Mono',monospace; font-size:10px; padding:2px 7px; border-radius:20px; }
+  .badge-y { background:rgba(232,255,71,0.1);  color:var(--accent);  border:1px solid rgba(232,255,71,0.2);  }
+  .badge-b { background:rgba(71,200,255,0.1);  color:var(--accent2); border:1px solid rgba(71,200,255,0.2);  }
+  .badge-r { background:rgba(255,107,107,0.1); color:var(--accent3); border:1px solid rgba(255,107,107,0.2); }
+  .badge-g { background:rgba(71,255,180,0.1);  color:var(--accent5); border:1px solid rgba(71,255,180,0.2);  }
+  .badge-p { background:rgba(180,122,255,0.1); color:var(--accent4); border:1px solid rgba(180,122,255,0.2); }
+  .badge-o { background:rgba(255,160,71,0.1);  color:var(--accent6); border:1px solid rgba(255,160,71,0.2);  }
+
+  .callout   { background:rgba(71,255,180,0.05); border:1px solid rgba(71,255,180,0.15); border-radius:6px; padding:10px 14px; font-size:12px; color:var(--text-dim); margin:10px 0 0; }
+  .callout strong { color:var(--accent5); }
+  .callout-b { background:rgba(71,200,255,0.05); border-color:rgba(71,200,255,0.15); }
+  .callout-b strong { color:var(--accent2); }
+  .callout-r { background:rgba(255,107,107,0.05); border-color:rgba(255,107,107,0.15); }
+  .callout-r strong { color:var(--accent3); }
+  .callout-p { background:rgba(180,122,255,0.05); border-color:rgba(180,122,255,0.15); }
+  .callout-p strong { color:var(--accent4); }
+  .callout-y { background:rgba(232,255,71,0.05); border-color:rgba(232,255,71,0.15); }
+  .callout-y strong { color:var(--accent); }
+
+  .divider { border:none; border-top:1px solid var(--border); margin:16px 0; }
+  .section-label { grid-column:1/-1; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--text-dimmer); padding:8px 0 4px; border-top:1px solid var(--border); margin-top:8px; }
+
+  /* HIERARCHY VISUAL */
+  .hier { font-family:'DM Mono',monospace; font-size:12px; line-height:2; color:var(--text-dim); }
+  .hier .iface { color:var(--accent2); }
+  .hier .cls-n  { color:var(--accent6); }
+  .hier .abs    { color:var(--accent4); }
+  .hier .conn   { color:var(--text-dimmer); }
+
+  .footer { text-align:center; padding:32px; color:var(--text-dimmer); font-family:'DM Mono',monospace; font-size:11px; border-top:1px solid var(--border); margin-top:20px; }
+
+  @media(max-width:900px) {
+    .container { grid-template-columns:1fr; padding:20px; }
+    .full-width { grid-column:1; }
+    .hero { padding:32px 20px 24px; }
+    .toc { padding:0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Interview Ready</div>
+  <h1>Java <span>Collections</span> Cheat Sheet</h1>
+  <p>Complete guide to Java Collections Framework — List, Set, Map, Queue, iterators, internals, comparators, thread safety, and all commonly asked interview questions explained simply.</p>
+  <div class="hero-meta">
+    <span>Topics <b>14+</b></span>
+    <span>Questions <b>90+</b></span>
+    <span>Coverage <b>Basics → Internals</b></span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="toc">
+  <a href="#overview">Overview</a>
+  <a href="#list">List</a>
+  <a href="#arraylist">ArrayList</a>
+  <a href="#linkedlist">LinkedList</a>
+  <a href="#set">Set</a>
+  <a href="#map">Map</a>
+  <a href="#hashmap">HashMap Internals</a>
+  <a href="#queue">Queue & Deque</a>
+  <a href="#comparable">Comparable vs Comparator</a>
+  <a href="#iterator">Iterators</a>
+  <a href="#concurrent">Thread Safety</a>
+  <a href="#collections">Collections Utility</a>
+  <a href="#generics">Generics</a>
+  <a href="#quickfire">Quick Fire</a>
+</nav>
+
+<div class="container">
+
+  <!-- ═══ OVERVIEW ═══ -->
+  <div class="section-label" id="overview">01 — Collections Framework Overview</div>
+
+  <div class="card t-green full-width">
+    <div class="card-header">
+      <div class="card-icon">🗺</div>
+      <span class="card-title">The Big Picture — Interface Hierarchy</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent5);letter-spacing:1px;margin-bottom:12px;">COLLECTION HIERARCHY</p>
+          <div class="hier">
+<span class="iface">Iterable</span>
+<span class="conn">  └─</span> <span class="iface">Collection</span>
+<span class="conn">       ├─</span> <span class="iface">List</span>
+<span class="conn">       │    ├─</span> <span class="cls-n">ArrayList</span>
+<span class="conn">       │    ├─</span> <span class="cls-n">LinkedList</span>
+<span class="conn">       │    ├─</span> <span class="cls-n">Vector</span>
+<span class="conn">       │    └─</span> <span class="cls-n">Stack</span> <span style="color:var(--text-dimmer);font-size:10px;">(extends Vector)</span>
+<span class="conn">       ├─</span> <span class="iface">Set</span>
+<span class="conn">       │    ├─</span> <span class="cls-n">HashSet</span>
+<span class="conn">       │    ├─</span> <span class="cls-n">LinkedHashSet</span>
+<span class="conn">       │    └─</span> <span class="iface">SortedSet → NavigableSet</span>
+<span class="conn">       │              └─</span> <span class="cls-n">TreeSet</span>
+<span class="conn">       └─</span> <span class="iface">Queue</span>
+<span class="conn">            ├─</span> <span class="cls-n">PriorityQueue</span>
+<span class="conn">            └─</span> <span class="iface">Deque</span>
+<span class="conn">                 ├─</span> <span class="cls-n">ArrayDeque</span>
+<span class="conn">                 └─</span> <span class="cls-n">LinkedList</span>
+          </div>
+        </div>
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent5);letter-spacing:1px;margin-bottom:12px;">MAP HIERARCHY (separate — not Collection)</p>
+          <div class="hier">
+<span class="iface">Map</span>
+<span class="conn"> ├─</span> <span class="cls-n">HashMap</span>
+<span class="conn"> │    └─</span> <span class="cls-n">LinkedHashMap</span>
+<span class="conn"> ├─</span> <span class="cls-n">Hashtable</span>
+<span class="conn"> │    └─</span> <span class="cls-n">Properties</span>
+<span class="conn"> └─</span> <span class="iface">SortedMap → NavigableMap</span>
+<span class="conn">           └─</span> <span class="cls-n">TreeMap</span>
+          </div>
+          <hr class="divider"/>
+          <table class="tbl">
+            <tr><th>Interface</th><th>Key Property</th><th>Allows Null</th><th>Thread Safe</th></tr>
+            <tr><td>List</td><td>Ordered, duplicates OK</td><td>✅ Yes</td><td>❌ No (ArrayList)</td></tr>
+            <tr><td>Set</td><td>No duplicates</td><td>✅ One null (HashSet)</td><td>❌ No</td></tr>
+            <tr><td>Map</td><td>Key-value pairs</td><td>✅ One null key (HashMap)</td><td>❌ No</td></tr>
+            <tr><td>Queue</td><td>FIFO ordering</td><td>❌ No (PriorityQueue)</td><td>❌ No</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ LIST ═══ -->
+  <div class="section-label" id="list">02 — List Interface</div>
+
+  <div class="card t-blue full-width">
+    <div class="card-header">
+      <div class="card-icon">≡</div>
+      <span class="card-title">List — Ordered, Index-based, Allows Duplicates</span>
+      <span class="card-num">Q1–Q5</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q1</span> What is a List?</div>
+            <div class="a">An ordered collection where elements have an <em>index</em> (0, 1, 2…). Allows <em>duplicates</em>. You can access any element by index like an array.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q2</span> ArrayList vs LinkedList vs Vector?</div>
+          </div>
+          <table class="tbl">
+            <tr><th></th><th>ArrayList</th><th>LinkedList</th><th>Vector</th></tr>
+            <tr><td>Structure</td><td>Dynamic array</td><td>Doubly linked list</td><td>Dynamic array</td></tr>
+            <tr><td>Get by index</td><td>O(1) ⚡</td><td>O(n) 🐢</td><td>O(1)</td></tr>
+            <tr><td>Add/Remove middle</td><td>O(n)</td><td>O(1) ⚡</td><td>O(n)</td></tr>
+            <tr><td>Thread safe</td><td>❌ No</td><td>❌ No</td><td>✅ Yes (synchronized)</td></tr>
+            <tr><td>Use when</td><td>Frequent reads</td><td>Frequent insert/delete</td><td>Legacy, avoid</td></tr>
+          </table>
+        </div>
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q3</span> Common List methods?</div>
+          </div>
+          <pre><span class="cls">List</span>&lt;<span class="cls">String</span>&gt; list = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;();
+list.add(<span class="str">"Java"</span>);           <span class="cm">// add at end</span>
+list.add(<span class="num">0</span>, <span class="str">"Python"</span>);     <span class="cm">// add at index 0</span>
+list.get(<span class="num">1</span>);               <span class="cm">// get at index → "Java"</span>
+list.set(<span class="num">0</span>, <span class="str">"Go"</span>);         <span class="cm">// replace at index</span>
+list.remove(<span class="num">0</span>);            <span class="cm">// remove by index</span>
+list.remove(<span class="str">"Java"</span>);       <span class="cm">// remove by value</span>
+list.contains(<span class="str">"Go"</span>);       <span class="cm">// true/false</span>
+list.size();               <span class="cm">// count</span>
+list.indexOf(<span class="str">"Go"</span>);        <span class="cm">// index or -1</span>
+list.subList(<span class="num">0</span>, <span class="num">2</span>);        <span class="cm">// view of [0,2)</span>
+<span class="cls">Collections</span>.sort(list);    <span class="cm">// sort in-place</span></pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q5</span> List.of() vs new ArrayList()?</div>
+            <div class="a"><em>List.of()</em>: immutable, fixed size, no nulls (Java 9+). <em>new ArrayList()</em>: mutable, resizable. Use List.of() for read-only data.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ARRAYLIST INTERNALS ═══ -->
+  <div class="section-label" id="arraylist">03 — ArrayList Internals</div>
+
+  <div class="card t-yellow">
+    <div class="card-header">
+      <div class="card-icon">⬛</div>
+      <span class="card-title">ArrayList — How it Works Inside</span>
+      <span class="card-num">Q6–Q12</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q6</span> What is the default initial capacity?</div>
+        <div class="a">Default capacity = <em>10</em>. When full, it grows to <em>1.5× the current capacity</em> (newCapacity = oldCapacity + oldCapacity/2).</div>
+      </div>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q7</span> What happens when ArrayList grows?</div>
+        <div class="a">A new array is created with 1.5× size, old elements are <em>copied</em> over via <code>Arrays.copyOf()</code>. Old array is GC'd. This is why ArrayList insertion can be O(n) occasionally (amortized O(1)).</div>
+      </div>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q8</span> How to avoid resizing overhead?</div>
+        <div class="a">If you know the size upfront: <code>new ArrayList&lt;&gt;(1000)</code> — sets initial capacity to 1000, avoids multiple resize operations.</div>
+      </div>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q9</span> What does ensureCapacity() do?</div>
+        <div class="a">Manually requests a minimum capacity. <code>list.ensureCapacity(500)</code> — grows if needed before you add 500 items. Avoids incremental resizing.</div>
+      </div>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q10</span> What is trimToSize()?</div>
+        <div class="a">Shrinks the internal array to exactly the current size. Frees unused memory. Example: after removing many elements from a large ArrayList.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ LINKEDLIST ═══ -->
+  <div class="section-label" id="linkedlist">04 — LinkedList</div>
+
+  <div class="card t-orange">
+    <div class="card-header">
+      <div class="card-icon">⟳</div>
+      <span class="card-title">LinkedList — Doubly Linked + Deque</span>
+      <span class="card-num">Q13–Q17</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q13</span> What is a LinkedList internally?</div>
+        <div class="a">A <em>doubly linked list</em> — each node has a <em>previous</em> and <em>next</em> pointer. No index-based random access. Implements both <em>List</em> and <em>Deque</em> interfaces.</div>
+      </div>
+      <pre><span class="cls">LinkedList</span>&lt;<span class="cls">String</span>&gt; ll = <span class="kw">new</span> <span class="cls">LinkedList</span>&lt;&gt;();
+ll.addFirst(<span class="str">"A"</span>);   ll.addLast(<span class="str">"B"</span>);
+ll.peekFirst();      <span class="cm">// view first, no remove</span>
+ll.peekLast();       <span class="cm">// view last, no remove</span>
+ll.pollFirst();      <span class="cm">// remove and return first</span>
+ll.pollLast();       <span class="cm">// remove and return last</span>
+ll.push(<span class="str">"C"</span>);       <span class="cm">// addFirst (stack)</span>
+ll.pop();            <span class="cm">// removeFirst (stack)</span></pre>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q17</span> When to prefer LinkedList over ArrayList?</div>
+        <div class="a">When you do <em>frequent insertions/deletions at the head or middle</em> and don't need random access. For most use cases, ArrayList is faster due to cache locality.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SET ═══ -->
+  <div class="section-label" id="set">05 — Set Interface</div>
+
+  <div class="card t-red full-width">
+    <div class="card-header">
+      <div class="card-icon">◇</div>
+      <span class="card-title">Set — No Duplicates: HashSet, LinkedHashSet, TreeSet</span>
+      <span class="card-num">Q18–Q26</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent3);letter-spacing:1px;margin-bottom:10px;">HASHSET</p>
+          <div class="qa">
+            <div class="q">Backed by a HashMap internally</div>
+            <div class="a">Fastest set. Unordered. Allows one null. <code>add()</code> → O(1), <code>contains()</code> → O(1).</div>
+          </div>
+          <pre><span class="cls">Set</span>&lt;<span class="cls">String</span>&gt; s = <span class="kw">new</span> <span class="cls">HashSet</span>&lt;&gt;();
+s.add(<span class="str">"Apple"</span>);
+s.add(<span class="str">"Apple"</span>); <span class="cm">// ignored!</span>
+s.add(<span class="kw">null</span>);    <span class="cm">// allowed (once)</span>
+s.contains(<span class="str">"Apple"</span>); <span class="cm">// true</span>
+s.size();             <span class="cm">// 2</span></pre>
+          <div class="callout callout-r">
+            <strong>Key Rule:</strong> HashSet uses <code>equals()</code> + <code>hashCode()</code> to determine duplicates. Override both in custom objects!
+          </div>
+        </div>
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent3);letter-spacing:1px;margin-bottom:10px;">LINKEDHASHSET</p>
+          <div class="qa">
+            <div class="q">HashSet + insertion order preserved</div>
+            <div class="a">Backed by a LinkedHashMap. Slightly slower than HashSet. Use when you need no duplicates AND insertion order.</div>
+          </div>
+          <pre><span class="cls">Set</span>&lt;<span class="cls">String</span>&gt; s = <span class="kw">new</span> <span class="cls">LinkedHashSet</span>&lt;&gt;();
+s.add(<span class="str">"Banana"</span>);
+s.add(<span class="str">"Apple"</span>);
+s.add(<span class="str">"Cherry"</span>);
+<span class="cm">// Iterates: Banana, Apple, Cherry</span>
+<span class="cm">// (insertion order preserved)</span></pre>
+          <div class="qa">
+            <div class="q">Time complexities same as HashSet:</div>
+            <div class="a">add → O(1), remove → O(1), contains → O(1). Extra memory for linked pointers.</div>
+          </div>
+        </div>
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent3);letter-spacing:1px;margin-bottom:10px;">TREESET</p>
+          <div class="qa">
+            <div class="q">Sorted Set backed by a Red-Black Tree</div>
+            <div class="a">Elements always sorted (natural order or Comparator). No null allowed. All ops: O(log n).</div>
+          </div>
+          <pre><span class="cls">TreeSet</span>&lt;<span class="cls">Integer</span>&gt; ts = <span class="kw">new</span> <span class="cls">TreeSet</span>&lt;&gt;();
+ts.add(<span class="num">5</span>); ts.add(<span class="num">1</span>); ts.add(<span class="num">3</span>);
+<span class="cm">// Iterates: 1, 3, 5 (sorted!)</span>
+ts.first();          <span class="cm">// 1</span>
+ts.last();           <span class="cm">// 5</span>
+ts.headSet(<span class="num">3</span>);       <span class="cm">// [1]</span>
+ts.tailSet(<span class="num">3</span>);       <span class="cm">// [3, 5]</span>
+ts.floor(<span class="num">4</span>);         <span class="cm">// 3 (greatest ≤ 4)</span>
+ts.ceiling(<span class="num">4</span>);       <span class="cm">// 5 (smallest ≥ 4)</span>
+ts.pollFirst();      <span class="cm">// remove + return 1</span></pre>
+        </div>
+      </div>
+      <hr class="divider"/>
+      <table class="tbl">
+        <tr><th></th><th>HashSet</th><th>LinkedHashSet</th><th>TreeSet</th></tr>
+        <tr><td>Order</td><td>❌ None</td><td>✅ Insertion</td><td>✅ Sorted</td></tr>
+        <tr><td>Null</td><td>✅ One</td><td>✅ One</td><td>❌ Not allowed</td></tr>
+        <tr><td>add/remove</td><td>O(1)</td><td>O(1)</td><td>O(log n)</td></tr>
+        <tr><td>Backed by</td><td>HashMap</td><td>LinkedHashMap</td><td>TreeMap (Red-Black tree)</td></tr>
+        <tr><td>Use when</td><td>Fast uniqueness check</td><td>Unique + order matters</td><td>Unique + sorted needed</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ MAP ═══ -->
+  <div class="section-label" id="map">06 — Map Interface</div>
+
+  <div class="card t-purple full-width">
+    <div class="card-header">
+      <div class="card-icon">⇉</div>
+      <span class="card-title">Map — Key-Value Pairs: HashMap, LinkedHashMap, TreeMap</span>
+      <span class="card-num">Q27–Q38</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q27</span> What is a Map?</div>
+            <div class="a">Stores <em>key-value pairs</em>. Keys are unique — adding the same key overwrites the value. Not part of Collection interface.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q28</span> Common Map methods?</div>
+          </div>
+          <pre><span class="cls">Map</span>&lt;<span class="cls">String</span>, <span class="cls">Integer</span>&gt; m = <span class="kw">new</span> <span class="cls">HashMap</span>&lt;&gt;();
+m.put(<span class="str">"a"</span>, <span class="num">1</span>);
+m.get(<span class="str">"a"</span>);                     <span class="cm">// 1</span>
+m.getOrDefault(<span class="str">"x"</span>, <span class="num">0</span>);        <span class="cm">// 0 (not found)</span>
+m.containsKey(<span class="str">"a"</span>);            <span class="cm">// true</span>
+m.containsValue(<span class="num">1</span>);            <span class="cm">// true</span>
+m.remove(<span class="str">"a"</span>);
+m.putIfAbsent(<span class="str">"b"</span>, <span class="num">2</span>);         <span class="cm">// only if key absent</span>
+m.merge(<span class="str">"b"</span>, <span class="num">1</span>, Integer::sum);  <span class="cm">// add to existing</span>
+m.computeIfAbsent(<span class="str">"c"</span>, k -&gt; <span class="num">10</span>);<span class="cm">// compute if missing</span>
+
+<span class="cm">// Iteration</span>
+m.keySet();                     <span class="cm">// Set of keys</span>
+m.values();                     <span class="cm">// Collection of values</span>
+m.entrySet();                   <span class="cm">// Set of Map.Entry</span>
+<span class="kw">for</span> (<span class="cls">Map</span>.<span class="cls">Entry</span>&lt;<span class="cls">String</span>,<span class="cls">Integer</span>&gt; e : m.entrySet())
+  System.out.println(e.getKey() + <span class="str">" = "</span> + e.getValue());</pre>
+        </div>
+        <div>
+          <table class="tbl">
+            <tr><th></th><th>HashMap</th><th>LinkedHashMap</th><th>TreeMap</th><th>Hashtable</th></tr>
+            <tr><td>Order</td><td>❌ None</td><td>✅ Insertion</td><td>✅ Sorted by key</td><td>❌ None</td></tr>
+            <tr><td>Null key</td><td>✅ One</td><td>✅ One</td><td>❌ No</td><td>❌ No</td></tr>
+            <tr><td>Null value</td><td>✅ Yes</td><td>✅ Yes</td><td>✅ Yes</td><td>❌ No</td></tr>
+            <tr><td>Thread safe</td><td>❌ No</td><td>❌ No</td><td>❌ No</td><td>✅ Yes (legacy)</td></tr>
+            <tr><td>get/put</td><td>O(1)</td><td>O(1)</td><td>O(log n)</td><td>O(1)</td></tr>
+            <tr><td>Use when</td><td>Fast K-V lookup</td><td>K-V + order</td><td>K-V + sorted keys</td><td>Avoid — use ConcurrentHashMap</td></tr>
+          </table>
+          <div class="qa" style="margin-top:14px;">
+            <div class="q"><span class="q-num">Q35</span> TreeMap exclusive methods?</div>
+          </div>
+          <pre><span class="cls">TreeMap</span>&lt;<span class="cls">String</span>, <span class="cls">Integer</span>&gt; tm = <span class="kw">new</span> <span class="cls">TreeMap</span>&lt;&gt;();
+tm.put(<span class="str">"b"</span>, <span class="num">2</span>); tm.put(<span class="str">"a"</span>, <span class="num">1</span>); tm.put(<span class="str">"c"</span>, <span class="num">3</span>);
+tm.firstKey();   <span class="cm">// "a"</span>
+tm.lastKey();    <span class="cm">// "c"</span>
+tm.headMap(<span class="str">"b"</span>); <span class="cm">// {a=1} (keys < "b")</span>
+tm.tailMap(<span class="str">"b"</span>); <span class="cm">// {b=2, c=3} (keys >= "b")</span>
+tm.floorKey(<span class="str">"bb"</span>); <span class="cm">// "b" (greatest key ≤ "bb")</span></pre>
+          <div class="callout callout-p">
+            <strong>Tip:</strong> Use <code>getOrDefault()</code> instead of null-checking every time. Use <code>merge()</code> to count frequencies: <code>map.merge(word, 1, Integer::sum)</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ HASHMAP INTERNALS ═══ -->
+  <div class="section-label" id="hashmap">07 — HashMap Internals (Most Asked!)</div>
+
+  <div class="card t-yellow full-width">
+    <div class="card-header">
+      <div class="card-icon">⚙</div>
+      <span class="card-title">How HashMap Works Internally — Step by Step</span>
+      <span class="card-num">Q39–Q50</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q39</span> How does HashMap store data?</div>
+            <div class="a">Internally it's an <em>array of buckets</em> (Node[]). Each bucket holds a linked list (or tree if too long). Key's hashCode determines which bucket index to use.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q40</span> Walk through put(key, value)?</div>
+            <div class="a">
+              <strong>Step 1:</strong> Call <em>key.hashCode()</em> → get hash.<br/>
+              <strong>Step 2:</strong> Apply <em>index = hash & (n-1)</em> → find bucket position.<br/>
+              <strong>Step 3:</strong> If bucket is empty → add new Node.<br/>
+              <strong>Step 4:</strong> If not empty (collision) → check each node with <em>equals()</em>. If key matches → update value. If not → append to chain.
+            </div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q41</span> What is a collision?</div>
+            <div class="a">Two different keys land in the same bucket (same index). Handled via <em>chaining</em> — linked list in the bucket. Java 8+: list converts to a <em>Red-Black Tree</em> when chain length ≥ 8 (treeification). Reverts to list when ≤ 6.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q42</span> What is Load Factor?</div>
+            <div class="a">Default = <em>0.75</em>. When (size / capacity) &gt; 0.75, the map <em>rehashes</em> — doubles the capacity and redistributes all entries. Balances memory vs performance.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q43</span> What is rehashing?</div>
+            <div class="a">Creating a new array (double size) and re-inserting all entries. Expensive O(n) operation — hence initializing with an estimated capacity avoids multiple rehashes.</div>
+          </div>
+        </div>
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q44</span> Default initial capacity?</div>
+            <div class="a">Default capacity = <em>16</em>. Always a power of 2 (allows fast bitwise index calculation). Load factor = <em>0.75</em>. So rehash happens when size &gt; 12.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q45</span> Why equals() and hashCode() must both be overridden?</div>
+            <div class="a"><em>hashCode</em>: finds the right bucket. <em>equals</em>: finds the right key in the bucket chain. If you override only equals — two "equal" objects may land in different buckets and both get inserted (duplicate!). Contract: if <code>a.equals(b)</code> is true, then <code>a.hashCode() == b.hashCode()</code> MUST be true.</div>
+          </div>
+          <pre><span class="kw">class</span> <span class="cls">Person</span> {
+  <span class="cls">String</span> name; <span class="kw">int</span> age;
+
+  <span class="dc">@Override</span>
+  <span class="kw">public int</span> hashCode() {
+    <span class="kw">return</span> <span class="cls">Objects</span>.hash(name, age); <span class="cm">// both fields!</span>
+  }
+  <span class="dc">@Override</span>
+  <span class="kw">public boolean</span> equals(<span class="cls">Object</span> o) {
+    <span class="kw">if</span> (<span class="kw">this</span> == o) <span class="kw">return true</span>;
+    <span class="kw">if</span> (!(o <span class="kw">instanceof</span> <span class="cls">Person</span>)) <span class="kw">return false</span>;
+    <span class="cls">Person</span> p = (<span class="cls">Person</span>) o;
+    <span class="kw">return</span> age == p.age && <span class="cls">Objects</span>.equals(name, p.name);
+  }
+}</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q49</span> What happens if hashCode always returns same value?</div>
+            <div class="a">All entries go into one bucket → degrades to a linked list → O(n) for all operations. Terrible performance. This is why a good hashCode distributes evenly.</div>
+          </div>
+          <div class="callout callout-y">
+            <strong>🔥 Most Asked:</strong> Interviewers love "walk me through HashMap.put()". Know: hashCode → index → collision → equals chain → tree when &gt;8.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ QUEUE & DEQUE ═══ -->
+  <div class="section-label" id="queue">08 — Queue & Deque</div>
+
+  <div class="card t-blue">
+    <div class="card-header">
+      <div class="card-icon">→</div>
+      <span class="card-title">Queue, Deque & PriorityQueue</span>
+      <span class="card-num">Q51–Q57</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q51</span> Queue vs Deque?</div>
+        <div class="a"><em>Queue</em>: FIFO — add at tail, remove from head. <em>Deque</em> (Double-Ended Queue): add/remove from both ends. Works as both queue and stack.</div>
+      </div>
+      <table class="tbl">
+        <tr><th>Operation</th><th>Throws Exception</th><th>Returns null/false</th></tr>
+        <tr><td>Insert</td><td>add(e)</td><td>offer(e)</td></tr>
+        <tr><td>Remove head</td><td>remove()</td><td>poll()</td></tr>
+        <tr><td>Peek head</td><td>element()</td><td>peek()</td></tr>
+      </table>
+      <div class="qa" style="margin-top:12px;">
+        <div class="q"><span class="q-num">Q54</span> PriorityQueue?</div>
+        <div class="a">Not FIFO — elements ordered by <em>natural order</em> or a Comparator. Internally a <em>min-heap</em>. <code>poll()</code> always returns the smallest element.</div>
+      </div>
+      <pre><span class="cls">PriorityQueue</span>&lt;<span class="cls">Integer</span>&gt; pq = <span class="kw">new</span> <span class="cls">PriorityQueue</span>&lt;&gt;();
+pq.offer(<span class="num">5</span>); pq.offer(<span class="num">1</span>); pq.offer(<span class="num">3</span>);
+pq.poll(); <span class="cm">// 1 (min first)</span>
+pq.peek(); <span class="cm">// 3 (next min, no remove)</span>
+
+<span class="cm">// Max-heap: reverse order</span>
+<span class="cls">PriorityQueue</span>&lt;<span class="cls">Integer</span>&gt; maxPQ =
+    <span class="kw">new</span> <span class="cls">PriorityQueue</span>&lt;&gt;(<span class="cls">Collections</span>.reverseOrder());</pre>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q56</span> ArrayDeque vs LinkedList as Deque?</div>
+        <div class="a"><em>ArrayDeque</em>: faster (no node overhead), preferred. <em>LinkedList</em>: allows null, has more memory overhead. Use ArrayDeque as default Deque/Stack.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ COMPARABLE VS COMPARATOR ═══ -->
+  <div class="section-label" id="comparable">09 — Comparable vs Comparator</div>
+
+  <div class="card t-green">
+    <div class="card-header">
+      <div class="card-icon">⇕</div>
+      <span class="card-title">Comparable vs Comparator</span>
+      <span class="card-num">Q58–Q64</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q58</span> What is Comparable?</div>
+        <div class="a">Built into the class itself. Implements <code>compareTo()</code>. Defines the <em>natural ordering</em>. You modify the class.</div>
+      </div>
+      <pre><span class="kw">class</span> <span class="cls">Student</span> <span class="kw">implements</span> <span class="cls">Comparable</span>&lt;<span class="cls">Student</span>&gt; {
+  <span class="cls">String</span> name; <span class="kw">int</span> marks;
+  <span class="dc">@Override</span>
+  <span class="kw">public int</span> compareTo(<span class="cls">Student</span> other) {
+    <span class="kw">return</span> <span class="kw">this</span>.marks - other.marks; <span class="cm">// ascending by marks</span>
+  }
+}
+<span class="cls">Collections</span>.sort(list); <span class="cm">// uses compareTo()</span></pre>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q60</span> What is Comparator?</div>
+        <div class="a">External sorting logic. You don't touch the class. Pass as lambda or separate class. Multiple comparators possible.</div>
+      </div>
+      <pre><span class="cm">// Sort by name (external comparator)</span>
+list.sort((<span class="cls">Student</span> a, <span class="cls">Student</span> b) -> a.name.compareTo(b.name));
+
+<span class="cm">// Using Comparator.comparing (Java 8+)</span>
+list.sort(<span class="cls">Comparator</span>.comparing(s -> s.name));
+
+<span class="cm">// Chain: sort by marks, then by name</span>
+list.sort(<span class="cls">Comparator</span>.comparingInt((<span class="cls">Student</span> s) -> s.marks)
+                    .thenComparing(s -> s.name));
+
+<span class="cm">// Reverse</span>
+list.sort(<span class="cls">Comparator</span>.comparingInt(<span class="cls">Student</span>::getMarks).reversed());</pre>
+      <table class="tbl" style="margin-top:8px;">
+        <tr><th></th><th>Comparable</th><th>Comparator</th></tr>
+        <tr><td>Package</td><td>java.lang</td><td>java.util</td></tr>
+        <tr><td>Method</td><td>compareTo(T o)</td><td>compare(T a, T b)</td></tr>
+        <tr><td>Modifies class?</td><td>Yes (implement it)</td><td>No (external)</td></tr>
+        <tr><td>Multiple orderings?</td><td>Only one</td><td>Many possible</td></tr>
+        <tr><td>Used by</td><td>TreeSet, TreeMap, sort()</td><td>sort(list, cmp), TreeSet(cmp)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ ITERATORS ═══ -->
+  <div class="section-label" id="iterator">10 — Iterators</div>
+
+  <div class="card t-red">
+    <div class="card-header">
+      <div class="card-icon">⇢</div>
+      <span class="card-title">Iterator, ListIterator, Fail-Fast vs Fail-Safe</span>
+      <span class="card-num">Q65–Q72</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q65</span> What is an Iterator?</div>
+        <div class="a">Interface to iterate over a collection. Methods: <em>hasNext()</em>, <em>next()</em>, <em>remove()</em>. Use it to safely remove during iteration.</div>
+      </div>
+      <pre><span class="cls">Iterator</span>&lt;<span class="cls">String</span>&gt; it = list.iterator();
+<span class="kw">while</span> (it.hasNext()) {
+  <span class="cls">String</span> s = it.next();
+  <span class="kw">if</span> (s.equals(<span class="str">"remove_me"</span>)) it.remove(); <span class="cm">// safe removal!</span>
+}</pre>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q67</span> What is a ListIterator?</div>
+        <div class="a">Extends Iterator — can go <em>both forward and backward</em>. Also supports <em>add()</em> and <em>set()</em> during iteration. Only for List.</div>
+      </div>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q68</span> Fail-Fast vs Fail-Safe?</div>
+        <div class="a"><em>Fail-Fast</em>: throws <code>ConcurrentModificationException</code> if the collection is modified during iteration (detects via <em>modCount</em> check). Examples: ArrayList, HashMap iterators. <em>Fail-Safe</em>: works on a copy of the collection — no exception but might see stale data. Examples: CopyOnWriteArrayList, ConcurrentHashMap.</div>
+      </div>
+      <div class="callout callout-r">
+        <strong>Never</strong> use <code>list.remove()</code> inside a for-each loop — it causes ConcurrentModificationException. Use <code>iterator.remove()</code> or <code>removeIf()</code> instead.
+      </div>
+      <pre><span class="cm">// ✅ Safe removal with removeIf (Java 8+)</span>
+list.removeIf(s -> s.startsWith(<span class="str">"A"</span>));</pre>
+    </div>
+  </div>
+
+  <!-- ═══ CONCURRENT ═══ -->
+  <div class="section-label" id="concurrent">11 — Thread Safety & Concurrent Collections</div>
+
+  <div class="card t-purple full-width">
+    <div class="card-header">
+      <div class="card-icon">🔒</div>
+      <span class="card-title">Thread-Safe Collections — ConcurrentHashMap, CopyOnWriteArrayList</span>
+      <span class="card-num">Q73–Q80</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q73</span> Hashtable vs ConcurrentHashMap?</div>
+            <div class="a"><em>Hashtable</em>: synchronizes every method — only one thread at a time (very slow). <em>ConcurrentHashMap</em>: uses <em>segment-level locking</em> (Java 7) → <em>bucket-level locking</em> (Java 8+). Multiple threads can read/write different buckets simultaneously. Much faster.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q74</span> Can ConcurrentHashMap have null key/value?</div>
+            <div class="a">No — neither null keys nor null values are allowed. This is intentional: in a concurrent context, you can't tell if <code>get(key)</code> returned null because the key doesn't exist or because the value is null.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q75</span> How to make an ArrayList thread-safe?</div>
+            <div class="a">3 ways: (1) <code>Collections.synchronizedList(new ArrayList&lt;&gt;())</code>. (2) Use <em>CopyOnWriteArrayList</em>. (3) Use external synchronization.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q76</span> What is CopyOnWriteArrayList?</div>
+            <div class="a">On every write (add/remove/set), it creates a <em>fresh copy</em> of the array. Readers always see a consistent snapshot. Great when reads >> writes (e.g., event listeners). Fail-safe iterator.</div>
+          </div>
+        </div>
+        <div>
+          <table class="tbl">
+            <tr><th>Collection</th><th>Thread Safe?</th><th>How?</th><th>Use when</th></tr>
+            <tr><td>ArrayList</td><td>❌ No</td><td>—</td><td>Single thread</td></tr>
+            <tr><td>Vector</td><td>✅ Yes</td><td>synchronized methods</td><td>Legacy, avoid</td></tr>
+            <tr><td>CopyOnWriteArrayList</td><td>✅ Yes</td><td>Copy-on-write</td><td>Reads >> writes</td></tr>
+            <tr><td>HashMap</td><td>❌ No</td><td>—</td><td>Single thread</td></tr>
+            <tr><td>Hashtable</td><td>✅ Yes</td><td>synchronized methods</td><td>Legacy, avoid</td></tr>
+            <tr><td>ConcurrentHashMap</td><td>✅ Yes</td><td>Segment/bucket lock</td><td>Multi-thread K-V</td></tr>
+            <tr><td>Collections.synchronizedMap</td><td>✅ Yes</td><td>Wrapped sync</td><td>Simple thread safety</td></tr>
+          </table>
+          <div class="qa" style="margin-top:14px;">
+            <div class="q"><span class="q-num">Q79</span> BlockingQueue?</div>
+            <div class="a">Thread-safe queue that <em>blocks</em> the producer when full and blocks the consumer when empty. Used in producer-consumer pattern. Examples: <em>ArrayBlockingQueue</em>, <em>LinkedBlockingQueue</em>.</div>
+          </div>
+          <pre><span class="cls">BlockingQueue</span>&lt;<span class="cls">String</span>&gt; q = <span class="kw">new</span> <span class="cls">ArrayBlockingQueue</span>&lt;&gt;(<span class="num">10</span>);
+q.put(<span class="str">"task"</span>);  <span class="cm">// blocks if full</span>
+q.take();       <span class="cm">// blocks if empty</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ COLLECTIONS UTILITY ═══ -->
+  <div class="section-label" id="collections">12 — Collections & Arrays Utility Classes</div>
+
+  <div class="card t-blue">
+    <div class="card-header">
+      <div class="card-icon">🛠</div>
+      <span class="card-title">Collections Utility Class</span>
+      <span class="card-num">Q81–Q85</span>
+    </div>
+    <div class="card-body">
+      <pre><span class="cls">Collections</span>.sort(list);                    <span class="cm">// sort ascending</span>
+<span class="cls">Collections</span>.sort(list, cmp);               <span class="cm">// sort with Comparator</span>
+<span class="cls">Collections</span>.reverse(list);                 <span class="cm">// reverse order</span>
+<span class="cls">Collections</span>.shuffle(list);                 <span class="cm">// random shuffle</span>
+<span class="cls">Collections</span>.swap(list, i, j);              <span class="cm">// swap two elements</span>
+<span class="cls">Collections</span>.min(list) / max(list);         <span class="cm">// min/max</span>
+<span class="cls">Collections</span>.frequency(list, obj);          <span class="cm">// count occurrences</span>
+<span class="cls">Collections</span>.binarySearch(list, key);       <span class="cm">// O(log n) - list must be sorted!</span>
+<span class="cls">Collections</span>.fill(list, <span class="str">"X"</span>);              <span class="cm">// fill all with "X"</span>
+<span class="cls">Collections</span>.nCopies(<span class="num">5</span>, <span class="str">"X"</span>);              <span class="cm">// immutable list of 5 "X"s</span>
+<span class="cls">Collections</span>.unmodifiableList(list);        <span class="cm">// read-only wrapper</span>
+<span class="cls">Collections</span>.synchronizedList(list);        <span class="cm">// thread-safe wrapper</span>
+<span class="cls">Collections</span>.disjoint(list1, list2);        <span class="cm">// true if no common elements</span></pre>
+    </div>
+  </div>
+
+  <div class="card t-green">
+    <div class="card-header">
+      <div class="card-icon">[ ]</div>
+      <span class="card-title">Arrays Utility Class</span>
+      <span class="card-num">Q86–Q88</span>
+    </div>
+    <div class="card-body">
+      <pre><span class="kw">int</span>[] arr = {<span class="num">3</span>, <span class="num">1</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">5</span>};
+<span class="cls">Arrays</span>.sort(arr);                       <span class="cm">// [1,1,3,4,5]</span>
+<span class="cls">Arrays</span>.binarySearch(arr, <span class="num">3</span>);            <span class="cm">// index of 3</span>
+<span class="cls">Arrays</span>.fill(arr, <span class="num">0</span>);                    <span class="cm">// fill all with 0</span>
+<span class="cls">Arrays</span>.copyOf(arr, <span class="num">3</span>);                  <span class="cm">// copy first 3 elements</span>
+<span class="cls">Arrays</span>.copyOfRange(arr, <span class="num">1</span>, <span class="num">4</span>);          <span class="cm">// copy [1,4)</span>
+<span class="cls">Arrays</span>.equals(arr, arr2);               <span class="cm">// element-wise equality</span>
+<span class="cls">Arrays</span>.toString(arr);                   <span class="cm">// "[1,1,3,4,5]"</span>
+
+<span class="cm">// Array → List (fixed size!)</span>
+<span class="cls">List</span>&lt;<span class="cls">Integer</span>&gt; list = <span class="cls">Arrays</span>.asList(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>);
+
+<span class="cm">// Mutable List from array (Java 9+)</span>
+<span class="cls">List</span>&lt;<span class="cls">Integer</span>&gt; list2 = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(<span class="cls">Arrays</span>.asList(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>));</pre>
+      <div class="callout">
+        <strong>Gotcha:</strong> <code>Arrays.asList()</code> returns a fixed-size list — you can't add/remove, but you can <code>set()</code>. Wrap in <code>new ArrayList&lt;&gt;()</code> for a fully mutable list.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ GENERICS ═══ -->
+  <div class="section-label" id="generics">13 — Generics</div>
+
+  <div class="card t-orange full-width">
+    <div class="card-header">
+      <div class="card-icon">&lt;T&gt;</div>
+      <span class="card-title">Generics — Type Safety at Compile Time</span>
+      <span class="card-num">Q89–Q94</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q89</span> What are generics?</div>
+            <div class="a">Allow classes/methods to work with <em>any type</em> while maintaining type safety at compile time. Avoids casting. Example: <code>List&lt;String&gt;</code> only accepts Strings.</div>
+          </div>
+          <pre><span class="cm">// Generic class</span>
+<span class="kw">class</span> <span class="cls">Box</span>&lt;<span class="cls">T</span>&gt; {
+  <span class="kw">private</span> <span class="cls">T</span> value;
+  <span class="kw">public void</span> set(<span class="cls">T</span> val) { <span class="kw">this</span>.value = val; }
+  <span class="kw">public</span> <span class="cls">T</span> get() { <span class="kw">return</span> value; }
+}
+<span class="cls">Box</span>&lt;<span class="cls">String</span>&gt; box = <span class="kw">new</span> <span class="cls">Box</span>&lt;&gt;();
+box.set(<span class="str">"hello"</span>);
+<span class="cls">String</span> s = box.get(); <span class="cm">// no cast needed!</span></pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q91</span> What is type erasure?</div>
+            <div class="a">At runtime, generic type info is <em>erased</em>. <code>List&lt;String&gt;</code> becomes just <code>List</code> at bytecode level. This is why you can't do <code>new T()</code> or <code>instanceof List&lt;String&gt;</code>.</div>
+          </div>
+        </div>
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q92</span> Wildcards — ?, extends, super?</div>
+          </div>
+          <pre><span class="cm">// ? — unknown type (read-only)</span>
+<span class="kw">void</span> printAll(<span class="cls">List</span>&lt;?&gt; list) { ... }
+
+<span class="cm">// extends — upper bound (producer: read)</span>
+<span class="cm">// Accepts List&lt;Integer&gt;, List&lt;Double&gt;, etc.</span>
+<span class="kw">double</span> sum(<span class="cls">List</span>&lt;? <span class="kw">extends</span> <span class="cls">Number</span>&gt; list) {
+  <span class="kw">return</span> list.stream().mapToDouble(<span class="cls">Number</span>::doubleValue).sum();
+}
+
+<span class="cm">// super — lower bound (consumer: write)</span>
+<span class="cm">// Accepts List&lt;Number&gt;, List&lt;Object&gt;</span>
+<span class="kw">void</span> addNumbers(<span class="cls">List</span>&lt;? <span class="kw">super</span> <span class="cls">Integer</span>&gt; list) {
+  list.add(<span class="num">42</span>);
+}</pre>
+          <div class="callout callout-b">
+            <strong>PECS Principle:</strong> <em>Producer Extends, Consumer Super</em>. If you read from it → use <code>extends</code>. If you write to it → use <code>super</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ QUICK FIRE ═══ -->
+  <div class="section-label" id="quickfire">14 — Quick Fire Concepts</div>
+
+  <div class="card t-purple full-width">
+    <div class="card-header">
+      <div class="card-icon">⚡</div>
+      <span class="card-title">Most Asked Interview Quick-Fire Questions</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q">When to use List vs Set vs Map?</div>
+            <div class="a"><em>List</em>: order matters or duplicates needed. <em>Set</em>: uniqueness check. <em>Map</em>: lookup by key.</div>
+          </div>
+          <div class="qa">
+            <div class="q">Stack in Java — which class to use?</div>
+            <div class="a">Use <em>Deque</em> with <code>ArrayDeque</code> — the old <code>Stack</code> class is legacy. <code>push()</code>, <code>pop()</code>, <code>peek()</code>.</div>
+          </div>
+          <div class="qa">
+            <div class="q">How to sort a Map by values?</div>
+          </div>
+          <pre>map.entrySet().stream()
+  .sorted(<span class="cls">Map</span>.<span class="cls">Entry</span>.comparingByValue())
+  .collect(<span class="cls">Collectors</span>.toLinkedHashMap(
+    <span class="cls">Map</span>.<span class="cls">Entry</span>::getKey,
+    <span class="cls">Map</span>.<span class="cls">Entry</span>::getValue, (e1,e2)->e1,
+    <span class="cls">LinkedHashMap</span>::<span class="kw">new</span>));</pre>
+          <div class="qa">
+            <div class="q">What is EnumSet / EnumMap?</div>
+            <div class="a">Specialized, highly efficient Set/Map for enum keys. Internally uses bit vectors. Extremely fast for enum types.</div>
+          </div>
+        </div>
+        <div>
+          <div class="qa">
+            <div class="q">Difference: remove(int) vs remove(Object) in List?</div>
+            <div class="a"><code>list.remove(2)</code> removes by index. <code>list.remove(Integer.valueOf(2))</code> removes by value. Integer autoboxing matters here!</div>
+          </div>
+          <div class="qa">
+            <div class="q">What is IdentityHashMap?</div>
+            <div class="a">Uses <code>==</code> (reference equality) instead of <code>equals()</code> for key comparison. Two keys are same only if they are literally the same object.</div>
+          </div>
+          <div class="qa">
+            <div class="q">What is WeakHashMap?</div>
+            <div class="a">Keys are held by <em>weak references</em> — if no other reference to the key exists, the entry can be garbage collected. Used for caches.</div>
+          </div>
+          <div class="qa">
+            <div class="q">How to count word frequency?</div>
+          </div>
+          <pre><span class="cls">Map</span>&lt;<span class="cls">String</span>,<span class="cls">Integer</span>&gt; freq = <span class="kw">new</span> <span class="cls">HashMap</span>&lt;&gt;();
+<span class="kw">for</span> (<span class="cls">String</span> word : words)
+  freq.merge(word, <span class="num">1</span>, <span class="cls">Integer</span>::sum);</pre>
+        </div>
+        <div>
+          <div class="qa">
+            <div class="q">Array vs ArrayList?</div>
+          </div>
+          <table class="tbl">
+            <tr><th></th><th>Array</th><th>ArrayList</th></tr>
+            <tr><td>Size</td><td>Fixed</td><td>Dynamic</td></tr>
+            <tr><td>Primitives</td><td>✅ Yes</td><td>❌ No (boxed)</td></tr>
+            <tr><td>Generics</td><td>❌ No</td><td>✅ Yes</td></tr>
+            <tr><td>Performance</td><td>Faster</td><td>Slightly slower</td></tr>
+          </table>
+          <div class="qa" style="margin-top:12px;">
+            <div class="q">What is the difference between poll() and remove()?</div>
+            <div class="a">Both remove head of Queue. <em>poll()</em> returns null if empty. <em>remove()</em> throws NoSuchElementException if empty. Prefer poll() in production.</div>
+          </div>
+          <div class="qa">
+            <div class="q">How does TreeMap maintain order?</div>
+            <div class="a">Internally a <em>Red-Black Tree</em> (self-balancing BST). All operations O(log n). Sorted by natural order of keys or custom Comparator provided in constructor.</div>
+          </div>
+          <div class="callout callout-y">
+            <strong>Golden Rule:</strong> Default choice → <em>ArrayList</em> for List, <em>HashSet</em> for Set, <em>HashMap</em> for Map. Only switch when you have a specific reason (ordering, thread safety, sorting).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  JAVA COLLECTIONS INTERVIEW CHEAT SHEET · Built for Pavan · Crack that NatWest interview! 🚀
+</div>
+</body>
+</html>

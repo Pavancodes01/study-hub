@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Functional Programming — Interview Cheat Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0a17;
+    --surface: #130f1f;
+    --card: #1a1528;
+    --border: #2a1f45;
+    --accent: #c084fc;
+    --accent2: #818cf8;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --accent5: #f472b6;
+    --text: #e2e8f0;
+    --muted: #6b5f8a;
+    --code-bg: #0a0812;
+    --keyword: #f472b6;
+    --type: #818cf8;
+    --string: #fde68a;
+    --method: #34d399;
+    --comment: #5b4f7a;
+    --number: #c084fc;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Syne',sans-serif; line-height:1.6; }
+
+  .hero {
+    background: linear-gradient(135deg, #0d0a17 0%, #160e2e 50%, #0d0a17 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 40px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(192,132,252,0.08), transparent);
+  }
+  .hero-grid { display:flex; align-items:center; gap:24px; flex-wrap:wrap; max-width:1400px; margin:0 auto; }
+  .hero-icon {
+    width:64px; height:64px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius:16px; display:flex; align-items:center; justify-content:center;
+    font-size:32px; flex-shrink:0; box-shadow:0 0 32px rgba(192,132,252,0.3);
+  }
+  .hero h1 {
+    font-size: clamp(22px,4vw,40px); font-weight:800; letter-spacing:-1px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .hero-sub { color:var(--muted); font-size:14px; margin-top:4px; font-family:'JetBrains Mono',monospace; }
+  .badges { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .badge { padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; font-family:'JetBrains Mono',monospace; }
+  .badge-purple { background:rgba(192,132,252,0.12); color:var(--accent); border:1px solid rgba(192,132,252,0.25); }
+  .badge-indigo { background:rgba(129,140,248,0.12); color:var(--accent2); border:1px solid rgba(129,140,248,0.25); }
+  .badge-green { background:rgba(52,211,153,0.12); color:var(--accent3); border:1px solid rgba(52,211,153,0.25); }
+
+  .container { max-width:1400px; margin:0 auto; padding:32px 24px; }
+
+  .toc {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:20px 24px; margin-bottom:32px;
+    display:flex; flex-wrap:wrap; gap:8px 24px;
+  }
+  .toc-label { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:1px; text-transform:uppercase; width:100%; margin-bottom:4px; font-family:'JetBrains Mono',monospace; }
+  .toc a { color:var(--muted); text-decoration:none; font-size:13px; font-family:'JetBrains Mono',monospace; transition:color 0.2s; display:flex; align-items:center; gap:6px; }
+  .toc a:hover { color:var(--accent); }
+  .toc a::before { content:'λ'; color:var(--accent); font-size:11px; }
+
+  .section { margin-bottom:40px; }
+  .section-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+  .section-num {
+    width:32px; height:32px; border-radius:8px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700; font-family:'JetBrains Mono',monospace; flex-shrink:0;
+  }
+  .section h2 { font-size:20px; font-weight:800; letter-spacing:-0.3px; color:#fff; }
+
+  .grid { display:grid; gap:14px; }
+  .grid-2 { grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); }
+  .grid-3 { grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); }
+
+  .card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:10px; padding:18px 20px;
+    transition:border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .card-l { border-left:3px solid var(--accent); }
+  .card-i { border-left:3px solid var(--accent2); }
+  .card-g { border-left:3px solid var(--accent3); }
+  .card-o { border-left:3px solid var(--accent4); }
+  .card-p { border-left:3px solid var(--accent5); }
+
+  .card h3 { font-size:13px; font-weight:700; color:var(--accent); font-family:'JetBrains Mono',monospace; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px; }
+  .card-i h3 { color:var(--accent2); }
+  .card-g h3 { color:var(--accent3); }
+  .card-o h3 { color:var(--accent4); }
+  .card-p h3 { color:var(--accent5); }
+
+  .card p { font-size:13px; color:#94a3b8; line-height:1.6; }
+  .card ul { list-style:none; }
+  .card ul li { font-size:13px; color:#94a3b8; padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.04); display:flex; align-items:flex-start; gap:8px; }
+  .card ul li:last-child { border-bottom:none; }
+  .card ul li::before { content:'λ'; color:var(--accent); font-size:11px; margin-top:1px; flex-shrink:0; }
+
+  .code-block {
+    background:var(--code-bg); border:1px solid #1e1535;
+    border-radius:8px; padding:14px 16px; margin-top:10px;
+    overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.7;
+  }
+  .kw { color:var(--keyword); }
+  .ty { color:var(--type); }
+  .st { color:var(--string); }
+  .mt { color:var(--method); }
+  .cm { color:var(--comment); }
+  .nm { color:var(--number); }
+  .tx { color:#f8f8f2; }
+
+  .qa-block { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:10px; }
+  .qa-q { background:rgba(192,132,252,0.06); border-bottom:1px solid var(--border); padding:12px 16px; font-size:13px; font-weight:700; color:var(--accent); display:flex; gap:10px; align-items:flex-start; font-family:'JetBrains Mono',monospace; }
+  .qa-q-label { background:var(--accent); color:#000; border-radius:4px; padding:1px 6px; font-size:10px; flex-shrink:0; margin-top:2px; }
+  .qa-a { padding:12px 16px; font-size:13px; color:#94a3b8; line-height:1.7; }
+  .qa-a strong { color:var(--text); }
+  .qa-a code { background:rgba(192,132,252,0.12); color:var(--accent); padding:1px 5px; border-radius:3px; font-family:'JetBrains Mono',monospace; font-size:11px; }
+
+  .data-table { width:100%; border-collapse:collapse; font-size:12px; font-family:'JetBrains Mono',monospace; }
+  .data-table th { background:rgba(192,132,252,0.08); color:var(--accent); padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); font-size:11px; letter-spacing:0.5px; text-transform:uppercase; }
+  .data-table td { padding:9px 12px; border-bottom:1px solid rgba(255,255,255,0.04); color:#94a3b8; vertical-align:top; }
+  .data-table tr:last-child td { border-bottom:none; }
+  .data-table tr:hover td { background:rgba(255,255,255,0.02); color:var(--text); }
+  .data-table td:first-child { color:var(--method); font-weight:600; }
+
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(192,132,252,0.06), rgba(129,140,248,0.06));
+    border:1px solid rgba(192,132,252,0.2); border-radius:10px; padding:16px 20px; margin-bottom:14px;
+  }
+  .highlight-box h4 { color:var(--accent); font-size:12px; font-family:'JetBrains Mono',monospace; margin-bottom:8px; letter-spacing:0.5px; text-transform:uppercase; }
+  .highlight-box p { font-size:13px; color:#94a3b8; }
+
+  .warn-box { background:rgba(251,146,60,0.07); border:1px solid rgba(251,146,60,0.25); border-radius:8px; padding:12px 16px; display:flex; gap:10px; align-items:flex-start; font-size:13px; color:#fcd34d; margin-top:10px; }
+  .warn-box span { font-size:16px; flex-shrink:0; }
+
+  .tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:10px; font-weight:700; font-family:'JetBrains Mono',monospace; letter-spacing:0.5px; }
+  .tag-a { background:rgba(52,211,153,0.15); color:var(--accent3); }
+  .tag-b { background:rgba(192,132,252,0.15); color:var(--accent); }
+  .tag-c { background:rgba(251,146,60,0.15); color:var(--accent4); }
+
+  footer { text-align:center; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:12px; font-family:'JetBrains Mono',monospace; }
+
+  @media(max-width:600px) {
+    .hero { padding:28px 16px; }
+    .container { padding:20px 12px; }
+    .grid-2, .grid-3 { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-grid">
+    <div class="hero-icon">λ</div>
+    <div>
+      <h1>Java Functional Programming — Interview Cheat Sheet</h1>
+      <div class="hero-sub">// Lambda · Functional Interfaces · Method References · Composition · Java 8+</div>
+      <div class="badges">
+        <span class="badge badge-purple">Lambda Expressions</span>
+        <span class="badge badge-indigo">Functional Interfaces</span>
+        <span class="badge badge-green">Method References</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="toc">
+    <div class="toc-label">Table of Contents</div>
+    <a href="#f1">FP Principles</a>
+    <a href="#f2">Lambda Expressions</a>
+    <a href="#f3">Functional Interfaces</a>
+    <a href="#f4">Built-in FIs</a>
+    <a href="#f5">Method References</a>
+    <a href="#f6">Function Composition</a>
+    <a href="#f7">Predicate Chaining</a>
+    <a href="#f8">Closures & Effectively Final</a>
+    <a href="#f9">Currying & Partial Application</a>
+    <a href="#f10">Interview Q&A</a>
+    <a href="#f11">Pitfalls</a>
+    <a href="#f12">Cheat Snippets</a>
+  </div>
+
+
+  <!-- SECTION F1 -->
+  <div class="section" id="f1">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <h2>Functional Programming Principles</h2>
+    </div>
+    <div class="grid grid-3">
+      <div class="card card-l">
+        <h3>Pure Functions</h3>
+        <ul>
+          <li>Same input → always same output</li>
+          <li>No side effects (no I/O, no mutation)</li>
+          <li>Don't modify external state</li>
+          <li>Referentially transparent</li>
+          <li>Easy to test, parallelize, cache</li>
+        </ul>
+      </div>
+      <div class="card card-i">
+        <h3>Immutability</h3>
+        <ul>
+          <li>Data doesn't change after creation</li>
+          <li>Create new objects instead of mutating</li>
+          <li>Eliminates shared state bugs</li>
+          <li>Thread-safe by default</li>
+          <li>Use final, unmodifiable collections</li>
+        </ul>
+      </div>
+      <div class="card card-g">
+        <h3>Higher-Order Functions</h3>
+        <ul>
+          <li>Take functions as arguments</li>
+          <li>Return functions as results</li>
+          <li>map(), filter(), reduce()</li>
+          <li>Enable function composition</li>
+          <li>Core to Java's Stream + FI design</li>
+        </ul>
+      </div>
+      <div class="card card-o">
+        <h3>First-Class Functions</h3>
+        <ul>
+          <li>Functions are values (like objects)</li>
+          <li>Assign to variables</li>
+          <li>Pass as parameters</li>
+          <li>Return from methods</li>
+          <li>Java achieves this via lambdas + FIs</li>
+        </ul>
+      </div>
+      <div class="card card-p">
+        <h3>Declarative Style</h3>
+        <ul>
+          <li>What to do, not how to do it</li>
+          <li>vs Imperative (explicit loops/ifs)</li>
+          <li>More readable, composable</li>
+          <li>Stream API is declarative</li>
+          <li>Hides control flow complexity</li>
+        </ul>
+      </div>
+      <div class="card card-l">
+        <h3>Function Composition</h3>
+        <ul>
+          <li>Combine small functions into larger ones</li>
+          <li>f(g(x)) — output of g feeds f</li>
+          <li>andThen() — left to right</li>
+          <li>compose() — right to left</li>
+          <li>Enables pipeline-style code</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION F2 -->
+  <div class="section" id="f2">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <h2>Lambda Expressions</h2>
+    </div>
+
+    <div class="highlight-box">
+      <h4>What is a Lambda?</h4>
+      <p>A lambda is an anonymous function — it has parameters, a body, and a return type, but no name or class. Lambdas implement <strong>functional interfaces</strong> (interfaces with exactly one abstract method). They enable passing behavior as data.</p>
+    </div>
+
+    <div class="card">
+      <div class="code-block">
+<span class="cm">// Syntax: (parameters) -> expression   OR   (parameters) -> { statements; }</span>
+
+<span class="cm">// No params</span>
+<span class="ty">Runnable</span> r = () -> <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"Hello"</span>);
+
+<span class="cm">// One param (parens optional)</span>
+<span class="ty">Consumer</span>&lt;<span class="ty">String</span>&gt; print = s -> <span class="ty">System</span>.out.<span class="mt">println</span>(s);
+<span class="ty">Consumer</span>&lt;<span class="ty">String</span>&gt; print2 = (s) -> <span class="ty">System</span>.out.<span class="mt">println</span>(s);
+
+<span class="cm">// Two params</span>
+<span class="ty">BinaryOperator</span>&lt;<span class="ty">Integer</span>&gt; add = (a, b) -> a + b;
+
+<span class="cm">// With explicit types (rarely needed)</span>
+<span class="ty">BinaryOperator</span>&lt;<span class="ty">Integer</span>&gt; mul = (<span class="ty">Integer</span> a, <span class="ty">Integer</span> b) -> a * b;
+
+<span class="cm">// Multi-line body</span>
+<span class="ty">Comparator</span>&lt;<span class="ty">String</span>&gt; comp = (a, b) -> {
+    <span class="kw">int</span> len = <span class="ty">Integer</span>.<span class="mt">compare</span>(a.<span class="mt">length</span>(), b.<span class="mt">length</span>());
+    <span class="kw">if</span> (len != <span class="nm">0</span>) <span class="kw">return</span> len;
+    <span class="kw">return</span> a.<span class="mt">compareTo</span>(b);
+};
+
+<span class="cm">// Assigning to variable and passing</span>
+<span class="ty">Predicate</span>&lt;<span class="ty">Integer</span>&gt; isEven = n -> n % <span class="nm">2</span> == <span class="nm">0</span>;
+list.<span class="mt">stream</span>().<span class="mt">filter</span>(isEven).<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>());
+
+<span class="cm">// Lambda as return value</span>
+<span class="kw">public</span> <span class="ty">Predicate</span>&lt;<span class="ty">Integer</span>&gt; <span class="mt">greaterThan</span>(<span class="kw">int</span> threshold) {
+    <span class="kw">return</span> n -> n > threshold;  <span class="cm">// closure over threshold</span>
+}
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION F3 -->
+  <div class="section" id="f3">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <h2>Functional Interfaces</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-l">
+        <h3>Definition &amp; Rules</h3>
+        <ul>
+          <li>Interface with exactly ONE abstract method</li>
+          <li>May have default and static methods</li>
+          <li>@FunctionalInterface annotation — optional but enforced by compiler</li>
+          <li>Can inherit from Object's methods (equals, toString)</li>
+          <li>Lambdas are syntactic sugar for anonymous FI implementations</li>
+        </ul>
+        <div class="code-block">
+<span class="nm">@FunctionalInterface</span>
+<span class="kw">interface</span> <span class="ty">Transformer</span>&lt;<span class="ty">T</span>, <span class="ty">R</span>&gt; {
+    <span class="ty">R</span> <span class="mt">transform</span>(<span class="ty">T</span> input);
+    
+    <span class="cm">// default methods allowed</span>
+    <span class="kw">default</span> <span class="ty">Transformer</span>&lt;<span class="ty">T</span>, <span class="ty">R</span>&gt; <span class="mt">andLog</span>() {
+        <span class="kw">return</span> t -> {
+            <span class="ty">R</span> r = <span class="mt">transform</span>(t);
+            <span class="ty">System</span>.out.<span class="mt">println</span>(r);
+            <span class="kw">return</span> r;
+        };
+    }
+}
+        </div>
+      </div>
+      <div class="card card-i">
+        <h3>Custom Functional Interfaces</h3>
+        <div class="code-block">
+<span class="cm">// Throws checked exception</span>
+<span class="nm">@FunctionalInterface</span>
+<span class="kw">interface</span> <span class="ty">CheckedSupplier</span>&lt;<span class="ty">T</span>&gt; {
+    <span class="ty">T</span> <span class="mt">get</span>() <span class="kw">throws</span> <span class="ty">Exception</span>;
+}
+
+<span class="cm">// Three-arg function</span>
+<span class="nm">@FunctionalInterface</span>
+<span class="kw">interface</span> <span class="ty">TriFunction</span>&lt;<span class="ty">A</span>,<span class="ty">B</span>,<span class="ty">C</span>,<span class="ty">R</span>&gt; {
+    <span class="ty">R</span> <span class="mt">apply</span>(<span class="ty">A</span> a, <span class="ty">B</span> b, <span class="ty">C</span> c);
+}
+
+<span class="cm">// Usage</span>
+<span class="ty">TriFunction</span>&lt;<span class="ty">Integer</span>,<span class="ty">Integer</span>,<span class="ty">Integer</span>,<span class="ty">Integer</span>&gt; sum3
+    = (a, b, c) -> a + b + c;
+<span class="ty">System</span>.out.<span class="mt">println</span>(sum3.<span class="mt">apply</span>(<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>)); <span class="cm">// 6</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION F4 -->
+  <div class="section" id="f4">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <h2>Built-in Functional Interfaces</h2>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <table class="data-table">
+        <thead><tr><th>Interface</th><th>Package</th><th>Abstract Method</th><th>Use Case</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Predicate&lt;T&gt;</td><td>java.util.function</td><td>boolean test(T t)</td><td>filter, condition check</td><td>s -> s.isEmpty()</td></tr>
+          <tr><td>BiPredicate&lt;T,U&gt;</td><td>java.util.function</td><td>boolean test(T t, U u)</td><td>two-arg filter</td><td>(a,b) -> a > b</td></tr>
+          <tr><td>Function&lt;T,R&gt;</td><td>java.util.function</td><td>R apply(T t)</td><td>transform/map</td><td>String::length</td></tr>
+          <tr><td>BiFunction&lt;T,U,R&gt;</td><td>java.util.function</td><td>R apply(T t, U u)</td><td>two-arg transform</td><td>(a,b) -> a+b</td></tr>
+          <tr><td>UnaryOperator&lt;T&gt;</td><td>java.util.function</td><td>T apply(T t)</td><td>same-type transform</td><td>s -> s.toUpperCase()</td></tr>
+          <tr><td>BinaryOperator&lt;T&gt;</td><td>java.util.function</td><td>T apply(T t1, T t2)</td><td>reduce two → one</td><td>Integer::sum</td></tr>
+          <tr><td>Consumer&lt;T&gt;</td><td>java.util.function</td><td>void accept(T t)</td><td>forEach, side effects</td><td>System.out::println</td></tr>
+          <tr><td>BiConsumer&lt;T,U&gt;</td><td>java.util.function</td><td>void accept(T t, U u)</td><td>two-arg consume</td><td>(k,v) -> log(k,v)</td></tr>
+          <tr><td>Supplier&lt;T&gt;</td><td>java.util.function</td><td>T get()</td><td>factory, lazy init</td><td>ArrayList::new</td></tr>
+          <tr><td>Runnable</td><td>java.lang</td><td>void run()</td><td>no-arg, no return</td><td>() -> doWork()</td></tr>
+          <tr><td>Callable&lt;V&gt;</td><td>java.util.concurrent</td><td>V call() throws Exception</td><td>like Supplier + checked ex</td><td>() -> fetch()</td></tr>
+          <tr><td>Comparator&lt;T&gt;</td><td>java.util</td><td>int compare(T o1, T o2)</td><td>sorting</td><td>Comparator.naturalOrder()</td></tr>
+          <tr><td>IntFunction&lt;R&gt;</td><td>java.util.function</td><td>R apply(int value)</td><td>int to object</td><td>i -> new int[i]</td></tr>
+          <tr><td>ToIntFunction&lt;T&gt;</td><td>java.util.function</td><td>int applyAsInt(T t)</td><td>object to int</td><td>String::length</td></tr>
+          <tr><td>IntUnaryOperator</td><td>java.util.function</td><td>int applyAsInt(int i)</td><td>int → int</td><td>i -> i * 2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-block">
+<span class="cm">// Primitive specializations avoid boxing overhead</span>
+<span class="ty">IntPredicate</span>   isPos = n -> n > <span class="nm">0</span>;
+<span class="ty">IntFunction</span>&lt;<span class="ty">String</span>&gt; intToStr = i -> <span class="st">"Value: "</span> + i;
+<span class="ty">ToIntFunction</span>&lt;<span class="ty">String</span>&gt; strLen = <span class="ty">String</span>::<span class="mt">length</span>;
+<span class="ty">IntConsumer</span> printInt = <span class="ty">System</span>.out::println;
+<span class="ty">IntSupplier</span> zero = () -> <span class="nm">0</span>;
+<span class="ty">IntBinaryOperator</span> max = <span class="ty">Integer</span>::<span class="mt">max</span>;
+<span class="ty">IntUnaryOperator</span> square = n -> n * n;
+    </div>
+  </div>
+
+
+  <!-- SECTION F5 -->
+  <div class="section" id="f5">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <h2>Method References</h2>
+    </div>
+
+    <div class="highlight-box">
+      <h4>Shorthand for Lambdas</h4>
+      <p>Method references are compact, readable lambdas that refer to an existing method by name. They use <code>::</code> operator. The method's signature must match the functional interface's abstract method.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <table class="data-table">
+        <thead><tr><th>Type</th><th>Syntax</th><th>Lambda Equivalent</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Static method</td><td>ClassName::staticMethod</td><td>x -> ClassName.staticMethod(x)</td><td>Integer::parseInt</td></tr>
+          <tr><td>Instance (arbitrary)</td><td>ClassName::instanceMethod</td><td>(obj, x) -> obj.instanceMethod(x)</td><td>String::toUpperCase</td></tr>
+          <tr><td>Instance (particular)</td><td>instance::instanceMethod</td><td>x -> instance.instanceMethod(x)</td><td>System.out::println</td></tr>
+          <tr><td>Constructor</td><td>ClassName::new</td><td>(args) -> new ClassName(args)</td><td>ArrayList::new</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-l">
+        <h3>Static Method Ref</h3>
+        <div class="code-block">
+<span class="cm">// Lambda vs Method Reference</span>
+<span class="ty">Function</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; f1 = s -> <span class="ty">Integer</span>.<span class="mt">parseInt</span>(s);
+<span class="ty">Function</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; f2 = <span class="ty">Integer</span>::<span class="mt">parseInt</span>;
+
+<span class="ty">Predicate</span>&lt;<span class="ty">Object</span>&gt; isNull = <span class="ty">Objects</span>::<span class="mt">isNull</span>;
+<span class="ty">BinaryOperator</span>&lt;<span class="ty">Integer</span>&gt; max = <span class="ty">Integer</span>::<span class="mt">max</span>;
+<span class="ty">Consumer</span>&lt;<span class="ty">String</span>&gt; print = <span class="ty">System</span>.out::println;
+        </div>
+      </div>
+      <div class="card card-i">
+        <h3>Instance &amp; Constructor Ref</h3>
+        <div class="code-block">
+<span class="cm">// Arbitrary instance (first param becomes receiver)</span>
+<span class="ty">Function</span>&lt;<span class="ty">String</span>, <span class="ty">String</span>&gt; upper = <span class="ty">String</span>::<span class="mt">toUpperCase</span>;
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; isEmpty = <span class="ty">String</span>::<span class="mt">isEmpty</span>;
+<span class="ty">BiPredicate</span>&lt;<span class="ty">String</span>, <span class="ty">String</span>&gt; startsWith = <span class="ty">String</span>::<span class="mt">startsWith</span>;
+
+<span class="cm">// Particular instance</span>
+<span class="ty">String</span> prefix = <span class="st">"Hello"</span>;
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; starts = prefix::startsWith;
+
+<span class="cm">// Constructor</span>
+<span class="ty">Supplier</span>&lt;<span class="ty">ArrayList</span>&gt; listFactory = <span class="ty">ArrayList</span>::<span class="kw">new</span>;
+<span class="ty">Function</span>&lt;<span class="ty">Integer</span>, <span class="ty">int</span>[]&gt; arrFactory = <span class="kw">int</span>[]::new;
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION F6 -->
+  <div class="section" id="f6">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <h2>Function Composition</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-l">
+        <h3>Function.andThen() &amp; compose()</h3>
+        <div class="code-block">
+<span class="ty">Function</span>&lt;<span class="ty">Integer</span>, <span class="ty">Integer</span>&gt; times2 = n -> n * <span class="nm">2</span>;
+<span class="ty">Function</span>&lt;<span class="ty">Integer</span>, <span class="ty">Integer</span>&gt; plus3  = n -> n + <span class="nm">3</span>;
+
+<span class="cm">// andThen: this THEN other (left to right)</span>
+<span class="ty">Function</span>&lt;<span class="ty">Integer</span>, <span class="ty">Integer</span>&gt; times2ThenPlus3
+    = times2.<span class="mt">andThen</span>(plus3);
+times2ThenPlus3.<span class="mt">apply</span>(<span class="nm">5</span>); <span class="cm">// (5*2)+3 = 13</span>
+
+<span class="cm">// compose: other THEN this (right to left)</span>
+<span class="ty">Function</span>&lt;<span class="ty">Integer</span>, <span class="ty">Integer</span>&gt; plus3ThenTimes2
+    = times2.<span class="mt">compose</span>(plus3);
+plus3ThenTimes2.<span class="mt">apply</span>(<span class="nm">5</span>); <span class="cm">// (5+3)*2 = 16</span>
+
+<span class="cm">// Chain multiple</span>
+<span class="ty">Function</span>&lt;<span class="ty">String</span>, <span class="ty">String</span>&gt; pipeline =
+    (<span class="ty">Function</span>&lt;<span class="ty">String</span>, <span class="ty">String</span>&gt;) <span class="ty">String</span>::<span class="mt">trim</span>
+    .<span class="mt">andThen</span>(<span class="ty">String</span>::<span class="mt">toLowerCase</span>)
+    .<span class="mt">andThen</span>(s -> s.<span class="mt">replace</span>(<span class="st">" "</span>, <span class="st">"_"</span>));
+        </div>
+      </div>
+      <div class="card card-i">
+        <h3>Consumer.andThen()</h3>
+        <div class="code-block">
+<span class="ty">Consumer</span>&lt;<span class="ty">String</span>&gt; log = s ->
+    <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"LOG: "</span> + s);
+<span class="ty">Consumer</span>&lt;<span class="ty">String</span>&gt; save = s ->
+    db.<span class="mt">save</span>(s);
+
+<span class="cm">// Execute both in sequence</span>
+<span class="ty">Consumer</span>&lt;<span class="ty">String</span>&gt; logAndSave = log.<span class="mt">andThen</span>(save);
+logAndSave.<span class="mt">accept</span>(<span class="st">"data"</span>);
+<span class="cm">// First logs, then saves</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:14px;">
+      <div class="card card-g">
+        <h3>UnaryOperator Composition</h3>
+        <div class="code-block">
+<span class="ty">UnaryOperator</span>&lt;<span class="ty">String</span>&gt; trim  = <span class="ty">String</span>::<span class="mt">trim</span>;
+<span class="ty">UnaryOperator</span>&lt;<span class="ty">String</span>&gt; upper = <span class="ty">String</span>::<span class="mt">toUpperCase</span>;
+
+<span class="ty">Function</span>&lt;<span class="ty">String</span>, <span class="ty">String</span>&gt; clean
+    = trim.<span class="mt">andThen</span>(upper);
+clean.<span class="mt">apply</span>(<span class="st">"  hello  "</span>); <span class="cm">// "HELLO"</span>
+        </div>
+      </div>
+      <div class="card card-o">
+        <h3>Function.identity()</h3>
+        <div class="code-block">
+<span class="cm">// Returns its input unchanged</span>
+<span class="ty">Function</span>&lt;<span class="ty">String</span>, <span class="ty">String</span>&gt; id = <span class="ty">Function</span>.<span class="mt">identity</span>();
+id.<span class="mt">apply</span>(<span class="st">"hello"</span>); <span class="cm">// "hello"</span>
+
+<span class="cm">// Useful in toMap when value = element</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">String</span>&gt; map = list.<span class="mt">stream</span>()
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toMap</span>(
+        <span class="ty">Function</span>.<span class="mt">identity</span>(),
+        <span class="ty">String</span>::<span class="mt">toUpperCase</span>));
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION F7 -->
+  <div class="section" id="f7">
+    <div class="section-header">
+      <div class="section-num">07</div>
+      <h2>Predicate Chaining</h2>
+    </div>
+
+    <div class="card">
+      <div class="code-block">
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; notEmpty  = s -> !s.<span class="mt">isEmpty</span>();
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; longEnough = s -> s.<span class="mt">length</span>() >= <span class="nm">5</span>;
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; hasDigit   = s -> s.<span class="mt">chars</span>().<span class="mt">anyMatch</span>(<span class="ty">Character</span>::<span class="mt">isDigit</span>);
+
+<span class="cm">// and() — both must be true</span>
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; validPassword = notEmpty.<span class="mt">and</span>(longEnough).<span class="mt">and</span>(hasDigit);
+
+<span class="cm">// or() — at least one must be true</span>
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; acceptableInput = notEmpty.<span class="mt">or</span>(longEnough);
+
+<span class="cm">// negate() — flip the result</span>
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; isEmpty = notEmpty.<span class="mt">negate</span>();
+
+<span class="cm">// Predicate.not() — Java 11+, wraps negate()</span>
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; notBlank = <span class="ty">Predicate</span>.<span class="mt">not</span>(<span class="ty">String</span>::<span class="mt">isBlank</span>);
+list.<span class="mt">stream</span>().<span class="mt">filter</span>(<span class="ty">Predicate</span>.<span class="mt">not</span>(<span class="ty">String</span>::<span class="mt">isEmpty</span>))...
+
+<span class="cm">// Predicate.isEqual() — null-safe equals check</span>
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; isHello = <span class="ty">Predicate</span>.<span class="mt">isEqual</span>(<span class="st">"hello"</span>);
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION F8 -->
+  <div class="section" id="f8">
+    <div class="section-header">
+      <div class="section-num">08</div>
+      <h2>Closures &amp; Effectively Final</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-l">
+        <h3>Closure Rules</h3>
+        <ul>
+          <li>Lambda can capture local variables from enclosing scope</li>
+          <li>Captured variables must be <strong>effectively final</strong></li>
+          <li>Effectively final = not reassigned after initialization</li>
+          <li>Instance variables (this.x) can be freely captured</li>
+          <li>Static variables can be freely captured</li>
+        </ul>
+        <div class="code-block">
+<span class="kw">int</span> threshold = <span class="nm">10</span>;  <span class="cm">// effectively final ✅</span>
+<span class="ty">Predicate</span>&lt;<span class="ty">Integer</span>&gt; p = n -> n > threshold;
+
+<span class="kw">int</span> count = <span class="nm">0</span>;
+count++;  <span class="cm">// no longer effectively final!</span>
+<span class="ty">Runnable</span> r = () -> <span class="ty">System</span>.out.<span class="mt">println</span>(count); <span class="cm">// ❌ COMPILE ERROR</span>
+        </div>
+      </div>
+      <div class="card card-i">
+        <h3>Workarounds</h3>
+        <div class="code-block">
+<span class="cm">// Use array (reference is final, content isn't)</span>
+<span class="kw">int</span>[] counter = {<span class="nm">0</span>};
+<span class="ty">Runnable</span> r = () -> counter[<span class="nm">0</span>]++;  <span class="cm">// ✅ works but avoid!</span>
+
+<span class="cm">// Use AtomicInteger for thread-safe mutation</span>
+<span class="ty">AtomicInteger</span> ai = <span class="kw">new</span> <span class="ty">AtomicInteger</span>(<span class="nm">0</span>);
+<span class="ty">Runnable</span> r2 = () -> ai.<span class="mt">incrementAndGet</span>(); <span class="cm">// ✅ thread-safe</span>
+
+<span class="cm">// Use instance field (no capture restriction)</span>
+<span class="kw">private int</span> count = <span class="nm">0</span>;
+<span class="ty">Runnable</span> r3 = () -> <span class="kw">this</span>.count++; <span class="cm">// ✅ captured via this</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION F9 -->
+  <div class="section" id="f9">
+    <div class="section-header">
+      <div class="section-num">09</div>
+      <h2>Currying &amp; Partial Application</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-l">
+        <h3>Currying</h3>
+        <p style="margin-bottom:10px;">Transform a multi-arg function into a chain of single-arg functions. Each call returns a new function expecting the next argument.</p>
+        <div class="code-block">
+<span class="cm">// Normal BiFunction</span>
+<span class="ty">BiFunction</span>&lt;<span class="ty">Integer</span>,<span class="ty">Integer</span>,<span class="ty">Integer</span>&gt; add
+    = (a, b) -> a + b;
+
+<span class="cm">// Curried version</span>
+<span class="ty">Function</span>&lt;<span class="ty">Integer</span>, <span class="ty">Function</span>&lt;<span class="ty">Integer</span>, <span class="ty">Integer</span>&gt;&gt; curriedAdd
+    = a -> b -> a + b;
+
+curriedAdd.<span class="mt">apply</span>(<span class="nm">3</span>).<span class="mt">apply</span>(<span class="nm">4</span>); <span class="cm">// 7</span>
+
+<span class="cm">// Three-arg curried</span>
+<span class="ty">Function</span>&lt;<span class="ty">Integer</span>,
+  <span class="ty">Function</span>&lt;<span class="ty">Integer</span>,
+    <span class="ty">Function</span>&lt;<span class="ty">Integer</span>, <span class="ty">Integer</span>&gt;&gt;&gt; sum3
+      = a -> b -> c -> a + b + c;
+sum3.<span class="mt">apply</span>(<span class="nm">1</span>).<span class="mt">apply</span>(<span class="nm">2</span>).<span class="mt">apply</span>(<span class="nm">3</span>); <span class="cm">// 6</span>
+        </div>
+      </div>
+      <div class="card card-i">
+        <h3>Partial Application</h3>
+        <p style="margin-bottom:10px;">Fix some arguments of a function, producing a new function with fewer arguments.</p>
+        <div class="code-block">
+<span class="ty">BiFunction</span>&lt;<span class="ty">String</span>,<span class="ty">String</span>,<span class="ty">String</span>&gt; greet
+    = (greeting, name) -> greeting + <span class="st">", "</span> + name;
+
+<span class="cm">// Partially apply first argument</span>
+<span class="ty">Function</span>&lt;<span class="ty">String</span>, <span class="ty">String</span>&gt; sayHello
+    = name -> greet.<span class="mt">apply</span>(<span class="st">"Hello"</span>, name);
+
+sayHello.<span class="mt">apply</span>(<span class="st">"Alice"</span>); <span class="cm">// "Hello, Alice"</span>
+sayHello.<span class="mt">apply</span>(<span class="st">"Bob"</span>);   <span class="cm">// "Hello, Bob"</span>
+
+<span class="cm">// Practical: pre-configured multiplier</span>
+<span class="ty">Function</span>&lt;<span class="ty">Integer</span>,<span class="ty">Integer</span>&gt; triple
+    = n -> ((BiFunction&lt;<span class="ty">Integer</span>,<span class="ty">Integer</span>,<span class="ty">Integer</span>&gt;)
+        (a, b) -> a * b).<span class="mt">apply</span>(<span class="nm">3</span>, n);
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION F10 -->
+  <div class="section" id="f10">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2>Interview Q&amp;A</h2>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is a functional interface? Can it have multiple methods?</div>
+      <div class="qa-a">A functional interface has <strong>exactly one abstract method</strong>. It can have any number of <code>default</code> and <code>static</code> methods. It can also redeclare <code>Object</code> class methods (like <code>equals</code>, <code>toString</code>) without violating the rule. The <code>@FunctionalInterface</code> annotation is optional but causes a compile error if the interface doesn't qualify.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is the difference between Predicate, Function, Consumer, and Supplier?</div>
+      <div class="qa-a">
+        <strong>Predicate&lt;T&gt;</strong> — takes T, returns boolean. Used for filtering/testing.<br>
+        <strong>Function&lt;T,R&gt;</strong> — takes T, returns R. Used for transformation/mapping.<br>
+        <strong>Consumer&lt;T&gt;</strong> — takes T, returns void. Used for side effects (logging, saving).<br>
+        <strong>Supplier&lt;T&gt;</strong> — takes nothing, returns T. Used for lazy creation/factories.
+      </div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What does "effectively final" mean?</div>
+      <div class="qa-a">A variable is effectively final if its value is never changed after initial assignment — even without the <code>final</code> keyword. Lambdas can only capture local variables that are effectively final. This restriction ensures thread safety and prevents unexpected mutations in the closure. If you try to modify a captured local variable, the compiler gives an error: <em>"Variable used in lambda should be effectively final."</em></div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is the difference between andThen() and compose() in Function?</div>
+      <div class="qa-a"><code>andThen(f)</code> applies the current function first, then <code>f</code> — left to right. <code>compose(f)</code> applies <code>f</code> first, then the current function — right to left. <strong>Memory trick:</strong> <code>f.andThen(g)</code> = g(f(x)); <code>f.compose(g)</code> = f(g(x)). Only <code>Function</code> has both; <code>Consumer</code> only has <code>andThen</code>; <code>Predicate</code> has <code>and</code>/<code>or</code>/<code>negate</code>.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>How is a lambda different from an anonymous class?</div>
+      <div class="qa-a">
+        <strong>this</strong>: In a lambda, <code>this</code> refers to the enclosing class. In anonymous class, <code>this</code> refers to itself.<br>
+        <strong>new instance</strong>: Anonymous classes always create a new class definition + instance. Lambdas may be reused via <code>invokedynamic</code> — no new class per lambda.<br>
+        <strong>state</strong>: Anonymous classes can have state (fields). Lambdas cannot.<br>
+        <strong>scope</strong>: Lambdas share the enclosing scope (no shadowing of outer local vars).
+      </div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What are the four types of method references?</div>
+      <div class="qa-a">
+        1. <strong>Static method</strong>: <code>ClassName::staticMethod</code> — e.g., <code>Integer::parseInt</code><br>
+        2. <strong>Instance method of arbitrary object</strong>: <code>ClassName::instanceMethod</code> — first lambda param becomes the receiver, e.g., <code>String::toUpperCase</code><br>
+        3. <strong>Instance method of specific object</strong>: <code>instance::instanceMethod</code> — bound to a particular instance, e.g., <code>System.out::println</code><br>
+        4. <strong>Constructor</strong>: <code>ClassName::new</code> — e.g., <code>ArrayList::new</code>
+      </div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is currying and how do you implement it in Java?</div>
+      <div class="qa-a">Currying transforms a function that takes multiple arguments into a chain of single-argument functions. In Java: <code>Function&lt;Integer, Function&lt;Integer, Integer&gt;&gt; add = a -> b -> a + b;</code>. Each call returns a new function. It enables partial application (fixing one argument to create a specialized function) and is useful for creating reusable function factories.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>How do you handle checked exceptions in lambdas?</div>
+      <div class="qa-a">Standard functional interfaces (Function, Predicate, etc.) don't declare checked exceptions, so you can't throw them directly. Workarounds: (1) Wrap in try-catch inside the lambda, (2) Create a custom functional interface that throws the exception, (3) Use a wrapper utility: <code>wrapChecked(CheckedSupplier&lt;T&gt; s)</code> that catches and rethrows as <code>RuntimeException</code>.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is the difference between Runnable and Callable?</div>
+      <div class="qa-a"><code>Runnable</code> is in <code>java.lang</code>, has <code>void run()</code>, and cannot throw checked exceptions. <code>Callable&lt;V&gt;</code> is in <code>java.util.concurrent</code>, has <code>V call() throws Exception</code>, returns a value and can throw checked exceptions. <code>Callable</code> is used with <code>ExecutorService.submit()</code> which returns a <code>Future&lt;V&gt;</code>.</div>
+    </div>
+  </div>
+
+
+  <!-- SECTION F11 -->
+  <div class="section" id="f11">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <h2>Pitfalls &amp; Gotchas</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-p">
+        <h3>❌ Checked Exception in Lambda</h3>
+        <div class="code-block">
+<span class="cm">// DOESN'T COMPILE — checked exception</span>
+<span class="ty">Function</span>&lt;<span class="ty">String</span>,<span class="ty">Integer</span>&gt; f = s -> {
+    <span class="kw">throw new</span> <span class="ty">IOException</span>();  <span class="cm">// ❌</span>
+};
+
+<span class="cm">// Fix: wrap in unchecked</span>
+<span class="ty">Function</span>&lt;<span class="ty">String</span>,<span class="ty">Integer</span>&gt; safe = s -> {
+    <span class="kw">try</span> { <span class="kw">return</span> parse(s); }
+    <span class="kw">catch</span> (<span class="ty">IOException</span> e) {
+        <span class="kw">throw new</span> <span class="ty">RuntimeException</span>(e);
+    }
+};
+        </div>
+      </div>
+      <div class="card card-o">
+        <h3>⚠️ Lambda vs anonymous class this</h3>
+        <div class="code-block">
+<span class="kw">class</span> <span class="ty">Outer</span> {
+    <span class="kw">void</span> <span class="mt">test</span>() {
+        <span class="cm">// Lambda: this = Outer instance</span>
+        <span class="ty">Runnable</span> r1 = () -> <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="kw">this</span>);
+
+        <span class="cm">// Anon class: this = Runnable instance</span>
+        <span class="ty">Runnable</span> r2 = <span class="kw">new</span> <span class="ty">Runnable</span>() {
+            <span class="kw">public void</span> <span class="mt">run</span>() {
+                <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="kw">this</span>); <span class="cm">// different!</span>
+            }
+        };
+    }
+}
+        </div>
+      </div>
+      <div class="card card-p">
+        <h3>❌ Mutating captured variable</h3>
+        <div class="code-block">
+<span class="kw">int</span> sum = <span class="nm">0</span>;
+list.<span class="mt">forEach</span>(n -> sum += n); <span class="cm">// ❌ COMPILE ERROR</span>
+
+<span class="cm">// Use streams reduce or AtomicInteger</span>
+<span class="kw">int</span> sum2 = list.<span class="mt">stream</span>()
+    .<span class="mt">mapToInt</span>(<span class="ty">Integer</span>::<span class="mt">intValue</span>)
+    .<span class="mt">sum</span>(); <span class="cm">// ✅</span>
+        </div>
+      </div>
+      <div class="card card-o">
+        <h3>⚠️ Autoboxing overhead</h3>
+        <div class="code-block">
+<span class="cm">// Boxing Integer → int on every call</span>
+<span class="ty">Function</span>&lt;<span class="ty">Integer</span>,<span class="ty">Integer</span>&gt; sq = n -> n * n;
+
+<span class="cm">// Use primitive specializations</span>
+<span class="ty">IntUnaryOperator</span> sqInt = n -> n * n; <span class="cm">// ✅ no boxing</span>
+<span class="ty">ToIntFunction</span>&lt;<span class="ty">String</span>&gt; len = <span class="ty">String</span>::<span class="mt">length</span>; <span class="cm">// ✅</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION F12 -->
+  <div class="section" id="f12">
+    <div class="section-header">
+      <div class="section-num">12</div>
+      <h2>Cheat Snippets</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-l">
+        <h3>Memoization with Function</h3>
+        <div class="code-block">
+<span class="kw">public static</span> &lt;<span class="ty">T</span>, <span class="ty">R</span>&gt; <span class="ty">Function</span>&lt;<span class="ty">T</span>, <span class="ty">R</span>&gt; <span class="mt">memoize</span>(<span class="ty">Function</span>&lt;<span class="ty">T</span>, <span class="ty">R</span>&gt; fn) {
+    <span class="ty">Map</span>&lt;<span class="ty">T</span>, <span class="ty">R</span>&gt; cache = <span class="kw">new</span> <span class="ty">ConcurrentHashMap</span>&lt;&gt;();
+    <span class="kw">return</span> t -> cache.<span class="mt">computeIfAbsent</span>(t, fn);
+}
+
+<span class="ty">Function</span>&lt;<span class="ty">Integer</span>, <span class="ty">Long</span>&gt; fib = <span class="mt">memoize</span>(n -> ...);
+        </div>
+      </div>
+      <div class="card card-i">
+        <h3>Checked Exception Wrapper</h3>
+        <div class="code-block">
+<span class="nm">@FunctionalInterface</span>
+<span class="kw">interface</span> <span class="ty">CheckedFunction</span>&lt;<span class="ty">T</span>, <span class="ty">R</span>&gt; {
+    <span class="ty">R</span> <span class="mt">apply</span>(<span class="ty">T</span> t) <span class="kw">throws</span> <span class="ty">Exception</span>;
+}
+
+<span class="kw">static</span> &lt;<span class="ty">T</span>,<span class="ty">R</span>&gt; <span class="ty">Function</span>&lt;<span class="ty">T</span>,<span class="ty">R</span>&gt; <span class="mt">wrap</span>(<span class="ty">CheckedFunction</span>&lt;<span class="ty">T</span>,<span class="ty">R</span>&gt; f) {
+    <span class="kw">return</span> t -> {
+        <span class="kw">try</span> { <span class="kw">return</span> f.<span class="mt">apply</span>(t); }
+        <span class="kw">catch</span> (<span class="ty">Exception</span> e) {
+            <span class="kw">throw new</span> <span class="ty">RuntimeException</span>(e); }
+    };
+}
+<span class="cm">// Usage: .map(wrap(this::parseFile))</span>
+        </div>
+      </div>
+      <div class="card card-g">
+        <h3>Predicate Factory</h3>
+        <div class="code-block">
+<span class="kw">public static</span> &lt;<span class="ty">T</span>&gt; <span class="ty">Predicate</span>&lt;<span class="ty">T</span>&gt; <span class="mt">not</span>(<span class="ty">Predicate</span>&lt;<span class="ty">T</span>&gt; p) {
+    <span class="kw">return</span> p.<span class="mt">negate</span>();
+}
+
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; hasLen = s -> s.<span class="mt">length</span>() > <span class="nm">3</span>;
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; shortStr = <span class="mt">not</span>(hasLen);
+
+<span class="cm">// Combine from list</span>
+<span class="ty">Predicate</span>&lt;<span class="ty">String</span>&gt; combined = predicateList.<span class="mt">stream</span>()
+    .<span class="mt">reduce</span>(<span class="ty">Predicate</span>::<span class="mt">and</span>)
+    .<span class="mt">orElse</span>(x -> <span class="kw">true</span>);
+        </div>
+      </div>
+      <div class="card card-o">
+        <h3>Function Pipeline Builder</h3>
+        <div class="code-block">
+<span class="ty">List</span>&lt;<span class="ty">Function</span>&lt;<span class="ty">String</span>,<span class="ty">String</span>&gt;&gt; transforms = <span class="ty">List</span>.<span class="mt">of</span>(
+    <span class="ty">String</span>::<span class="mt">trim</span>,
+    <span class="ty">String</span>::<span class="mt">toLowerCase</span>,
+    s -> s.<span class="mt">replace</span>(<span class="st">" "</span>, <span class="st">"-"</span>)
+);
+
+<span class="ty">Function</span>&lt;<span class="ty">String</span>,<span class="ty">String</span>&gt; pipeline = transforms.<span class="mt">stream</span>()
+    .<span class="mt">reduce</span>(<span class="ty">Function</span>.<span class="mt">identity</span>(),
+        <span class="ty">Function</span>::<span class="mt">andThen</span>);
+
+pipeline.<span class="mt">apply</span>(<span class="st">"  Hello World  "</span>);
+<span class="cm">// "hello-world"</span>
+        </div>
+      </div>
+      <div class="card card-p">
+        <h3>Lazy Initialization</h3>
+        <div class="code-block">
+<span class="cm">// Expensive object initialized only when needed</span>
+<span class="ty">Supplier</span>&lt;<span class="ty">HeavyObject</span>&gt; lazy = () -> <span class="kw">new</span> <span class="ty">HeavyObject</span>();
+
+<span class="cm">// Thread-safe lazy singleton</span>
+<span class="kw">private volatile</span> <span class="ty">HeavyObject</span> instance;
+<span class="kw">public</span> <span class="ty">HeavyObject</span> <span class="mt">get</span>(<span class="ty">Supplier</span>&lt;<span class="ty">HeavyObject</span>&gt; supplier) {
+    <span class="kw">if</span> (instance == <span class="kw">null</span>)
+        instance = supplier.<span class="mt">get</span>();
+    <span class="kw">return</span> instance;
+}
+
+<span class="cm">// orElseGet is lazy — Supplier only called if empty</span>
+opt.<span class="mt">orElseGet</span>(() -> <span class="mt">expensiveDefault</span>());
+        </div>
+      </div>
+      <div class="card card-l">
+        <h3>Strategy Pattern with Functions</h3>
+        <div class="code-block">
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Function</span>&lt;<span class="ty">Integer</span>,<span class="ty">Integer</span>&gt;&gt; ops = <span class="ty">Map</span>.<span class="mt">of</span>(
+    <span class="st">"double"</span>, n -> n * <span class="nm">2</span>,
+    <span class="st">"square"</span>, n -> n * n,
+    <span class="st">"negate"</span>, n -> -n
+);
+
+<span class="ty">Function</span>&lt;<span class="ty">Integer</span>,<span class="ty">Integer</span>&gt; op = ops.<span class="mt">get</span>(operation);
+<span class="ty">Integer</span> result = op.<span class="mt">apply</span>(value);
+<span class="cm">// Replaces if-else chains completely</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>λ Java Functional Programming Interview Cheat Sheet &nbsp;·&nbsp; Java 8+ &nbsp;·&nbsp; Lambdas &amp; Functional Interfaces &nbsp;·&nbsp; Good luck! 🚀</footer>
+</body>
+</html>

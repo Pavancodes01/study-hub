@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCR Atleos Prep</title>
+<style>
+:root{
+  --pine:#0D1B1E;
+  --pine-2:#132A2E;
+  --surface:#163035;
+  --deep:#0A1517;
+  --mint:#7FD1C1;
+  --coral:#FF6B4A;
+  --gold:#FFD166;
+  --sand:#E9EDE9;
+  --muted:#8FA8A5;
+  --line:rgba(127,209,193,.18);
+  --radius:6px;
+  --display:"Avenir Next","Segoe UI Variable Display",Inter,system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--pine);color:var(--sand);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+
+/* header */
+header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(127,209,193,.05),transparent 70%),var(--pine);padding:44px 0 0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);margin:0 0 12px}
+.back{font-family:var(--mono);font-size:12px;color:var(--muted);text-decoration:none;display:inline-block;margin-bottom:18px}
+.back:hover{color:var(--mint)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6vw,62px);line-height:.98;letter-spacing:-.03em;margin:0 0 14px}
+h1 em{font-style:normal;color:var(--coral)}
+.lede{max-width:60ch;color:var(--muted);margin:0 0 26px}
+.stats{display:flex;flex-wrap:wrap;gap:12px 34px;font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em}
+.stats b{display:block;font-family:var(--display);font-size:26px;color:var(--sand);letter-spacing:-.01em;font-weight:700}
+.bar{height:3px;background:var(--pine-2);border-radius:99px;overflow:hidden;margin:20px 0 0}
+.bar span{display:block;height:100%;width:0;background:var(--coral);transition:width .4s ease}
+.tabs{display:flex;gap:4px;margin-top:26px;overflow-x:auto}
+.tab{background:none;border:none;border-bottom:2px solid transparent;padding:12px 16px;color:var(--muted);cursor:pointer;font-family:var(--display);font-weight:600;font-size:15px;white-space:nowrap}
+.tab small{font-family:var(--mono);font-weight:400;font-size:11px;margin-left:6px;color:var(--muted)}
+.tab:hover{color:var(--sand)}
+.tab[aria-selected="true"]{color:var(--sand);border-bottom-color:var(--coral)}
+
+/* toolbar */
+main{padding:0 0 80px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:22px 0 16px}
+.toolbar .left{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.toolbar input[type=time],.toolbar select{background:var(--pine-2);border:1px solid var(--line);border-radius:var(--radius);color:var(--sand);font-family:var(--mono);font-size:13px;padding:6px 8px;color-scheme:dark}
+.toolbar label{display:inline-flex;gap:8px;align-items:center}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:transparent;border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer;transition:.15s}
+.btn:hover{color:var(--sand);border-color:var(--mint)}
+.btn.primary{background:var(--mint);color:#08161a;border-color:var(--mint);font-weight:600}
+.btn.primary:hover{color:#08161a;filter:brightness(1.08)}
+.btn:focus-visible,.tab:focus-visible,.check:focus-visible,.open:focus-visible,.known:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+
+/* plan */
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.topic{position:relative;background:var(--pine-2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.topic::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--mint))}
+.row{display:grid;grid-template-columns:auto 74px 1fr;gap:14px;align-items:center;padding:12px 14px 12px 18px}
+.check{width:28px;height:28px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer;padding:0;transition:.15s}
+.check:hover{border-color:var(--mint);color:var(--mint)}
+.topic.done .check{background:var(--mint);border-color:var(--mint);color:#08161a}
+.slot{font-family:var(--mono);font-size:15px;color:var(--sand)}
+.slot small{display:block;font-size:11px;color:var(--muted)}
+.open{display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:none;text-align:left;cursor:pointer;padding:4px 0;min-width:0}
+.ttl{display:block;font-family:var(--display);font-weight:600;font-size:17px;line-height:1.25;letter-spacing:-.01em}
+.meta{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:3px}
+.chev{flex:none;transition:transform .2s;color:var(--muted)}
+.open[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.topic.done .ttl{text-decoration:line-through;text-decoration-color:var(--muted);color:var(--muted)}
+.body{border-top:1px solid var(--line);padding:16px 18px 6px 18px}
+.why,.task{margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--gold);background:rgba(255,209,102,.07);border-radius:0 var(--radius) var(--radius) 0;font-size:14.5px}
+.task{border-left-color:var(--coral);background:rgba(255,107,74,.08)}
+.links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.links a{border:1px solid var(--line);border-radius:99px;padding:5px 12px;text-decoration:none;color:var(--mint)}
+.links a:hover{border-color:var(--mint);background:rgba(127,209,193,.08)}
+
+/* questions */
+.q{border-top:1px dashed var(--line);padding:14px 0}
+.qs .q:first-child{border-top:none}
+.qhead{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:start}
+.num{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:3px}
+.qtext{margin:0;font-weight:600;font-size:15.5px}
+.star{color:var(--gold)}
+.known{background:transparent;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-family:var(--mono);font-size:11px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.known:hover{border-color:var(--mint);color:var(--mint)}
+.q.is-known .known{background:rgba(127,209,193,.15);border-color:var(--mint);color:var(--mint)}
+.q.is-known .qtext{color:var(--muted)}
+details.ans{margin:8px 0 0 36px}
+details.ans summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--mint);list-style:none;display:inline-block;padding:2px 0}
+details.ans summary::-webkit-details-marker{display:none}
+details.ans summary::before{content:"+ show answer"}
+details.ans[open] summary::before{content:"− hide answer"}
+.ans-body{margin-top:8px;font-size:14.5px;color:#D5DEDB}
+.ans-body p{margin:0 0 10px}
+.ans-body ul{margin:0 0 10px;padding-left:20px}
+.ans-body li{margin:3px 0}
+.ans-body strong{color:var(--sand)}
+code{font-family:var(--mono);font-size:.88em;background:rgba(127,209,193,.1);color:#BFEDE3;padding:1px 5px;border-radius:3px}
+pre{background:var(--deep);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;overflow-x:auto;margin:0 0 12px;font-size:13px;line-height:1.5}
+pre code{background:none;padding:0;color:#D9E6E3;font-size:inherit}
+
+/* drill */
+.card{background:var(--pine-2);border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px;min-height:240px}
+.d-topic{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mint);margin:0 0 10px}
+.d-q{font-family:var(--display);font-size:clamp(20px,3vw,26px);line-height:1.3;margin:0 0 18px;letter-spacing:-.01em}
+.d-ans{border-top:1px solid var(--line);padding-top:16px;margin-bottom:18px}
+.d-actions{display:flex;flex-wrap:wrap;gap:8px}
+.empty{color:var(--muted);font-family:var(--mono);font-size:13px}
+
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+footer button{background:none;border:none;color:var(--coral);cursor:pointer;text-decoration:underline;padding:0;font-size:12px}
+
+@media (max-width:620px){
+  header{padding-top:30px}
+  .row{grid-template-columns:auto 1fr;grid-template-areas:"check slot" "check open";gap:2px 12px}
+  .check{grid-area:check}
+  .slot{grid-area:slot;display:flex;gap:8px;align-items:baseline;font-size:12px}
+  .slot small{display:inline}
+  .open{grid-area:open}
+  details.ans{margin-left:0}
+  .qhead{grid-template-columns:22px 1fr}
+  .qhead .known{grid-column:2;justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="back" href="index.html">← study shelf</a>
+    <p class="eyebrow">NCR Atleos · Java SW Engineer II · 2-day plan</p>
+    <h1>Two days.<br><em>Every answer</em> ready.</h1>
+    <p class="lede">Tick each block when done. Open a topic, read each question, try to answer out loud, then reveal. Mark <strong>Know it</strong> only if you could say it without reading. ★ = asked most often. The Drill tab picks random questions you haven't marked yet.</p>
+    <div class="stats">
+      <span><b id="s-topics">0/0</b>blocks done</span>
+      <span><b id="s-known">0/0</b>questions known</span>
+      <span><b id="s-star">0/0</b>★ known</span>
+    </div>
+    <div class="bar"><span id="s-bar"></span></div>
+    <nav class="tabs" role="tablist" aria-label="Plan days">
+      <button class="tab" role="tab" data-tab="1" aria-selected="true">Day 1 · Wed 18 Nov<small id="tab1"></small></button>
+      <button class="tab" role="tab" data-tab="2" aria-selected="false">Day 2 · Thu 19 Nov<small id="tab2"></small></button>
+      <button class="tab" role="tab" data-tab="drill" aria-selected="false">Drill</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="day1" role="tabpanel">
+    <div class="toolbar">
+      <div class="left"><label>Start <input type="time" data-day="1" class="start"></label><span class="total"></span></div>
+      <div class="btns"><button class="btn" data-act="expand">Expand all</button><button class="btn" data-act="answers">Show all answers</button></div>
+    </div>
+    <ol class="plan"></ol>
+  </section>
+
+  <section class="panel" id="day2" role="tabpanel" hidden>
+    <div class="toolbar">
+      <div class="left"><label>Start <input type="time" data-day="2" class="start"></label><span class="total"></span></div>
+      <div class="btns"><button class="btn" data-act="expand">Expand all</button><button class="btn" data-act="answers">Show all answers</button></div>
+    </div>
+    <ol class="plan"></ol>
+  </section>
+
+  <section class="panel" id="drill" role="tabpanel" hidden>
+    <div class="toolbar">
+      <div class="left">
+        <label>Pool <select id="d-scope"><option value="all">Both days</option><option value="1">Day 1</option><option value="2">Day 2</option></select></label>
+        <label><input type="checkbox" id="d-star"> ★ only</label>
+        <label><input type="checkbox" id="d-unknown" checked> not yet known</label>
+      </div>
+      <span id="d-count" class="toolbar left"></span>
+    </div>
+    <article class="card" aria-live="polite">
+      <p class="d-topic" id="d-topic"></p>
+      <h2 class="d-q" id="d-q"></h2>
+      <div class="d-ans ans-body" id="d-ans" hidden></div>
+      <div class="d-actions">
+        <button class="btn primary" id="d-reveal">Reveal answer</button>
+        <button class="btn primary" id="d-yes" hidden>I knew it</button>
+        <button class="btn" id="d-no" hidden>Not yet</button>
+        <button class="btn" id="d-skip">Skip</button>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer class="wrap">
+  Progress is saved in this browser only. <button id="reset">Reset all progress</button>
+</footer>
+
+<!-- ===================== QUESTIONS & ANSWERS =====================
+Format: "=== topic-id" starts a topic. "Q: " or "Q*: " (★ frequent) starts a question.
+Answer lines follow. `inline code`, **bold**, "- " bullets, ``` code blocks.
+================================================================= -->
+<script type="text/plain" id="qa">
+=== d1-basics
+Q*: Why is Java platform independent?
+`javac` compiles source to **bytecode** (`.class`), not machine code. Bytecode runs on any OS that has a JVM. The JVM is platform-specific; the bytecode is not. "Write once, run anywhere."
+
+Q*: `==` vs `.equals()`?
+- `==` compares references for objects (same object?) and values for primitives.
+- `.equals()` compares logical content, but only if the class overrides it. `Object.equals` is just `==`.
+```java
+String a = new String("hi"), b = new String("hi");
+a == b;        // false: two different objects
+a.equals(b);   // true: same content
+```
+
+Q*: Why is String immutable?
+- **String pool**: literals are shared. If one reference could change it, every other reference would see the change.
+- **Security**: class names, file paths, DB URLs, hosts are Strings. They can't change after validation.
+- **Thread safety** for free.
+- **hashCode caching**: computed once, so Strings are fast HashMap keys.
+
+Q*: String vs StringBuilder vs StringBuffer?
+- `String`: immutable; every "change" creates a new object.
+- `StringBuilder`: mutable, not synchronized, fastest. Use it in loops.
+- `StringBuffer`: mutable, synchronized (legacy). Rarely needed.
+`s += x` inside a loop creates a new String every iteration, so it is O(n²). Use StringBuilder.
+
+Q: What is the String pool? How many objects does `new String("a")` create?
+A special area in the heap (moved from PermGen to heap in Java 7) storing unique string literals. `String s = "a"` reuses the pooled object.
+`new String("a")` creates up to **2**: the literal in the pool (if not already there) plus a new heap object. `intern()` returns the pooled copy.
+
+Q*: Is Java pass-by-value or pass-by-reference?
+Always **pass-by-value**. For objects, the value passed is a copy of the reference. You can mutate the object through it, but reassigning the parameter does not affect the caller.
+```java
+void change(List<Integer> l) {
+    l.add(1);               // visible to caller
+    l = new ArrayList<>();  // NOT visible to caller
+}
+```
+
+Q: final vs finally vs finalize?
+- `final`: variable can't be reassigned, method can't be overridden, class can't be extended.
+- `finally`: block that always runs after try/catch (except `System.exit` or JVM crash).
+- `finalize()`: old GC hook. Deprecated in Java 9, deprecated for removal in 18. Use try-with-resources or `Cleaner`.
+
+Q*: What does static mean? Can you override a static method?
+`static` belongs to the class, not to instances. One copy is shared by all objects, initialized when the class loads. Static methods can't use `this` or instance fields directly.
+Static methods can't be overridden. A subclass method with the same signature **hides** it. The call is resolved at compile time by the reference type.
+
+Q: Why is main `public static void`?
+`public` so the JVM can call it from outside. `static` so the JVM can call it without creating an object. `void` because the return value goes nowhere (use `System.exit(code)` for exit codes).
+
+Q*: Primitive vs wrapper? Autoboxing? The Integer cache trap?
+8 primitives (`byte short int long float double char boolean`) hold raw values. Wrappers (`Integer`…) are objects: nullable, usable in collections and generics. Autoboxing is the automatic `int` ↔ `Integer` conversion.
+```java
+Integer a = 127, b = 127;  a == b;  // true  (cached -128..127)
+Integer c = 128, d = 128;  c == d;  // false (different objects)
+```
+Always compare wrappers with `.equals()`. Unboxing a `null` Integer throws NPE.
+
+Q*: Checked vs unchecked exceptions?
+- Checked (`IOException`, `SQLException`): extend `Exception` but not `RuntimeException`. The compiler forces you to catch or declare `throws`. Recoverable conditions.
+- Unchecked (`NullPointerException`, `IllegalArgumentException`): extend `RuntimeException`. Usually programming bugs.
+- `Error` (`OutOfMemoryError`, `StackOverflowError`): JVM-level problems. Don't catch.
+
+Q: What is try-with-resources?
+Java 7+. Any `AutoCloseable` declared in the try header is closed automatically, in reverse order, even if an exception is thrown. Exceptions thrown by `close()` are attached as **suppressed** exceptions to the main one.
+```java
+try (var in = new FileInputStream(src); var out = new FileOutputStream(dst)) {
+    in.transferTo(out);
+}
+```
+
+Q: Access modifiers?
+`private` (class only) < default / package-private (same package) < `protected` (same package + subclasses) < `public` (everyone).
+
+=== d1-oop
+Q*: Four pillars of OOP, with an example each.
+- **Encapsulation**: hide state behind methods. `private balance` plus `deposit()` that validates the amount.
+- **Abstraction**: expose what, hide how. Callers use the `List` interface and don't care if it's an ArrayList.
+- **Inheritance**: reuse through is-a. `SavingsAccount extends Account`.
+- **Polymorphism**: one interface, many forms. `Account a = new SavingsAccount(); a.calculateInterest()` runs the subclass version.
+NCR angle: a `CashDispenser` interface with different vendor hardware implementations is textbook abstraction + polymorphism.
+
+Q*: Overloading vs overriding?
+- **Overloading**: same name, different parameters, same class. **Compile-time** polymorphism. Return type alone can't differ.
+- **Overriding**: a subclass redefines a parent method with the same signature. **Runtime** polymorphism (dynamic dispatch).
+Overriding rules: same signature; same or covariant (subtype) return type; can't reduce visibility; can't throw new or broader checked exceptions. `static`, `final`, `private` methods can't be overridden.
+
+Q*: Abstract class vs interface? When to use which?
+- **Abstract class**: can have state (instance fields), constructors, any access modifiers. Single inheritance only.
+- **Interface**: no instance state (only constants). `default` and `static` methods since Java 8, `private` methods since Java 9. A class can implement many.
+Use an interface for a **capability / contract** (`Comparable`, `Runnable`, `PaymentGateway`). Use an abstract class for a **base with shared state and code** among closely related classes (template method pattern).
+
+Q*: Two interfaces have the same default method. What happens?
+Compile error. The class must override the method. It can pick one explicitly:
+```java
+class C implements A, B {
+    @Override
+    public void hello() { A.super.hello(); }
+}
+```
+Resolution rules: a class method wins over an interface default; a more specific interface wins over its parent.
+
+Q*: How does runtime polymorphism work internally?
+The compiler checks the method exists on the **reference type**. At runtime the JVM uses the **actual object's class** (`invokevirtual` + the class's virtual method table) to pick the override.
+Fields are NOT polymorphic: they are resolved by the reference type.
+
+Q: Composition vs inheritance: which do you prefer?
+"Favor composition over inheritance." Inheritance is tight coupling (fragile base class: subclasses break when the parent changes) and fixed at compile time. Composition (has-a) lets you swap behavior at runtime and test parts in isolation. Example: inject a `NotificationSender` instead of extending it.
+
+Q*: How do you create an immutable class?
+- Make the class `final`.
+- Make all fields `private final`.
+- No setters; set everything in the constructor.
+- Make defensive copies of mutable inputs and outputs (`List.copyOf`, `new Date(d.getTime())`).
+Java 16+: a `record` does most of this, but a record holding a `List` still needs a defensive copy.
+```java
+public record Txn(String id, List<String> tags) {
+    public Txn { tags = List.copyOf(tags); }   // compact constructor
+}
+```
+
+Q*: SOLID principles?
+- **S**ingle Responsibility: one reason to change.
+- **O**pen/Closed: extend with new classes instead of editing tested code (strategy pattern).
+- **L**iskov Substitution: a subtype must work wherever its parent works (Square extends Rectangle breaks it).
+- **I**nterface Segregation: small focused interfaces, not one fat one.
+- **D**ependency Inversion: depend on abstractions. Spring DI is exactly this.
+
+Q: Can a constructor be private, final or static? What is constructor chaining?
+- `private`: yes. Used in Singleton, factory methods, utility classes.
+- `final` / `static` / `abstract`: no. Constructors aren't inherited or overridden.
+- Chaining: `this(...)` calls another constructor of the same class; `super(...)` calls the parent. It must be the first statement. If you write neither, the compiler inserts `super()`.
+
+Q*: Which design patterns have you used?
+- **Singleton**: one shared expensive object. My JAXB/XSLT fix (see JVM topic).
+- **Builder**: objects with many optional fields (Lombok `@Builder`).
+- **Factory**: create the right implementation from input, e.g. a parser per message type.
+- **Strategy**: swap algorithms at runtime (pricing rule, retry policy).
+- **Proxy**: Spring AOP and `@Transactional`.
+- **Observer**: RxJS in Angular, Spring application events.
+Pick 2 and give a real example from your work.
+
+Q*: Write a thread-safe Singleton.
+```java
+public class Config {
+    private static volatile Config instance;
+    private Config() {}
+
+    public static Config get() {
+        if (instance == null) {                    // 1st check, no lock
+            synchronized (Config.class) {
+                if (instance == null) {            // 2nd check, with lock
+                    instance = new Config();
+                }
+            }
+        }
+        return instance;
+    }
+}
+```
+`volatile` stops another thread from seeing a half-constructed object (instruction reordering). Simpler options: the **holder idiom** (lazy and thread-safe through class loading) or an **enum singleton** (also safe against reflection and serialization).
+```java
+public class Config {
+    private Config() {}
+    private static class Holder { static final Config INSTANCE = new Config(); }
+    public static Config get() { return Holder.INSTANCE; }
+}
+```
+
+Q: Association vs aggregation vs composition?
+All are "has-a". **Aggregation** is weak: the part lives on its own (a Department has Employees). **Composition** is strong: the part dies with the whole (a House has Rooms). Association is the general term for any relationship.
+
+=== d1-jvm
+Q*: JDK vs JRE vs JVM?
+- **JVM**: runs bytecode. Contains the class loader, memory areas, execution engine (interpreter + JIT) and GC.
+- **JRE**: JVM + core libraries (`java.lang`, `java.util`…). Enough to run apps.
+- **JDK**: JRE + developer tools: `javac`, `jar`, `javadoc`, `jdb`, `jconsole`, `jstack`, `jmap`, `jcmd`.
+Since Java 11 Oracle ships no separate JRE; `jlink` builds a trimmed custom runtime.
+
+Q*: Walk me through what happens when you run `java MyApp`.
+- The JVM starts and the **class loader** loads `MyApp.class`.
+- **Linking**: verify the bytecode, prepare (static fields get default values), resolve symbolic references.
+- **Initialization**: static initializers and static field assignments run.
+- `main` is invoked on the main thread. The **interpreter** runs the bytecode; hot methods get compiled to native code by the **JIT**.
+- The **GC** reclaims unreachable heap objects throughout.
+
+Q*: Class loaders and the parent delegation model?
+Three built-in loaders: **Bootstrap** (core `java.base`, written in native code) → **Platform** (called Extension before Java 9) → **Application / System** (your classpath).
+Delegation: a loader first asks its parent. Only if the parent can't find the class does it load it itself. This stops anyone from shadowing `java.lang.String` and avoids loading a class twice. A class is identified by its name **plus its class loader**.
+
+Q*: JVM memory areas?
+- **Heap** (shared by all threads): all objects. Young generation (Eden + 2 Survivor spaces) and Old generation.
+- **Metaspace** (shared, native memory, Java 8+): class metadata and method bytecode. Replaced PermGen.
+- **Stack** (one per thread): one frame per method call, holding local variables, operand stack, return address.
+- **PC register** (per thread): address of the current instruction.
+- **Native method stack** (per thread): for JNI calls.
+- **Code cache**: native code produced by the JIT.
+
+Q*: PermGen vs Metaspace?
+PermGen (Java 7 and earlier) was a fixed-size area of the heap, so `OutOfMemoryError: PermGen space` was common. Metaspace (Java 8+) lives in **native memory** and grows automatically; cap it with `-XX:MaxMetaspaceSize`.
+It still fills up if classes keep getting generated or loaded and stay reachable. That's exactly my JAXB/XSLT incident.
+
+Q*: How does garbage collection work?
+An object is garbage when it's **unreachable from GC roots**: local variables on thread stacks, static fields, active threads, JNI references.
+**Generational hypothesis**: most objects die young.
+- New objects go to **Eden**. When Eden fills, a **minor GC** copies live objects to a Survivor space.
+- Objects that survive enough minor GCs (tenuring threshold) are **promoted** to the Old generation.
+- The Old generation is cleaned by a **major / full GC**, which is slower.
+Phases: mark → sweep → compact. "Stop-the-world" means all application threads pause.
+
+Q*: Which garbage collectors do you know?
+- **Serial**: single-threaded; small apps.
+- **Parallel**: multi-threaded, throughput-focused (the default in Java 8).
+- **G1**: the default since Java 9. Heap split into regions; collects the regions with the most garbage first; target pause via `-XX:MaxGCPauseMillis`.
+- **ZGC** (production-ready in 15, generational in 21) and **Shenandoah**: mostly concurrent, sub-millisecond pauses, very large heaps.
+
+Q*: Types of OutOfMemoryError and how do you debug one?
+- `Java heap space`: too many live objects, or a leak.
+- `Metaspace`: too many classes loaded (dynamic proxies, JAXB, XSLT, class loader leaks).
+- `GC overhead limit exceeded`: over 98% of time spent in GC, little memory freed.
+- `unable to create new native thread`: too many threads.
+Debug: run with `-XX:+HeapDumpOnOutOfMemoryError`, open the dump in Eclipse MAT or VisualVM. Watch trends in JConsole / Dynatrace. Use `jcmd <pid> GC.class_histogram`, `jstat -gc <pid>`, `jcmd <pid> VM.metaspace`.
+
+Q*: Tell me about the OutOfMemory issue you fixed (from your resume).
+Tell it as STAR:
+- **Situation**: a Java service transforming large event loads into XML (JAXB + XSLT) and publishing to IBM MQ kept crashing with OutOfMemory.
+- **Task**: find the root cause, not just raise the memory limit.
+- **Action**: JConsole and Dynatrace showed **Metaspace** (not the heap) growing along with the loaded class count. The code created a new `JAXBContext` and compiled the XSLT stylesheet **for every event**. Both generate and load classes, so class metadata piled up. I refactored both into reusable singletons created once.
+- **Result**: memory use down about 60%, no more OOM.
+**Trap follow-up: "Are those singletons thread-safe?"** `JAXBContext` and XSLT `Templates` ARE thread-safe, so cache them. `Marshaller`, `Unmarshaller` and `Transformer` are NOT. Create one per call from the cached object (cheap), or keep one per thread with `ThreadLocal`.
+```java
+private static final JAXBContext CTX = JAXBContext.newInstance(Event.class);
+private static final Templates XSL =
+    TransformerFactory.newInstance().newTemplates(new StreamSource(xslFile));
+
+// per event:
+Marshaller m = CTX.createMarshaller();   // not thread-safe: never share
+Transformer t = XSL.newTransformer();    // not thread-safe: never share
+```
+
+Q: StackOverflowError vs OutOfMemoryError?
+`StackOverflowError`: one thread's stack is full, usually from infinite or very deep recursion. Tune with `-Xss`.
+`OutOfMemoryError`: heap, Metaspace or native memory is exhausted.
+Both are `Error`s, not exceptions you should catch.
+
+Q: What is the JIT compiler?
+The interpreter runs bytecode instruction by instruction (slow). The JVM profiles the running code, and **hot** methods and loops get compiled to native code and stored in the code cache.
+**Tiered compilation**: C1 compiles fast with light optimizations; C2 recompiles the hottest code with aggressive optimizations (inlining, escape analysis, loop unrolling). That's why Java apps "warm up".
+
+Q: Common JVM flags?
+`-Xms` / `-Xmx` (initial / max heap), `-Xss` (thread stack size), `-XX:MaxMetaspaceSize`, `-XX:+UseG1GC`, `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps`, `-Xlog:gc*` (GC logging, Java 9+).
+
+Q: Can Java have memory leaks? Examples?
+Yes: objects still reachable but no longer needed.
+- Static collections that only grow.
+- Unclosed streams, connections, resources.
+- Listeners / callbacks registered but never removed.
+- `ThreadLocal` values in pooled threads that are never `remove()`d.
+- Caches without eviction.
+- Class loader leaks on redeploy (Metaspace).
+
+Q: Strong, soft, weak and phantom references?
+- **Strong**: normal references; never collected while reachable.
+- **Soft**: collected only when memory is low. Good for caches.
+- **Weak**: collected at the next GC. Used by `WeakHashMap`.
+- **Phantom**: for cleanup tracking after the object is finalized (`Cleaner`).
+
+=== d1-java17
+Q*: Why Java 17? What's new compared to 8 / 11?
+Java 17 is an **LTS** release (Sept 2021). Spring Boot 3 requires Java 17 at minimum.
+Since 11:
+- `record` (16) and `sealed` classes (17)
+- pattern matching for `instanceof` (16)
+- switch expressions (14) and text blocks (15)
+- helpful NullPointerExceptions (14)
+- `Stream.toList()` (16)
+- strong encapsulation of JDK internals (17); ZGC production-ready (15)
+From 9 to 11: modules (9), `List.of` / `Map.of` (9), `var` (10), `HttpClient` (11), `String.isBlank / strip / lines / repeat` (11).
+
+Q*: What is a record? What are its restrictions?
+A concise, immutable data carrier. The compiler generates private final fields, the canonical constructor, accessors (`id()`, not `getId()`), `equals`, `hashCode` and `toString`.
+```java
+public record Account(String id, BigDecimal balance) {
+    public Account {                                   // compact constructor
+        Objects.requireNonNull(id);
+        if (balance.signum() < 0) throw new IllegalArgumentException("negative");
+    }
+}
+```
+Restrictions: implicitly `final`; can't extend a class (it already extends `java.lang.Record`); no extra instance fields. It CAN implement interfaces and have methods and static fields.
+Good for DTOs and value objects. Not for JPA entities (they need a no-arg constructor and mutability).
+
+Q*: What are sealed classes?
+They restrict which classes may extend or implement a type.
+```java
+public sealed interface Payment permits Card, Upi, Cash {}
+public final class Card implements Payment {}
+public record Upi(String vpa) implements Payment {}
+public non-sealed class Cash implements Payment {}
+```
+Every permitted subclass must be `final`, `sealed` or `non-sealed`. Benefit: a closed domain model. With pattern-matching `switch` (Java 21) the compiler knows every case, so no `default` is needed.
+
+Q*: Pattern matching for instanceof?
+```java
+// before
+if (obj instanceof String) { String s = (String) obj; use(s); }
+// Java 16+
+if (obj instanceof String s && !s.isEmpty()) { use(s); }
+```
+No cast needed. `s` is in scope only where the match is definitely true.
+
+Q*: Switch expressions?
+```java
+int days = switch (month) {
+    case FEBRUARY -> 28;
+    case APRIL, JUNE, SEPTEMBER, NOVEMBER -> 30;
+    default -> {
+        log("31-day month");
+        yield 31;
+    }
+};
+```
+Arrow labels: no fall-through, no `break`. The switch returns a value; `yield` returns from a block. It must be exhaustive.
+
+Q: Text blocks?
+```java
+String json = """
+    { "id": 1, "status": "OK" }
+    """;
+```
+A multi-line string literal; the common indentation is stripped. Handy for JSON and SQL in tests.
+
+Q: What are helpful NullPointerExceptions?
+The message names exactly what was null, e.g. `Cannot invoke "String.length()" because "user.address.city" is null`. On by default since Java 15.
+
+Q: What is `var`? Limits?
+Local variable type inference (Java 10). The type is still static, decided at compile time.
+Allowed: local variables with an initializer, for-loop variables, lambda parameters (Java 11).
+Not allowed: fields, method parameters, return types, `var x = null;`.
+
+Q: `Stream.toList()` vs `collect(Collectors.toList())`?
+`Stream.toList()` (Java 16) returns an **unmodifiable** list and allows nulls. `Collectors.toList()` returns a mutable list in practice (an ArrayList, not guaranteed by spec). `Collectors.toUnmodifiableList()` (Java 10) is unmodifiable and rejects nulls.
+
+Q: What came after 17 (Java 21 LTS)?
+**Virtual threads** (cheap threads for blocking I/O), **pattern matching for switch** and **record patterns** (final), **sequenced collections** (`getFirst()`, `getLast()`, `reversed()`). Mentioning 21 shows you keep up.
+
+=== d1-collections
+Q*: Explain the Collections hierarchy.
+`Iterable` → `Collection` → `List` (ArrayList, LinkedList), `Set` (HashSet, LinkedHashSet, TreeSet), `Queue` / `Deque` (ArrayDeque, PriorityQueue, LinkedList).
+`Map` is separate (not a Collection): HashMap, LinkedHashMap, TreeMap, ConcurrentHashMap.
+
+Q*: ArrayList vs LinkedList?
+- **ArrayList**: dynamic array. `get(i)` O(1); add at the end amortized O(1); insert/remove in the middle O(n) because elements shift. Cache-friendly.
+- **LinkedList**: doubly linked list. `get(i)` O(n); insert/remove O(1) **once you are at the node**. More memory per element.
+In practice ArrayList wins almost always. For a queue or stack use `ArrayDeque`.
+
+Q*: How does ArrayList grow?
+`new ArrayList<>()` starts with an empty array; the first `add` allocates capacity **10**. When full, new capacity = old × **1.5** (`old + (old >> 1)`) and elements are copied with `Arrays.copyOf`. Pre-size with `new ArrayList<>(n)` when you know n.
+
+Q*: HashMap vs Hashtable vs ConcurrentHashMap?
+- **HashMap**: not thread-safe; one null key and null values allowed; fastest.
+- **Hashtable**: legacy; every method `synchronized` on one lock, so slow; no nulls.
+- **ConcurrentHashMap**: thread-safe with fine-grained locking (CAS + per-bucket lock since Java 8); no null keys or values. Use this for concurrency.
+`Collections.synchronizedMap(...)` also uses a single lock.
+
+Q*: How is HashSet implemented?
+It is backed by a `HashMap`: the element is the key, the value is a shared dummy object (`PRESENT`). Uniqueness therefore depends on `hashCode()` + `equals()`.
+`TreeSet` is backed by a `TreeMap` (red-black tree) and uses `compareTo` / a Comparator instead.
+
+Q*: Fail-fast vs fail-safe iterators?
+- **Fail-fast** (ArrayList, HashMap): the iterator checks `modCount`. If the collection was structurally modified outside the iterator, it throws `ConcurrentModificationException`.
+- **Fail-safe / weakly consistent**: `CopyOnWriteArrayList` iterates a snapshot; `ConcurrentHashMap` may reflect some concurrent updates. Neither throws CME.
+To remove while iterating: `iterator.remove()` or `list.removeIf(x -> ...)`.
+
+Q*: Comparable vs Comparator?
+- `Comparable<T>`: the natural order, defined inside the class with `compareTo(T o)`. One per class.
+- `Comparator<T>`: external; you can have many orderings with `compare(a, b)`.
+```java
+emps.sort(Comparator.comparing(Employee::getDept)
+        .thenComparing(Employee::getSalary, Comparator.reverseOrder()));
+```
+
+Q: HashMap vs LinkedHashMap vs TreeMap?
+- **HashMap**: O(1), no ordering.
+- **LinkedHashMap**: O(1), insertion order (or access order, for an LRU cache).
+- **TreeMap**: O(log n), sorted by key (red-black tree). Extra methods: `floorKey`, `ceilingKey`, `headMap`, `subMap`.
+
+Q*: Build an LRU cache.
+```java
+class LRUCache<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity;
+
+    LRUCache(int capacity) {
+        super(16, 0.75f, true);          // true = access order
+        this.capacity = capacity;
+    }
+
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity;
+    }
+}
+```
+From scratch: `HashMap<K, Node>` + a doubly linked list; move a node to the head on access, evict the tail. Both get and put are O(1).
+
+Q: `List.of()` vs `Arrays.asList()` vs `Collections.unmodifiableList()`?
+- `List.of`: truly immutable; nulls rejected (NPE); any change throws `UnsupportedOperationException`.
+- `Arrays.asList`: fixed-size view over the array. `set` works (writes through to the array); `add` / `remove` throw.
+- `unmodifiableList`: read-only **view**. Changes to the backing list still show through.
+
+Q: How does PriorityQueue work?
+A binary min-heap stored in an array. `offer` / `poll` O(log n), `peek` O(1). Iteration order is NOT sorted. Max-heap: `new PriorityQueue<>(Comparator.reverseOrder())`. Classic use: top-K problems.
+
+Q: Why use ArrayDeque instead of Stack?
+`Stack` extends `Vector`: it's synchronized (slow) and exposes index access that breaks LIFO. `ArrayDeque` is faster; use `push / pop / peek`. It does not allow nulls.
+
+Q: Which collection would you choose for…?
+- unique + sorted → `TreeSet`
+- unique + insertion order → `LinkedHashSet`
+- key lookup → `HashMap`; sorted keys or range queries → `TreeMap`
+- FIFO queue or stack → `ArrayDeque`
+- always need the min / max → `PriorityQueue`
+- many threads, mostly reads → `CopyOnWriteArrayList`; concurrent map → `ConcurrentHashMap`; producer-consumer → `BlockingQueue`
+
+=== d1-streams
+Q*: What is a Stream? How is it different from a Collection?
+A pipeline of operations over a data source. A Collection **stores** data; a Stream **computes** over it.
+Streams are lazy (nothing runs until a terminal operation), don't modify the source, and are single-use (reusing one throws `IllegalStateException`).
+
+Q*: Intermediate vs terminal operations?
+- **Intermediate** (lazy, return a Stream): `filter`, `map`, `flatMap`, `distinct`, `sorted`, `limit`, `skip`, `peek`.
+- **Terminal** (trigger execution): `collect`, `forEach`, `reduce`, `count`, `min / max`, `anyMatch`, `findFirst`, `toList`.
+Short-circuiting operations (`limit`, `findFirst`, `anyMatch`) stop early. Elements flow **one at a time** through the whole pipeline, not stage by stage.
+
+Q*: map vs flatMap?
+`map`: one-to-one. If each element maps to a list you get `Stream<List<String>>`.
+`flatMap`: one-to-many, then flattens into `Stream<String>`.
+```java
+List<String> allTags = orders.stream()
+    .flatMap(o -> o.getTags().stream())
+    .distinct()
+    .toList();
+```
+
+Q*: Group employees by department with the average salary.
+```java
+Map<String, Double> avgByDept = emps.stream()
+    .collect(Collectors.groupingBy(Employee::getDept,
+             Collectors.averagingDouble(Employee::getSalary)));
+```
+Other downstream collectors: `counting()`, `mapping(Employee::getName, toList())`, `maxBy(comparing(Employee::getSalary))`. For sorted keys: `groupingBy(classifier, TreeMap::new, downstream)`.
+
+Q*: Find the second highest salary.
+```java
+Optional<Double> second = emps.stream()
+    .map(Employee::getSalary)
+    .distinct()
+    .sorted(Comparator.reverseOrder())
+    .skip(1)
+    .findFirst();
+```
+
+Q*: Count each character's frequency and find the first non-repeating character.
+```java
+Map<Character, Long> freq = s.chars()
+    .mapToObj(c -> (char) c)
+    .collect(Collectors.groupingBy(Function.identity(),
+             LinkedHashMap::new, Collectors.counting()));
+
+Character first = freq.entrySet().stream()
+    .filter(e -> e.getValue() == 1)
+    .map(Map.Entry::getKey)
+    .findFirst()
+    .orElse(null);
+```
+`LinkedHashMap` keeps the original order; that's what makes "first" correct.
+
+Q*: Find duplicate elements in a list.
+```java
+Set<Integer> seen = new HashSet<>();
+Set<Integer> dups = list.stream()
+    .filter(x -> !seen.add(x))      // add returns false if already present
+    .collect(Collectors.toSet());
+```
+That filter has a side effect, which is fine for sequential streams. Pure version: `groupingBy(identity(), counting())`, then keep entries with count > 1.
+
+Q*: toMap with duplicate keys?
+`Collectors.toMap(keyFn, valueFn)` throws `IllegalStateException: Duplicate key` on a collision. Pass a merge function:
+```java
+Map<String, Double> totalByDept = emps.stream()
+    .collect(Collectors.toMap(Employee::getDept, Employee::getSalary, Double::sum));
+```
+
+Q: partitioningBy vs groupingBy?
+`partitioningBy(predicate)` always gives exactly 2 keys, `true` and `false`. `groupingBy(classifier)` gives any number of keys.
+
+Q: Give an example of reduce.
+```java
+int total = nums.stream().reduce(0, Integer::sum);
+Optional<Integer> max = nums.stream().reduce(Integer::max);
+```
+It needs an identity value and an associative accumulator. For sums prefer `mapToInt(...).sum()`, which avoids boxing.
+
+Q*: Parallel streams: when to use them, when not?
+They split work across `ForkJoinPool.commonPool()`.
+Use for: large, CPU-bound, stateless work on easily split sources (arrays, ArrayList).
+Avoid for: small data; I/O or blocking calls (they starve the shared pool); `LinkedList` sources; shared mutable state; order-dependent logic. Always measure.
+
+Q: findFirst vs findAny?
+Same result in a sequential stream. In a parallel stream `findAny` may return any element, which is faster. Both return `Optional`.
+
+Q: What does peek do? Why might it print nothing?
+An intermediate operation meant for debugging. Streams are lazy, so without a terminal operation nothing runs and `peek` never fires. Also, `count()` can skip the pipeline entirely when the size is already known (Java 9+).
+
+Q: What are primitive streams?
+`IntStream`, `LongStream`, `DoubleStream`. They avoid boxing and add `sum()`, `average()`, `range(0, n)`. Convert with `mapToInt(...)` and back with `boxed()`.
+
+=== d1-threads
+Q*: Process vs thread?
+A process is an independent program with its own memory space. A thread is a unit of execution inside a process. Threads **share the heap**; each has its own stack and program counter. Threads are cheaper to create and switch, but shared data needs synchronization.
+
+Q*: Ways to create a thread? Runnable vs Callable?
+- Extend `Thread` (uses up your one superclass).
+- Implement `Runnable` and pass it to a Thread or an executor.
+- Implement `Callable<V>` and submit it to an `ExecutorService`, which returns a `Future<V>`.
+`Runnable.run()` returns nothing and can't throw checked exceptions. `Callable.call()` returns a value and can throw. In real code, use an **ExecutorService**, not raw threads.
+
+Q*: Thread lifecycle states?
+`NEW` → `start()` → `RUNNABLE` (running or ready to run) → `BLOCKED` (waiting for a monitor lock) / `WAITING` (`wait()`, `join()`, `LockSupport.park()`) / `TIMED_WAITING` (`sleep(ms)`, `wait(ms)`) → `TERMINATED`.
+
+Q*: start() vs run()?
+`start()` creates a new thread, which then calls `run()`. Calling `run()` directly runs it on the **current** thread: no concurrency at all. Calling `start()` twice throws `IllegalThreadStateException`.
+
+Q*: sleep() vs wait()?
+- `sleep`: static method on `Thread`. Pauses the current thread and **keeps** any locks it holds.
+- `wait`: method on `Object`. Must be called inside `synchronized` on that object (otherwise `IllegalMonitorStateException`). **Releases** the lock and waits for `notify / notifyAll` or a timeout.
+Always call `wait()` inside a `while` loop that re-checks the condition (spurious wakeups).
+
+Q*: How does synchronized work?
+Every object has a **monitor** (intrinsic lock). A `synchronized` instance method locks `this`; a static one locks the `Class` object; a synchronized block locks the object you name.
+It gives **mutual exclusion** and **visibility** (everything before an unlock is visible to the next thread that takes the lock). It is reentrant: the same thread can take it again. Prefer small synchronized blocks over whole methods.
+
+Q*: What does volatile do? Is `volatile int count; count++` thread-safe?
+`volatile` guarantees **visibility** (reads and writes go to main memory, not a CPU-cached copy) and stops reordering around that variable. It does NOT make operations atomic.
+`count++` is read-modify-write (3 steps), so two threads can lose updates. Use `AtomicInteger.incrementAndGet()` or `synchronized`. Use `volatile` for flags such as `volatile boolean running`.
+
+Q*: What is a deadlock? How do you prevent and detect it?
+Two or more threads each hold a lock the other needs, so they wait forever.
+```java
+// Thread 1: lock(A) then lock(B)
+// Thread 2: lock(B) then lock(A)   -> deadlock
+```
+Four conditions (Coffman): mutual exclusion, hold-and-wait, no preemption, circular wait. Break one.
+Prevent: **always acquire locks in the same global order**; use `tryLock(timeout)`; keep lock scope small; don't call external code while holding a lock.
+Detect: take a thread dump (`jstack <pid>` or JConsole "Detect Deadlock"); it reports "Found one Java-level deadlock".
+
+Q*: Write a producer-consumer.
+```java
+BlockingQueue<Integer> queue = new ArrayBlockingQueue<>(10);
+
+Runnable producer = () -> {
+    try {
+        for (int i = 0; i < 100; i++) queue.put(i);    // blocks while full
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+    }
+};
+
+Runnable consumer = () -> {
+    try {
+        while (true) process(queue.take());            // blocks while empty
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+    }
+};
+```
+Also know the manual version: inside `synchronized`, `while (full) wait();` then add and `notifyAll()`.
+
+Q*: Print odd and even numbers alternately using two threads.
+```java
+class OddEvenPrinter {
+    private int n = 1;
+    private final int max = 10;
+
+    synchronized void print(boolean odd) throws InterruptedException {
+        while (n <= max) {
+            while (n <= max && (n % 2 == 1) != odd) wait();
+            if (n <= max) {
+                System.out.println(Thread.currentThread().getName() + ": " + n++);
+                notifyAll();
+            }
+        }
+    }
+}
+
+OddEvenPrinter p = new OddEvenPrinter();
+new Thread(() -> { try { p.print(true);  } catch (InterruptedException ignored) {} }, "odd").start();
+new Thread(() -> { try { p.print(false); } catch (InterruptedException ignored) {} }, "even").start();
+```
+Key points to say: shared lock, `while` around `wait()`, `notifyAll()` after each print.
+
+Q: join(), daemon threads, interrupt()?
+- `t.join()`: the current thread waits until `t` finishes.
+- Daemon thread: background helper (like GC). The JVM exits when only daemon threads remain. Call `setDaemon(true)` before `start()`.
+- `interrupt()`: cooperative cancellation. It sets a flag; blocking calls throw `InterruptedException`. When you catch it, restore the flag with `Thread.currentThread().interrupt()`.
+
+Q: What is a race condition? Give an example.
+The result depends on thread timing. Examples: check-then-act (`if (!map.containsKey(k)) map.put(k, v)`) and read-modify-write (`count++`). Fix with locks, atomics, or atomic methods like `putIfAbsent` / `computeIfAbsent`.
+
+Q: Is a Spring singleton bean thread-safe?
+Not automatically. One instance serves every request thread. It is safe if it is **stateless** (only final injected dependencies). Never keep request-specific data in instance fields.
+
+=== d1-dsa
+Q*: Two Sum (LC 1): approach, code, complexity.
+Pattern: **HashMap complement lookup**. Brute force checks every pair: O(n²). Better: one pass; for each number, check whether `target - num` was already seen.
+```java
+public int[] twoSum(int[] nums, int target) {
+    Map<Integer, Integer> seen = new HashMap<>();   // value -> index
+    for (int i = 0; i < nums.length; i++) {
+        int need = target - nums[i];
+        if (seen.containsKey(need)) return new int[]{seen.get(need), i};
+        seen.put(nums[i], i);
+    }
+    return new int[]{};
+}
+```
+Time O(n), space O(n). Check BEFORE inserting so an element is never paired with itself.
+Follow-up: if the array is sorted, use two pointers for O(1) space (LC 167).
+
+Q*: Valid Parentheses (LC 20)
+Pattern: **stack**. On an opening bracket push the matching closer; on a closing bracket it must equal the top.
+```java
+public boolean isValid(String s) {
+    if (s.length() % 2 == 1) return false;
+    Deque<Character> stack = new ArrayDeque<>();
+    for (char c : s.toCharArray()) {
+        if (c == '(') stack.push(')');
+        else if (c == '[') stack.push(']');
+        else if (c == '{') stack.push('}');
+        else if (stack.isEmpty() || stack.pop() != c) return false;
+    }
+    return stack.isEmpty();
+}
+```
+O(n) time, O(n) space. Edge cases: odd length, string starting with a closer (empty stack), leftover openers at the end.
+Why `ArrayDeque` and not `Stack`: Stack is the synchronized legacy class.
+
+Q*: Best Time to Buy and Sell Stock (LC 121)
+Pattern: **track the running minimum** (greedy). If you sell today, the best buy day is the cheapest day before today.
+```java
+public int maxProfit(int[] prices) {
+    int minPrice = Integer.MAX_VALUE, best = 0;
+    for (int p : prices) {
+        minPrice = Math.min(minPrice, p);
+        best = Math.max(best, p - minPrice);
+    }
+    return best;
+}
+```
+O(n) time, O(1) space. Prices only falling → answer 0.
+Follow-up LC 122 (unlimited transactions): add every positive day-to-day rise, `profit += Math.max(0, p[i] - p[i - 1])`.
+
+Q*: Move Zeroes (LC 283)
+Pattern: **two pointers (read / write)**. `write` marks where the next non-zero goes.
+```java
+public void moveZeroes(int[] nums) {
+    int write = 0;
+    for (int read = 0; read < nums.length; read++) {
+        if (nums[read] != 0) {
+            int tmp = nums[write];
+            nums[write] = nums[read];
+            nums[read] = tmp;
+            write++;
+        }
+    }
+}
+```
+O(n) time, O(1) space, in place, keeps the relative order of non-zeros. Alternative: copy non-zeros forward, then fill the rest with zeros.
+
+Q*: Valid Palindrome (LC 125)
+Pattern: **two pointers from both ends**. Skip non-alphanumeric characters; compare lowercase.
+```java
+public boolean isPalindrome(String s) {
+    int l = 0, r = s.length() - 1;
+    while (l < r) {
+        while (l < r && !Character.isLetterOrDigit(s.charAt(l))) l++;
+        while (l < r && !Character.isLetterOrDigit(s.charAt(r))) r--;
+        if (Character.toLowerCase(s.charAt(l)) != Character.toLowerCase(s.charAt(r))) return false;
+        l++;
+        r--;
+    }
+    return true;
+}
+```
+O(n) time, O(1) space; no cleaned copy of the string needed.
+Follow-up LC 680 (may delete one char): at the first mismatch, check whether `s[l+1..r]` or `s[l..r-1]` is a palindrome.
+
+Q: How do you talk through any DSA problem in the interview?
+- Restate the problem. Ask about constraints: size, negatives, duplicates, empty input.
+- State the brute force and its complexity first.
+- Name the pattern, then optimize.
+- Write clean code with clear names.
+- Dry-run a small example out loud, then check edge cases.
+- State the time and space complexity.
+
+=== d1-spring
+Q*: What is IoC and Dependency Injection?
+**IoC (Inversion of Control)**: the Spring container (`ApplicationContext`) creates and wires objects instead of your code calling `new`.
+**DI** is how it does that: dependencies are supplied from outside. Benefits: loose coupling, easy mocking in tests, central configuration.
+
+Q*: Constructor vs setter vs field injection: which and why?
+**Constructor injection** is recommended: dependencies can be `final`, the object is never half-built, it's easy to unit test with `new`, and too many dependencies become obvious. With a single constructor `@Autowired` is optional.
+Setter injection: for optional dependencies. Field injection (`@Autowired` on a field): hides dependencies and needs reflection to test. Avoid it.
+
+Q*: What does @SpringBootApplication do? How does auto-configuration work?
+It combines `@SpringBootConfiguration` (a `@Configuration`), `@EnableAutoConfiguration` and `@ComponentScan` (current package and below).
+Auto-configuration: Boot reads candidate configuration classes from `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` (older versions: `spring.factories`). Each one has conditions such as `@ConditionalOnClass`, `@ConditionalOnMissingBean`, `@ConditionalOnProperty`.
+Example: with the MongoDB starter on the classpath, a `MongoTemplate` bean appears unless you define your own. Run with `--debug` to see the conditions report.
+
+Q*: What are the bean scopes?
+`singleton` (default, one per container), `prototype` (new instance each time it's requested). Web scopes: `request`, `session`, `application`, `websocket`.
+Trap: a prototype bean injected into a singleton is created only **once**. Fix with `ObjectProvider<T>`, `@Lookup`, or a scoped proxy.
+
+Q*: Explain the bean lifecycle.
+Instantiate → inject dependencies → `Aware` callbacks → `BeanPostProcessor` before-init → `@PostConstruct` / `afterPropertiesSet()` / init-method → `BeanPostProcessor` after-init (**AOP proxies are created here**) → bean in use → on shutdown `@PreDestroy` / `destroy()`.
+
+Q*: @Component vs @Service vs @Repository vs @Controller vs @RestController?
+All are `@Component` stereotypes picked up by component scanning.
+- `@Repository` adds exception translation (DB exceptions → Spring `DataAccessException`).
+- `@Controller` returns views; `@RestController` = `@Controller` + `@ResponseBody` (return values are written as JSON).
+- `@Service` marks business logic; no extra behavior.
+
+Q*: How does @Transactional work? Common pitfalls?
+Spring wraps the bean in a **proxy**. The proxy starts a transaction, calls your method, then commits or rolls back.
+Pitfalls:
+- **Self-invocation**: calling a `@Transactional` method from another method of the same class skips the proxy, so there's no transaction.
+- By default it rolls back only on **unchecked** exceptions and Errors. Checked exceptions commit unless you set `rollbackFor = Exception.class`.
+- Catching and swallowing the exception means the transaction commits.
+Propagation: `REQUIRED` (default: join an existing one or create one); `REQUIRES_NEW` (suspend the outer one and start a new one, e.g. an audit log that must persist even if the main work fails).
+
+Q*: Two beans of the same type: how does Spring choose?
+It throws `NoUniqueBeanDefinitionException` unless you disambiguate: `@Primary` on the default bean, `@Qualifier("name")` at the injection point, or inject `List<Type>` / `Map<String, Type>` to get all of them (handy for the strategy pattern).
+
+Q*: How do you handle exceptions globally in a REST API?
+```java
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ApiError> notFound(ResourceNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiError(ex.getMessage()));
+    }
+}
+```
+For validation: `@Valid` on the request body, then handle `MethodArgumentNotValidException` and return 400. Boot 3 also supports `ProblemDetail` (RFC 7807) error bodies.
+
+Q: @PathVariable vs @RequestParam vs @RequestBody?
+`/accounts/{id}` → `@PathVariable` (identifies a resource). `/accounts?status=ACTIVE` → `@RequestParam` (filters, optional values). A JSON payload → `@RequestBody`.
+
+Q: @Value vs @ConfigurationProperties? Profiles?
+`@Value("${app.timeout}")` reads one value. `@ConfigurationProperties(prefix = "app")` binds a typed, validated group of properties; preferred for anything bigger.
+Profiles: `application-dev.yml`, activated with `spring.profiles.active=dev`; `@Profile("dev")` on beans.
+
+Q: What changed in Spring Boot 3?
+Java 17 baseline, Spring Framework 6, `javax.*` → `jakarta.*` packages, GraalVM native image support, Micrometer Observation for tracing, `ProblemDetail` errors. (Since Boot 2.6, circular dependencies are blocked by default.)
+
+Q: How do microservices communicate and stay resilient?
+Synchronous: REST (`RestClient`, `WebClient`, OpenFeign). Asynchronous: messaging (Kafka, IBM MQ, as in my event publisher).
+Resilience: timeouts, retries with backoff, **circuit breaker** (Resilience4j), fallbacks. Plus service discovery (Eureka / Kubernetes), an API gateway (Spring Cloud Gateway), central configuration and distributed tracing.
+
+Q: What is Spring Boot Actuator?
+Production endpoints: `/actuator/health`, `/metrics`, `/info`, `/env`, `/loggers`. Expose only what you need with `management.endpoints.web.exposure.include`, and secure them.
+
+=== d2-java8
+Q*: What are the main Java 8 features?
+- Lambdas, functional interfaces, method references
+- Stream API
+- `default` and `static` methods in interfaces
+- `Optional`
+- `java.time` (new Date/Time API)
+- `CompletableFuture`
+- Metaspace replaced PermGen
+- HashMap buckets turn into red-black trees under heavy collisions
+- `ConcurrentHashMap` rewrite (CAS + per-bucket locks); new Map methods `forEach / compute / merge`
+- `StringJoiner`, `String.join`, `Base64`
+
+Q*: Why were default methods added to interfaces?
+**Backward compatibility.** Java needed to add `stream()` to `Collection` and `forEach()` to `Iterable` without breaking every class that already implemented them. Implementing classes inherit the default and can override it.
+
+Q: Static methods in interfaces?
+Utility methods that belong to the interface itself (`Comparator.comparing`, `List.of`). They are NOT inherited by implementing classes; call them as `InterfaceName.method()`.
+
+Q*: What is Optional? Best practices?
+A container that may or may not hold a value. It makes "no result" explicit and helps avoid NPEs.
+```java
+String city = userRepo.findById(id)
+    .map(User::getAddress)
+    .map(Address::getCity)
+    .orElse("UNKNOWN");
+```
+- Use it as a **return type**. Don't use it for fields, method parameters or collections (return an empty list instead).
+- Avoid `get()` without a check. Prefer `orElse`, `orElseGet`, `orElseThrow`, `map`, `ifPresent`.
+- `orElse(x)` **always evaluates** x; `orElseGet(() -> x)` evaluates only when empty. This matters when x is expensive (a DB call).
+
+Q*: Why java.time instead of Date / Calendar?
+The old `Date` is mutable, not thread-safe, has 0-based months and confusing time zones. `SimpleDateFormat` is NOT thread-safe (a classic bug when shared as a static field).
+java.time is **immutable and thread-safe**: `LocalDate`, `LocalDateTime`, `ZonedDateTime`, `Instant` (machine timestamp in UTC), `Duration` (time-based) vs `Period` (date-based), and a thread-safe `DateTimeFormatter`.
+
+Q: Which Map methods were added in Java 8?
+`getOrDefault`, `putIfAbsent`, `computeIfAbsent`, `computeIfPresent`, `compute`, `merge`, `forEach`, `replaceAll`.
+```java
+counts.merge(word, 1, Integer::sum);                       // word count
+graph.computeIfAbsent(u, k -> new ArrayList<>()).add(v);    // multimap
+```
+
+Q: forEach vs a plain for loop?
+`forEach` can't `break` and can't easily throw checked exceptions. On a parallel stream `forEach` has no order (use `forEachOrdered`). For loops with control flow, a plain for loop is fine and clearer.
+
+=== d2-lambda
+Q*: What is a lambda expression?
+An anonymous function: a short implementation of a **functional interface**'s single abstract method. Its type comes from the context (target typing).
+```java
+Comparator<String> byLength = (a, b) -> Integer.compare(a.length(), b.length());
+Runnable task = () -> System.out.println("hi");
+```
+It lets you pass behavior as data: to streams, executors, callbacks.
+
+Q*: What is a functional interface?
+An interface with **exactly one abstract method** (SAM). `@FunctionalInterface` is optional but makes the compiler enforce it.
+Default and static methods don't count. Abstract methods that match public `Object` methods also don't count: `Comparator` declares `equals` and is still functional.
+
+Q*: Name the built-in functional interfaces.
+- `Predicate<T>`: `T -> boolean` (`test`), used by `filter`
+- `Function<T, R>`: `T -> R` (`apply`), used by `map`
+- `Consumer<T>`: `T -> void` (`accept`), used by `forEach`
+- `Supplier<T>`: `() -> T` (`get`), lazy creation, `orElseGet`
+- `BiFunction<T, U, R>`, `UnaryOperator<T>` (`T -> T`), `BinaryOperator<T>` (`(T, T) -> T`, used by `reduce`)
+- Primitive versions (`IntPredicate`, `ToIntFunction`…) avoid boxing.
+
+Q*: Why must captured local variables be effectively final?
+A lambda captures the **value** of a local variable (a copy), not the variable itself. Locals live on the stack and may be gone when the lambda runs, maybe on another thread. If mutation were allowed, the lambda could see a stale copy, causing confusion and race conditions.
+Instance and static fields CAN be changed, because they live on the heap and are accessed through `this` / the class.
+Workaround (use with care): `AtomicInteger` or a one-element array. Better: restructure with `reduce` / `collect`.
+
+Q*: Lambda vs anonymous inner class?
+- `this`: in a lambda it means the enclosing instance; in an anonymous class it means the anonymous object.
+- A lambda can only implement a functional interface. An anonymous class can extend a class, implement multi-method interfaces and hold state.
+- Compilation: an anonymous class becomes a separate `Outer$1.class`. A lambda uses `invokedynamic` + `LambdaMetafactory` at runtime: lighter, no extra class file.
+- A lambda can't redeclare (shadow) local variables of the enclosing method.
+
+Q*: What are the four kinds of method reference?
+- Static method: `Integer::parseInt`
+- Instance method of a particular object: `System.out::println`, `this::validate`
+- Instance method of an arbitrary object of a type: `String::toUpperCase` (means `s -> s.toUpperCase()`)
+- Constructor: `ArrayList::new`
+
+Q: How do you compose functions and predicates?
+```java
+Function<Integer, Integer> plus2 = x -> x + 2;
+Function<Integer, Integer> times3 = x -> x * 3;
+plus2.andThen(times3).apply(1);   // (1 + 2) * 3 = 9
+plus2.compose(times3).apply(1);   // 1 * 3 + 2 = 5
+
+Predicate<String> valid = notNull.and(notBlank).or(isDefault).negate();
+```
+
+Q: Lambdas and checked exceptions?
+Built-in functional interfaces don't declare checked exceptions, so `paths.forEach(p -> Files.readString(p))` doesn't compile.
+Options: try/catch inside the lambda and wrap in `UncheckedIOException`, or define your own `ThrowingFunction<T, R>` interface plus a wrapper method.
+
+Q: Write a custom functional interface and use it.
+```java
+@FunctionalInterface
+interface Validator<T> {
+    boolean validate(T t);
+
+    default Validator<T> and(Validator<T> other) {
+        return t -> validate(t) && other.validate(t);
+    }
+}
+
+Validator<String> notBlank = s -> !s.isBlank();
+Validator<String> isPin = s -> s.matches("\\d{4}");
+boolean ok = notBlank.and(isPin).validate("1234");   // true
+```
+
+=== d2-equals
+Q*: What is the equals / hashCode contract?
+`equals` must be:
+- **reflexive**: `a.equals(a)` is true
+- **symmetric**: `a.equals(b)` == `b.equals(a)`
+- **transitive**: a = b and b = c means a = c
+- **consistent**: same result while the objects don't change
+- `a.equals(null)` is false
+`hashCode`: equal objects **must** have equal hash codes. Unequal objects **may** share one (a collision: allowed, just slower). An unchanged object always returns the same hash code.
+
+Q*: What happens if you override equals but not hashCode?
+Two "equal" objects keep different identity hash codes, so they land in **different buckets**. A `HashSet` stores both as duplicates and `map.get(equalKey)` returns `null`. HashMap first finds the bucket by hash, and only then calls `equals`.
+```java
+Set<Emp> set = new HashSet<>();
+set.add(new Emp(1));
+set.add(new Emp(1));
+set.size();   // 2: broken without hashCode
+```
+The reverse (hashCode but no equals): same bucket, but `equals` is still `==`, so you still get duplicates.
+
+Q*: Write a correct equals and hashCode.
+```java
+@Override
+public boolean equals(Object o) {
+    if (this == o) return true;
+    if (o == null || getClass() != o.getClass()) return false;
+    Employee other = (Employee) o;
+    return id == other.id && Objects.equals(email, other.email);
+}
+
+@Override
+public int hashCode() {
+    return Objects.hash(id, email);
+}
+```
+Use the same fields in both. Alternatives: a `record`, Lombok `@EqualsAndHashCode`, or IDE generation.
+
+Q*: getClass() vs instanceof inside equals?
+- `getClass()`: a subclass instance never equals a parent instance. Keeps **symmetry**; strict.
+- `instanceof`: allows subclass equality, but can break symmetry / transitivity if the subclass adds fields. If you use `instanceof`, make `equals` final or the class final.
+
+Q*: Common mistake: `public boolean equals(Employee e)`?
+That **overloads** instead of overriding `equals(Object)`. Collections call `equals(Object)`, so your method is ignored. Always add `@Override`; the compiler then catches the mistake.
+
+Q*: Why are mutable keys dangerous in a HashMap?
+If a field used by `hashCode` changes after `put`, the entry stays in its old bucket. Lookups compute the new hash and search a different bucket, so `get` returns null and the entry is effectively lost (a leak). Use immutable keys: String, Integer, records.
+
+Q: Why 31 in hashCode?
+It's an odd prime, which spreads values well, and `31 * h` can be optimized to `(h << 5) - h`. `String.hashCode` uses it.
+
+Q: equals vs compareTo consistency: the BigDecimal trap?
+`new BigDecimal("1.0").equals(new BigDecimal("1.00"))` is **false** (different scale), but `compareTo` returns 0. So a HashSet keeps both values while a TreeSet keeps one: TreeSet / TreeMap use `compareTo`, not `equals`. Compare money with `compareTo`.
+
+Q: Do String and StringBuilder override equals / hashCode?
+String: yes, content-based, and the hash is cached. StringBuilder: **no**, it uses identity. Don't use it as a map key; compare with `sb.toString().equals(...)` or `compareTo` (Java 11+).
+
+=== d2-hashmap
+Q*: How does HashMap work internally? Walk through put().
+It's an array of buckets, `Node<K,V>[] table`. Each Node holds `hash`, `key`, `value`, `next`.
+put(k, v):
+- `hash = h ^ (h >>> 16)` where `h = k.hashCode()`. This mixes the high bits into the low bits.
+- `index = (n - 1) & hash`, where n is the table length (a power of 2).
+- Empty bucket: store a new node there.
+- Otherwise walk the bucket. Same hash and `equals` → replace the value and return the old one. No match → append the new node at the **tail**.
+- If the bucket now has **8** or more nodes → treeify it (only if the table has at least 64 buckets; otherwise resize instead).
+- If `++size > threshold` → resize (double the table).
+get(k): compute the same hash and index, then walk the bucket comparing hash first, then `equals`.
+
+Q*: Default capacity, load factor and threshold?
+Capacity **16**, load factor **0.75**, threshold = 16 × 0.75 = **12**. The table is allocated lazily on the first `put`. `new HashMap<>(100)` rounds up to the next power of 2, which is 128.
+Tip: for n expected entries, use `new HashMap<>((int) (n / 0.75f) + 1)` or Java 19+ `HashMap.newHashMap(n)`.
+
+Q*: Why is the capacity always a power of 2?
+- `(n - 1) & hash` gives the same result as `hash % n`, but is a much faster bitwise operation. That only works when n is a power of 2.
+- On resize, each node either stays at index `i` or moves to `i + oldCap`, decided by a single bit (`hash & oldCap`). No full rehash needed.
+
+Q*: Why `h ^ (h >>> 16)`?
+The index uses only the low bits (masked by `n - 1`). Keys whose hashes differ only in the high bits would all collide. XOR-ing the top 16 bits into the bottom 16 spreads them cheaply.
+
+Q*: What changed in Java 8? Explain treeification.
+When a bucket reaches **8** entries (TREEIFY_THRESHOLD) and the table has at least **64** buckets (MIN_TREEIFY_CAPACITY), the linked list becomes a **red-black tree** of `TreeNode`s. Worst-case lookup becomes **O(log n)** instead of O(n). If the table is smaller than 64, HashMap resizes instead.
+A tree turns back into a list when it shrinks to **6** or fewer (UNTREEIFY_THRESHOLD) during a resize. The gap between 6 and 8 prevents flip-flopping.
+Also: Java 7 inserted new nodes at the head; Java 8 appends at the tail and keeps order on resize.
+
+Q*: Why a threshold of 8? Why a load factor of 0.75?
+With a reasonable hash and load factor 0.75, bucket sizes follow a Poisson distribution (λ ≈ 0.5). The chance of 8 entries in one bucket is about 0.00000006. So trees appear only with bad hashCodes or deliberate attacks (hash-flooding). A TreeNode is about twice the size of a Node, so trees aren't worth it for small buckets.
+0.75 is the time/space trade-off: higher means fewer resizes but more collisions; lower means more memory but fewer collisions.
+
+Q*: How does resize work?
+A new table of 2× capacity is created and the threshold doubles. Each bucket is split into a "lo" list (stays at index `i`) and a "hi" list (moves to `i + oldCap`), decided by `hash & oldCap`. Order is preserved. Resizing is O(n), which is why pre-sizing helps.
+
+Q*: How does HashMap handle a null key?
+`hash(null)` is 0, so it goes to bucket 0. Only one null key is possible; null values are allowed. Hashtable and ConcurrentHashMap reject nulls.
+
+Q*: Is HashMap thread-safe? What can go wrong?
+No. Concurrent puts can lose updates or corrupt `size`. In Java 7, a concurrent resize with head insertion could create a **cycle** in a bucket, making `get` loop forever at 100% CPU. Java 8's tail insertion fixed the loop, but HashMap is still unsafe. Use `ConcurrentHashMap`.
+
+Q*: How does ConcurrentHashMap work (Java 8+)?
+- Same table + list / tree structure. No more Segments (Java 7 used 16 segment locks).
+- Empty bucket: insert with **CAS**, no lock.
+- Non-empty bucket: `synchronized` on that bucket's **head node** only; other buckets are unaffected.
+- Reads are lock-free (`volatile` reads).
+- Resize is done cooperatively by several threads (`ForwardingNode` marks moved buckets).
+- `size()` uses striped counters, like `LongAdder`.
+- No null keys or values: `get` returning null must mean "absent", with no ambiguity under concurrency.
+- `compute`, `merge`, `computeIfAbsent` are atomic.
+
+Q: In a tree bucket, how are keys ordered?
+By hash first. On a tie, by `compareTo` if the keys implement `Comparable` of the same class. Still tied: `tieBreakOrder` (class name, then `System.identityHashCode`). So `Comparable` keys get the full O(log n) benefit.
+
+Q: Time complexity of HashMap operations?
+Average O(1) for get / put / remove. Worst case O(log n) with treeified buckets (Java 8+), and O(n) before Java 8. Iteration is O(capacity + size).
+
+=== d2-rbt
+Q*: What is a red-black tree? What are its properties?
+A self-balancing binary search tree where each node stores one extra bit: its color. Rules:
+- Every node is red or black.
+- The root is black.
+- Every leaf (NIL) is black.
+- A red node can't have a red child (no two reds in a row).
+- Every path from a node down to its NIL leaves has the same number of black nodes (the **black-height**).
+Result: the longest path is at most 2× the shortest, so height ≤ 2·log₂(n+1) and search / insert / delete are **O(log n)**.
+
+Q*: Why do those rules guarantee balance?
+The shortest possible path is all black: bh nodes. The longest alternates red and black: at most 2·bh, since reds can't be adjacent. A tree with black-height bh has at least 2^bh − 1 internal nodes, so height = O(log n).
+
+Q*: How does insertion work?
+- Insert like a normal BST and color the new node **red**. Red doesn't change any black-height; the only possible violation is red-red.
+- Fix up while the parent is red (U = uncle, G = grandparent):
+- **Case 1, uncle red**: recolor parent and uncle black, grandparent red. Move up to G and repeat.
+- **Case 2, uncle black, "triangle"** (node is an inner child): rotate at the parent to turn it into a line, then do case 3.
+- **Case 3, uncle black, "line"**: rotate at the grandparent the other way; swap the colors of parent and grandparent.
+- Finally color the root black.
+At most **2 rotations** per insert.
+
+Q*: Dry run: insert 10, 20, 30.
+- 10 → root, colored black.
+- 20 → right child of 10, red. Parent is black, so no fix needed.
+- 30 → right child of 20, red. Parent 20 is red: violation. Uncle (10's left) is NIL = black, and the shape is a line (right-right). **Left-rotate at 10**: 20 becomes the root. Recolor 20 black and 10 red.
+Result: `20 (black)` with children `10 (red)` and `30 (red)`.
+A plain BST would have become a linked list: 10 → 20 → 30.
+
+Q*: What is a rotation?
+An O(1) pointer change that keeps BST order. Left rotation at x (whose right child is y): y moves up, x becomes y's left child, and y's old left subtree becomes x's right subtree. A right rotation is the mirror image.
+```
+    x                  y
+     \                / \
+      y     ==>      x   c
+     / \              \
+    b   c              b
+```
+
+Q: How does deletion work (high level)?
+Do a standard BST delete (a node with two children is swapped with its in-order successor first). If the removed node was **red**, you're done. If it was **black**, one path has lost a black node: a "double black". Fix it by looking at the sibling:
+- Sibling red: rotate and recolor, then continue.
+- Sibling black with two black children: recolor the sibling red and push the problem up.
+- Sibling black with a red child: rotate (once or twice) and recolor; done.
+At most **3 rotations**.
+
+Q*: Red-black tree vs AVL tree?
+- **AVL**: stricter balance (subtree heights differ by at most 1; height ≈ 1.44·log n). Faster lookups, but more rotations on insert and delete.
+- **Red-black**: looser balance (≈ 2·log n). Slightly slower lookups, cheaper updates (≤ 2 rotations per insert, ≤ 3 per delete).
+Red-black suits general-purpose, write-heavy maps. AVL suits read-heavy lookups.
+
+Q*: Where are red-black trees used in Java?
+`TreeMap`, `TreeSet` (backed by TreeMap), and the **treeified buckets** of HashMap (`TreeNode`) and ConcurrentHashMap (`TreeBin`). Outside Java: C++ `std::map`, the Linux CFS scheduler.
+
+Q: Why does HashMap use a red-black tree and not AVL?
+Buckets change often (puts, removes, resizes) and red-black trees rebalance with fewer rotations. Lookups are O(log n) either way, and treeified buckets are rare.
+
+Q: TreeMap complexity and useful methods?
+O(log n) `get`, `put`, `remove`. Navigation methods: `firstKey`, `lastKey`, `floorKey(k)` (≤ k), `ceilingKey(k)` (≥ k), `higherKey`, `lowerKey`, `headMap`, `tailMap`, `subMap`. Use cases: time-slot booking, price levels, finding the nearest timestamp.
+
+=== d2-concurrency
+Q*: Why use an ExecutorService instead of `new Thread()`?
+Creating threads is expensive, and creating them without limit can crash the JVM. A pool **reuses** threads, limits concurrency, queues work, returns `Future`s and gives one place to shut down.
+```java
+ExecutorService pool = Executors.newFixedThreadPool(4);
+Future<Integer> f = pool.submit(() -> compute());
+Integer result = f.get(2, TimeUnit.SECONDS);
+pool.shutdown();
+```
+
+Q*: ThreadPoolExecutor parameters, and how is a submitted task handled?
+Parameters: `corePoolSize`, `maximumPoolSize`, `keepAliveTime`, `workQueue`, `threadFactory`, `rejectedExecutionHandler`.
+When a task arrives:
+- fewer than core threads running → start a new thread
+- otherwise → put the task in the queue
+- queue full and fewer than max threads → start a new thread
+- otherwise → **reject**: `AbortPolicy` (default, throws), `CallerRunsPolicy` (caller runs it: natural backpressure), `DiscardPolicy`, `DiscardOldestPolicy`
+Trap: `newFixedThreadPool` uses an **unbounded** `LinkedBlockingQueue` (OOM risk), and `newCachedThreadPool` allows unlimited threads. In production, build a `ThreadPoolExecutor` with a bounded queue.
+
+Q: How do you size a thread pool?
+CPU-bound work: about the number of cores (`Runtime.getRuntime().availableProcessors()`). I/O-bound work: cores × (1 + wait time / compute time). Then measure. In Java 21, use virtual threads for blocking I/O.
+
+Q*: shutdown() vs shutdownNow()?
+`shutdown()`: accepts no new tasks but finishes the queued ones. `shutdownNow()`: interrupts running tasks and returns the queued tasks that never started.
+Pattern: `shutdown()` → `awaitTermination(timeout)` → `shutdownNow()` if still running.
+
+Q*: Future vs CompletableFuture?
+`Future`: only a blocking `get()`; no chaining, no combining, can't be completed manually.
+`CompletableFuture`: non-blocking pipelines, combining and error handling.
+```java
+CompletableFuture<Account> acc = CompletableFuture.supplyAsync(() -> accountService.get(id), ioPool);
+CompletableFuture<List<Txn>> txns = CompletableFuture.supplyAsync(() -> txnService.recent(id), ioPool);
+
+Statement st = acc.thenCombine(txns, Statement::new)
+    .orTimeout(2, TimeUnit.SECONDS)
+    .exceptionally(ex -> Statement.empty())
+    .join();
+```
+- `thenApply` = map (transform the result); `thenCompose` = flatMap (next async call that itself returns a CF); `thenCombine` = merge two independent results; `allOf` / `anyOf` for many.
+- The default async pool is `ForkJoinPool.commonPool()`; pass your own executor for I/O work.
+
+Q*: synchronized vs ReentrantLock?
+`ReentrantLock` adds: `tryLock()` / `tryLock(timeout)` (helps avoid deadlock), `lockInterruptibly()`, optional **fairness**, multiple `Condition`s. You must unlock in `finally`.
+```java
+lock.lock();
+try {
+    // critical section
+} finally {
+    lock.unlock();
+}
+```
+`synchronized` is simpler, releases automatically and is well optimized by the JVM. Use it unless you need the extras.
+`ReadWriteLock`: many readers at once, one writer; for read-heavy data.
+
+Q*: What is CAS? How do Atomic classes work?
+**Compare-And-Swap**: a CPU instruction meaning "set the new value only if the current value is still the expected one; otherwise fail". The caller retries in a loop. No locks. `AtomicInteger.incrementAndGet()` is built on it.
+ABA problem: the value changed A → B → A and CAS can't tell. `AtomicStampedReference` adds a version stamp.
+Counters under heavy contention: `LongAdder` (striped cells, summed on read) beats `AtomicLong`.
+
+Q*: CountDownLatch vs CyclicBarrier vs Semaphore?
+- `CountDownLatch(n)`: threads wait until `countDown()` has been called n times. **One-shot**. Example: main thread waits for 3 services to start.
+- `CyclicBarrier(n)`: n threads wait for **each other** at a point, then all continue. **Reusable**, with an optional barrier action.
+- `Semaphore(n)`: allows at most n threads at once. Example: max 5 concurrent calls to a slow downstream system.
+
+Q*: What is the Java Memory Model / happens-before?
+Threads can cache values, and the compiler and CPU can reorder instructions. The JMM defines **happens-before** rules that guarantee visibility:
+- unlocking a monitor → a later lock of the same monitor
+- a volatile write → a later read of the same variable
+- `Thread.start()` → everything the started thread does
+- everything a thread does → another thread's `join()` returning on it
+Without one of these, there is no visibility guarantee.
+
+Q*: Which concurrent collections do you know?
+`ConcurrentHashMap`; `CopyOnWriteArrayList` (read-heavy; every write copies the array); `ConcurrentLinkedQueue` (lock-free); `BlockingQueue` implementations (`ArrayBlockingQueue` bounded, `LinkedBlockingQueue`, `PriorityBlockingQueue`, `DelayQueue`); `ConcurrentSkipListMap` (sorted, concurrent).
+
+Q: ThreadLocal: what is it for, and what's the pitfall?
+A separate copy of a variable for each thread. Uses: per-thread `SimpleDateFormat`, request / user context, transaction context.
+Pitfall: in a **thread pool**, threads live forever, so values leak and can bleed into the next request. Always call `remove()` in `finally`.
+
+Q*: What are virtual threads (Java 21)?
+Lightweight threads managed by the JVM and mounted on a few carrier (platform) threads. When a virtual thread blocks on I/O it unmounts instead of holding an OS thread, so you can run millions of them. You write simple blocking code and get async-level scalability.
+`Executors.newVirtualThreadPerTaskExecutor()`. Don't pool them. They don't speed up CPU-bound work. (In Java 21, blocking inside `synchronized` pins the carrier thread; fixed in Java 24.)
+
+Q: Make a counter thread-safe in three ways.
+`synchronized` increment; `AtomicInteger.incrementAndGet()`; `LongAdder.increment()` (best under heavy contention). `volatile` alone is NOT enough.
+
+=== d2-dsa
+Q*: Container With Most Water (LC 11)
+Pattern: **two pointers; move the shorter wall**. Area = min(h[l], h[r]) × (r − l).
+```java
+public int maxArea(int[] h) {
+    int l = 0, r = h.length - 1, best = 0;
+    while (l < r) {
+        best = Math.max(best, Math.min(h[l], h[r]) * (r - l));
+        if (h[l] < h[r]) l++;
+        else r--;
+    }
+    return best;
+}
+```
+O(n) time, O(1) space. Brute force is O(n²).
+**Why move the shorter wall?** The area is capped by the shorter wall. Moving the taller wall inward shrinks the width and can't raise the minimum, so it can never do better. Only moving the shorter wall might find a taller one.
+
+Q*: Product of Array Except Self (LC 238)
+Pattern: **prefix products × suffix products**, no division.
+```java
+public int[] productExceptSelf(int[] nums) {
+    int n = nums.length;
+    int[] res = new int[n];
+    res[0] = 1;
+    for (int i = 1; i < n; i++) res[i] = res[i - 1] * nums[i - 1];   // product of everything left of i
+    int suffix = 1;
+    for (int i = n - 1; i >= 0; i--) {
+        res[i] *= suffix;                                              // times everything right of i
+        suffix *= nums[i];
+    }
+    return res;
+}
+```
+O(n) time, O(1) extra space (the output array doesn't count).
+Why not divide the total by nums[i]? It fails when there are zeros, and the problem forbids division.
+Dry run [1,2,3,4]: after the prefix pass [1,1,2,6]; after the suffix pass [24,12,8,6].
+
+Q*: Longest Substring Without Repeating Characters (LC 3)
+Pattern: **sliding window + last-seen index map**.
+```java
+public int lengthOfLongestSubstring(String s) {
+    Map<Character, Integer> last = new HashMap<>();
+    int left = 0, best = 0;
+    for (int right = 0; right < s.length(); right++) {
+        char c = s.charAt(right);
+        if (last.containsKey(c) && last.get(c) >= left) left = last.get(c) + 1;
+        last.put(c, right);
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+```
+O(n) time, O(min(n, charset)) space.
+The `>= left` check matters: an old occurrence that is already outside the window must not move `left` backwards (test with "abba").
+Alternatives: an `int[128]` array instead of a HashMap for ASCII; or a HashSet and shrink the window while there's a duplicate.
+
+Q*: Group Anagrams (LC 49)
+Pattern: **HashMap with a canonical key**: the sorted letters.
+```java
+public List<List<String>> groupAnagrams(String[] strs) {
+    Map<String, List<String>> groups = new HashMap<>();
+    for (String s : strs) {
+        char[] cs = s.toCharArray();
+        Arrays.sort(cs);
+        groups.computeIfAbsent(new String(cs), k -> new ArrayList<>()).add(s);
+    }
+    return new ArrayList<>(groups.values());
+}
+```
+O(n · k log k), where k is the longest word length. A faster key is a 26-letter count signature (`int[26]` turned into a string), giving O(n · k).
+Streams version (good to show Java 8 skill):
+```java
+return new ArrayList<>(Arrays.stream(strs)
+    .collect(Collectors.groupingBy(s -> {
+        char[] c = s.toCharArray();
+        Arrays.sort(c);
+        return new String(c);
+    }))
+    .values());
+```
+
+Q*: 3Sum (LC 15)
+Pattern: **sort, fix one number, two pointers for the rest**, skipping duplicates.
+```java
+public List<List<Integer>> threeSum(int[] nums) {
+    Arrays.sort(nums);
+    List<List<Integer>> res = new ArrayList<>();
+    for (int i = 0; i < nums.length - 2; i++) {
+        if (nums[i] > 0) break;                            // nothing positive can sum to 0
+        if (i > 0 && nums[i] == nums[i - 1]) continue;     // skip duplicate first numbers
+        int l = i + 1, r = nums.length - 1;
+        while (l < r) {
+            int sum = nums[i] + nums[l] + nums[r];
+            if (sum < 0) l++;
+            else if (sum > 0) r--;
+            else {
+                res.add(List.of(nums[i], nums[l], nums[r]));
+                while (l < r && nums[l] == nums[l + 1]) l++;   // skip duplicates
+                while (l < r && nums[r] == nums[r - 1]) r--;
+                l++;
+                r--;
+            }
+        }
+    }
+    return res;
+}
+```
+O(n²) time, O(1) extra space (ignoring sort and output).
+Duplicates are skipped in 3 places: the same `nums[i]`, and equal values at `l` and `r` after a match. A HashSet of triplets also works, but it's slower and uses more memory.
+
+Q: Pattern cheat sheet to say out loud.
+- Pair / complement lookup → HashMap (Two Sum)
+- Sorted array or both ends → two pointers (Container, 3Sum, Palindrome)
+- Contiguous substring / subarray with a condition → sliding window (Longest Substring)
+- "Except self" or range products / sums → prefix and suffix arrays
+- Grouping by equivalence → HashMap with a canonical key (Anagrams)
+- Matching / nesting → stack (Parentheses)
+
+=== d2-angular
+Q*: Component lifecycle hooks, in order?
+constructor → `ngOnChanges` (input changes; before init and on every change) → `ngOnInit` (once) → `ngDoCheck` → `ngAfterContentInit` → `ngAfterContentChecked` → `ngAfterViewInit` → `ngAfterViewChecked` → `ngOnDestroy`.
+Constructor: dependency injection only. `ngOnInit`: fetch data; inputs are set by now. `ngOnDestroy`: unsubscribe, clear timers.
+
+Q*: How does change detection work? What is OnPush?
+Default: Zone.js patches async APIs (events, XHR, timers). After any of them, Angular checks the **whole** component tree from the top.
+`ChangeDetectionStrategy.OnPush`: the component is checked only when an `@Input` **reference** changes, an event fires inside it, an `async` pipe emits, a signal it reads changes, or you call `markForCheck()`. It requires immutable updates and is a big performance win for large lists.
+Newer: **signals** (v16+) give fine-grained reactivity; zoneless change detection (experimental in v18).
+
+Q*: Observable vs Promise?
+Promise: a single value, eager (starts immediately), can't be cancelled.
+Observable: 0 to many values over time, **lazy** (runs on subscribe), cancellable (unsubscribe), rich operators. Angular's `HttpClient` returns cold Observables: every subscribe makes a new HTTP call.
+
+Q*: switchMap vs mergeMap vs concatMap vs exhaustMap?
+- `switchMap`: cancels the previous inner call and keeps only the latest → **typeahead search**.
+- `mergeMap`: runs all inner calls in parallel → independent saves.
+- `concatMap`: queues them, one at a time, in order → ordered writes.
+- `exhaustMap`: ignores new values while one is running → **login / submit button** double-clicks.
+
+Q*: Subject vs BehaviorSubject vs ReplaySubject?
+- `Subject`: multicast, no initial value; late subscribers miss earlier values.
+- `BehaviorSubject`: needs an initial value and gives the **latest** value to new subscribers → shared state in services.
+- `ReplaySubject(n)`: replays the last n values to new subscribers.
+- `AsyncSubject`: emits only the last value, when it completes.
+
+Q*: How do you prevent memory leaks from subscriptions?
+The `async` pipe (unsubscribes automatically); `takeUntilDestroyed()` (v16+); the `takeUntil(destroy$)` pattern; or store the `Subscription` and call `unsubscribe()` in `ngOnDestroy`. HttpClient calls complete on their own, but long-lived streams (store, router events, intervals) don't.
+
+Q*: What are the data binding types?
+- Interpolation: `{{ value }}`
+- Property binding: `[disabled]="isBusy"`
+- Event binding: `(click)="save()"`
+- Two-way binding: `[(ngModel)]="name"` ("banana in a box" = property + event)
+
+Q*: How do parent and child components communicate?
+`@Input()` for parent → child; `@Output()` + `EventEmitter` for child → parent; `@ViewChild` to call child methods; a shared **service** with a Subject or signal for unrelated components. v17+: signal-based `input()`, `output()`, `model()`.
+
+Q: Standalone components vs NgModules?
+Standalone components (v14+, the default for new projects since v17) declare their own `imports`; no NgModule needed. Bootstrap with `bootstrapApplication`. Less boilerplate and simpler lazy loading (`loadComponent`).
+
+Q*: Lazy loading and route guards?
+```ts
+{
+  path: 'admin',
+  canActivate: [authGuard],
+  loadChildren: () => import('./admin/admin.routes').then(m => m.ADMIN_ROUTES)
+}
+```
+The chunk loads only when the route is visited, so the initial bundle is smaller.
+Guards: `canActivate`, `canActivateChild`, `canDeactivate` (unsaved changes), `canMatch`; resolvers prefetch data. Functional guards (v15+) use `inject()`.
+
+Q*: HTTP interceptors: what are they for?
+Middleware for every HTTP request and response: attach the auth token, global error handling (401 → login), loading spinner, logging, retries.
+```ts
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = inject(AuthService).token;
+  return next(req.clone({ setHeaders: { Authorization: 'Bearer ' + token } }));
+};
+```
+
+Q: Dependency injection in Angular: what does providedIn: 'root' mean?
+`@Injectable({ providedIn: 'root' })` makes an app-wide singleton that is tree-shakable. Listing a service in a component's `providers` creates a new instance per component instance. Injectors are hierarchical: element injectors, then environment (route / root) injectors, then platform.
+
+Q: Pure vs impure pipes?
+Pure (default): re-runs only when the input reference changes; cheap. Impure (`pure: false`): runs on every change detection cycle; use sparingly.
+
+Q: What is the new control flow syntax?
+v17: `@if`, `@for (item of items; track item.id)`, `@switch`, and `@defer` (lazy-load parts of a template). `track` is mandatory, so lists perform better than `*ngFor` without `trackBy`.
+
+Q*: You upgraded Angular 5 → 18. How did you do it and what broke?
+Go **one major version at a time** with `ng update @angular/core @angular/cli`, following the official update guide, and run the tests at every step.
+Big hurdles worth mentioning:
+- `HttpModule` → `HttpClient` (the old module was removed in v8).
+- RxJS 5 → 6+: chained operators became `pipe()`; imports moved to `rxjs` / `rxjs/operators` (`rxjs-compat` as a temporary bridge).
+- The **Ivy** renderer (default in v9; View Engine removed in v13): stricter template type checking, some libraries incompatible.
+- TSLint → ESLint, TypeScript and Node version bumps, Angular Material breaking changes, IE11 support dropped (v13).
+- Third-party libraries without Ivy support had to be replaced.
+Result: tech debt removed, better performance and bundle size, access to modern features (standalone, signals).
+Personalize this with your real blockers and numbers.
+
+=== d2-resume
+Q*: Tell me about yourself (60–90 seconds).
+Draft; say it in your own words:
+"I'm a full-stack software engineer with 3+ years at BNP Paribas, building enterprise Java applications for financial services. On the back end I work with Java and Spring Boot microservices backed by MongoDB and SQL Server, and on the front end with Angular. I led our upgrade from Angular 5 to 18.
+I like hard production problems. I traced an OutOfMemory issue in an XML / IBM MQ event pipeline to Metaspace growth from per-event JAXB and XSLT loading and cut memory use by 60%. I also built a BDD test suite with Playwright and Cucumber that cut regression time by 30%. More recently I've built AI integrations: a platform that turns REST APIs into MCP tools for AI agents, and a RAG system over our documentation.
+NCR Atleos builds banking self-service software where reliability and performance really matter, and that's the kind of engineering I want to go deeper into."
+
+Q*: Why NCR Atleos?
+It's a leader in ATMs and self-service banking (spun off from NCR in October 2023). Its software has to be reliable, secure and highly available. My background is financial services, Java / Spring, and production reliability (the OOM fix, 99% uptime on a legacy system), so both the domain and the stack fit. You can also mention interest in their scale and modernization work (cloud, ATM-as-a-Service).
+
+Q*: How did you get the 20% performance improvement?
+Prepare **your real specifics**. Structure: the baseline metric (latency or throughput, and how you measured it, e.g. Dynatrace) → the bottleneck you found → the change (e.g. MongoDB indexes or projections, batching, caching, removing repeated calls, async processing) → the measured result. Don't quote numbers you can't defend.
+
+Q*: Explain the API-to-MCP platform.
+**MCP (Model Context Protocol)** is an open standard for exposing tools and data to LLM agents. My service reads an existing REST API (e.g. its OpenAPI spec) and turns each endpoint into an MCP **tool** with a name, a description and a JSON input schema. It then proxies the calls with authentication. Agents can use the API without custom integration code, so onboarding went from days to about 2 minutes. The learning loop records successful calls and parameter mappings, so repeat requests resolve faster and more accurately.
+Likely follow-ups: security (auth pass-through, allow-listing endpoints, no destructive operations without approval), rate limits, error handling.
+
+Q*: Explain your RAG system.
+- **Ingest**: split documents into chunks (with overlap), create **vector embeddings**, store them in a vector database (pgvector).
+- **Query**: embed the question, run a similarity search (cosine), take the top-k chunks.
+- **Generate**: put those chunks into the prompt as context; the LLM answers grounded in them, with sources.
+Why RAG instead of fine-tuning: works with fresh and private data without retraining, can cite sources, cheaper. Tuning knobs: chunk size, top-k, hybrid search (keyword + vector), re-ranking, guardrails against hallucination.
+
+Q*: Tell me about a time you handled a production issue.
+Use the OOM / Metaspace story (see the JVM topic) or the .NET legacy system with 99% uptime. STAR: situation → your actions → measurable result → what you changed to stop it happening again (monitoring, alerts, tests).
+
+Q: How does your BDD test automation work?
+Gherkin **feature files** (`Given / When / Then`) written together with business and QA → **step definitions** in Java (Cucumber) → **Playwright** drives the browser. It runs in Jenkins CI on every build with a report per scenario. Benefits: readable living documentation, and regression time cut by 30%.
+
+Q: SQL vs MongoDB: when to use which?
+SQL: structured data, relationships and joins, strong ACID transactions (payments, ledgers). MongoDB: flexible JSON documents, nested data that is read together, horizontal scaling, schemas that change often. MongoDB supports multi-document transactions since 4.0, but you design to need them rarely.
+
+Q*: What's your biggest technical challenge, or the work you're proudest of?
+Pick one story and prepare 2 minutes on it: the Angular 5 → 18 upgrade (scope, risk management, incremental migration, testing) or the OOM fix. Also have an answer ready for "what would you do differently?".
+
+Q: Questions to ask the interviewer.
+- What does the team own, and what's the stack (Java version, Spring Boot, cloud)?
+- How do you test and release software that runs on ATMs and devices in the field?
+- What does success look like in the first 6 months in this role?
+- What's the biggest technical challenge the team is facing right now?
+</script>
+
+<script>
+const TOPICS = [
+  {id:"d1-basics", day:1, t:"Java Basics", m:40, c:"#7FD1C1",
+   why:"Interviews usually open here. Fast, confident answers on ==, String, pass-by-value and the Integer cache set the tone.",
+   links:[["Exception handling notes","java-exception-handling-notes.html"]]},
+  {id:"d1-oop", day:1, t:"OOP & design patterns", m:45, c:"#7FD1C1",
+   why:"Have one real example per pillar and two design patterns from your own work."},
+  {id:"d1-jvm", day:1, t:"JDK · JRE · JVM internals", m:50, c:"#5AB6FF",
+   why:"Your resume has a JVM Metaspace / OOM story. Expect deep follow-ups here. Practise the STAR answer out loud."},
+  {id:"d1-java17", day:1, t:"Java 17 features", m:35, c:"#5AB6FF",
+   why:"Your resume says Java 17. Know records, sealed classes, switch expressions and pattern matching, and be able to write each."},
+  {id:"d1-collections", day:1, t:"Collections", m:50, c:"#7FD1C1",
+   links:[["Collections cheat sheet","java-collections-cheatsheet.html"],["Collections visual guide","JavaCollections.html"]]},
+  {id:"d1-streams", day:1, t:"Streams", m:50, c:"#7FD1C1",
+   why:"Expect 1 or 2 live stream coding questions. Type the code in an IDE, don't just read it.",
+   links:[["Streams cheat sheet","java-streams-cheatsheet.html"]]},
+  {id:"d1-threads", day:1, t:"Threads & multithreading", m:60, c:"#FF8FB1",
+   why:"Be able to write producer-consumer and odd-even printing from memory.",
+   links:[["Multithreading cheat sheet","java-multithreading-cheatsheet.html"]]},
+  {id:"d1-dsa", day:1, t:"DSA warm-up ×5", m:75, c:"#FFD166",
+   why:"For each problem: try it yourself for 10–15 minutes first, then open the visualizer, then read the answer here.",
+   links:[["Two Sum","../DSA VISUALIZATION/problems/TwoSum_HashMap.html"],["Valid Parentheses","../DSA VISUALIZATION/problems/ValidParentheses.html"],["Best Time to Buy & Sell","../DSA VISUALIZATION/problems/BestTimetoBuyAndSellStock121.html"],["Move Zeroes","../DSA VISUALIZATION/problems/MoveZeros283.html"],["Valid Palindrome","../DSA VISUALIZATION/problems/ValidPalindrome.html"]]},
+  {id:"d1-spring", day:1, t:"Spring & Spring Boot", m:60, c:"#FF6B4A",
+   links:[["Spring notes","spring-notes.html"],["Spring Boot REST app","springboot-rest-api-app.html"],["Microservices notes","microservices-notes.html"]]},
+  {id:"d1-recap", day:1, t:"Night recap: drill Day 1 ★", m:20, c:"#C6A8FF",
+   task:"Open the **Drill** tab, pick Day 1 and tick ★ only. Answer each out loud before revealing. Anything you miss stays unmarked; re-read it tomorrow morning."},
+
+  {id:"d2-java8", day:2, t:"Java 8 features", m:30, c:"#5AB6FF"},
+  {id:"d2-lambda", day:2, t:"Lambdas & functional interfaces", m:40, c:"#7FD1C1",
+   links:[["Functional programming cheat sheet","java-functional-cheatsheet.html"]]},
+  {id:"d2-equals", day:2, t:"equals() & hashCode()", m:30, c:"#7FD1C1",
+   why:"Be ready to write both methods by hand and explain what breaks in a HashSet without hashCode."},
+  {id:"d2-hashmap", day:2, t:"HashMap internals", m:50, c:"#5AB6FF",
+   why:"The most likely deep-dive question. Walk through put() step by step with the numbers: 16, 0.75, 8, 64, 6.",
+   links:[["HashMap internals (Java 17)","Concepts/hashmap-internals-java17.html"],["HashMap internals (interactive)","Concepts/hashmap-internals.html"]]},
+  {id:"d2-rbt", day:2, t:"Red-black trees", m:40, c:"#5AB6FF",
+   why:"Draw the insert of 10, 20, 30 on paper. Know the 5 rules and the 3 insert cases."},
+  {id:"d2-concurrency", day:2, t:"Concurrency (java.util.concurrent)", m:60, c:"#FF8FB1",
+   links:[["Multithreading cheat sheet","java-multithreading-cheatsheet.html"]]},
+  {id:"d2-dsa", day:2, t:"DSA core mediums ×5", m:100, c:"#FFD166",
+   why:"These win offers. Try each yourself for 15–20 minutes before looking.",
+   links:[["Container With Most Water","../DSA VISUALIZATION/problems/ContainerWithMostWater11.html"],["Product Except Self","../DSA VISUALIZATION/problems/ProductOfArrayExceptSelf.html"],["Longest Substring","../DSA VISUALIZATION/problems/LongestSubstring.html"],["Group Anagrams","../DSA VISUALIZATION/problems/GroupAnagrams.html"],["3Sum","../DSA VISUALIZATION/problems/ThreeSum.html"],["Interview frequency list","Problems list/DSA_Interview_Frequency.html"]]},
+  {id:"d2-angular", day:2, t:"Angular", m:50, c:"#C6A8FF",
+   why:"You led an Angular 5 → 18 upgrade. Expect questions on it.",
+   links:[["Angular cheat sheet","angular-cheatsheet.html"]]},
+  {id:"d2-resume", day:2, t:"Resume deep-dive & HR", m:40, c:"#FF6B4A",
+   why:"Every line on your resume is a possible question. Say your intro out loud 3 times."},
+  {id:"d2-mock", day:2, t:"Final mock drill", m:20, c:"#C6A8FF",
+   task:"Open **Drill**, pick both days and tick not yet known. Then say your intro and the OOM story out loud one last time. Sleep well."}
+];
+
+/* ---------- storage ---------- */
+const KEY = "ncr-atleos-prep-v1";
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } },
+  set(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+};
+const defaults = () => ({topics:{}, known:{}, start:{"1":"10:00","2":"09:00"}, tab:"1"});
+let state = Object.assign(defaults(), store.get() || {});
+const save = () => store.set(state);
+
+/* ---------- parse Q&A ---------- */
+const QA = {};
+(function parse(){
+  let cur = null, q = null, code = false;
+  for (const line of document.getElementById("qa").textContent.split("\n")) {
+    if (!code && line.startsWith("=== ")) { cur = line.slice(4).trim(); QA[cur] = []; q = null; continue; }
+    if (!code && /^Q\*?: /.test(line)) { q = {star: line[1] === "*", q: line.replace(/^Q\*?: /, ""), a: []}; QA[cur].push(q); continue; }
+    if (line.trim().startsWith("```")) code = !code;
+    if (q) q.a.push(line);
+  }
+})();
+
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const inline = s => esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+function md(lines){
+  let html = "", code = null, list = null, para = [];
+  const flushP = () => { if (para.length) { html += "<p>" + para.map(inline).join(" ") + "</p>"; para = []; } };
+  const flushL = () => { if (list) { html += "<ul>" + list.map(l => "<li>" + inline(l) + "</li>").join("") + "</ul>"; list = null; } };
+  for (const line of lines) {
+    if (line.trim().startsWith("```")) {
+      if (code === null) { flushP(); flushL(); code = []; }
+      else { html += "<pre><code>" + esc(code.join("\n")) + "</code></pre>"; code = null; }
+      continue;
+    }
+    if (code !== null) { code.push(line); continue; }
+    if (/^\s*- /.test(line)) { flushP(); (list = list || []).push(line.replace(/^\s*- /, "")); continue; }
+    if (!line.trim()) { flushP(); flushL(); continue; }
+    flushL(); para.push(line);
+  }
+  flushP(); flushL();
+  return html;
+}
+
+/* ---------- build plan ---------- */
+const CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7"/></svg>';
+const CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+function qHTML(tp, q, j){
+  return `<div class="q" data-k="${tp.id}:${j}">
+    <div class="qhead">
+      <span class="num">${String(j + 1).padStart(2, "0")}</span>
+      <p class="qtext">${q.star ? '<span class="star" title="Asked often">★</span> ' : ""}${inline(q.q)}</p>
+      <button class="known" type="button" aria-pressed="false">Know it</button>
+    </div>
+    <details class="ans"><summary></summary><div class="ans-body">${md(q.a)}</div></details>
+  </div>`;
+}
+
+function build(){
+  [1, 2].forEach(day => {
+    const list = document.querySelector(`#day${day} .plan`);
+    TOPICS.filter(t => t.day === day).forEach(tp => {
+      const qs = QA[tp.id] || [];
+      const li = document.createElement("li");
+      li.className = "topic";
+      li.id = "t-" + tp.id;
+      li.style.setProperty("--c", tp.c);
+      const links = tp.links && tp.links.length
+        ? `<div class="links"><span>Open:</span>${tp.links.map(([n, f]) => `<a href="${encodeURI(f)}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}</div>` : "";
+      li.innerHTML = `
+        <div class="row">
+          <button class="check" type="button" aria-label="Mark ${esc(tp.t)} done">${CHECK}</button>
+          <span class="slot"><span class="clock"></span><small>${tp.m} min</small></span>
+          <button class="open" type="button" aria-expanded="false">
+            <span><span class="ttl">${esc(tp.t)}</span><span class="meta"></span></span>${CHEV}
+          </button>
+        </div>
+        <div class="body" hidden>
+          ${tp.why ? `<p class="why">${inline(tp.why)}</p>` : ""}
+          ${tp.task ? `<p class="task">${inline(tp.task)}</p>` : ""}
+          ${links}
+          <div class="qs">${qs.map((q, j) => qHTML(tp, q, j)).join("")}</div>
+        </div>`;
+      list.append(li);
+    });
+  });
+}
+
+/* ---------- times ---------- */
+const toMin = t => { const [h, m] = (t || "10:00").split(":").map(Number); return h * 60 + m; };
+const fmt = x => { x = ((x % 1440) + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, "0") + ":" + String(x % 60).padStart(2, "0"); };
+function times(){
+  [1, 2].forEach(d => {
+    const input = document.querySelector(`#day${d} .start`);
+    input.value = state.start[d];
+    let t = toMin(state.start[d]), study = 0;
+    TOPICS.filter(x => x.day === d).forEach(tp => {
+      document.querySelector(`#t-${tp.id} .clock`).textContent = fmt(t);
+      t += tp.m + 10; study += tp.m;
+    });
+    document.querySelector(`#day${d} .total`).textContent =
+      `${Math.floor(study / 60)}h ${study % 60}m study + 10 min breaks · ends ≈ ${fmt(t - 10)}`;
+  });
+}
+
+/* ---------- progress ---------- */
+function refresh(){
+  let tDone = 0, qAll = 0, qKnown = 0, sAll = 0, sKnown = 0;
+  const perDay = {1:[0,0], 2:[0,0]};
+  TOPICS.forEach(tp => {
+    const li = document.getElementById("t-" + tp.id);
+    const done = !!state.topics[tp.id];
+    if (done) tDone++;
+    perDay[tp.day][1]++; if (done) perDay[tp.day][0]++;
+    li.classList.toggle("done", done);
+    li.querySelector(".check").setAttribute("aria-pressed", done);
+    const qs = QA[tp.id] || [];
+    let k = 0, st = 0;
+    qs.forEach((q, j) => {
+      const key = tp.id + ":" + j, kn = !!state.known[key];
+      qAll++; if (kn) { k++; qKnown++; }
+      if (q.star) { st++; sAll++; if (kn) sKnown++; }
+      const el = li.querySelector(`[data-k="${key}"]`);
+      el.classList.toggle("is-known", kn);
+      const b = el.querySelector(".known");
+      b.setAttribute("aria-pressed", kn);
+      b.textContent = kn ? "Known ✓" : "Know it";
+    });
+    li.querySelector(".meta").textContent = qs.length ? `${qs.length} questions · ${st} ★ · ${k} known` : "Drill task";
+  });
+  document.getElementById("s-topics").textContent = `${tDone}/${TOPICS.length}`;
+  document.getElementById("s-known").textContent = `${qKnown}/${qAll}`;
+  document.getElementById("s-star").textContent = `${sKnown}/${sAll}`;
+  document.getElementById("s-bar").style.width = (qAll ? Math.round(qKnown / qAll * 100) : 0) + "%";
+  document.getElementById("tab1").textContent = `${perDay[1][0]}/${perDay[1][1]}`;
+  document.getElementById("tab2").textContent = `${perDay[2][0]}/${perDay[2][1]}`;
+  document.getElementById("d-count").textContent = `${pool().length} in pool`;
+}
+
+/* ---------- tabs ---------- */
+function showTab(tab){
+  state.tab = tab; save();
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  document.getElementById("day1").hidden = tab !== "1";
+  document.getElementById("day2").hidden = tab !== "2";
+  document.getElementById("drill").hidden = tab !== "drill";
+  if (tab === "drill" && !cur) next();
+}
+
+/* ---------- drill ---------- */
+let cur = null;
+function pool(){
+  const sc = document.getElementById("d-scope").value;
+  const st = document.getElementById("d-star").checked;
+  const un = document.getElementById("d-unknown").checked;
+  const out = [];
+  TOPICS.forEach(tp => {
+    if (sc !== "all" && String(tp.day) !== sc) return;
+    (QA[tp.id] || []).forEach((q, j) => {
+      const k = tp.id + ":" + j;
+      if (st && !q.star) return;
+      if (un && state.known[k]) return;
+      out.push({tp, q, k});
+    });
+  });
+  return out;
+}
+function next(){
+  const p = pool();
+  document.getElementById("d-count").textContent = `${p.length} in pool`;
+  const ans = document.getElementById("d-ans");
+  ans.hidden = true;
+  ["d-yes", "d-no"].forEach(id => document.getElementById(id).hidden = true);
+  if (!p.length) {
+    cur = null;
+    document.getElementById("d-topic").textContent = "";
+    document.getElementById("d-q").textContent = "Nothing left in this pool. Change the filters or take a break.";
+    document.getElementById("d-reveal").hidden = true;
+    document.getElementById("d-skip").hidden = true;
+    return;
+  }
+  let pick;
+  do { pick = p[Math.floor(Math.random() * p.length)]; } while (p.length > 1 && cur && pick.k === cur.k);
+  cur = pick;
+  document.getElementById("d-topic").textContent = `Day ${pick.tp.day} · ${pick.tp.t}${pick.q.star ? " · ★" : ""}`;
+  document.getElementById("d-q").innerHTML = inline(pick.q.q);
+  ans.innerHTML = md(pick.q.a);
+  document.getElementById("d-reveal").hidden = false;
+  document.getElementById("d-skip").hidden = false;
+}
+document.getElementById("d-reveal").onclick = () => {
+  document.getElementById("d-ans").hidden = false;
+  document.getElementById("d-reveal").hidden = true;
+  document.getElementById("d-yes").hidden = false;
+  document.getElementById("d-no").hidden = false;
+};
+document.getElementById("d-yes").onclick = () => { if (cur) { state.known[cur.k] = true; save(); refresh(); } next(); };
+document.getElementById("d-no").onclick = () => { if (cur) { state.known[cur.k] = false; save(); refresh(); } next(); };
+document.getElementById("d-skip").onclick = next;
+["d-scope", "d-star", "d-unknown"].forEach(id => document.getElementById(id).addEventListener("change", next));
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const tab = e.target.closest(".tab");
+  if (tab) { showTab(tab.dataset.tab); return; }
+  const chk = e.target.closest(".check");
+  if (chk) { const id = chk.closest(".topic").id.slice(2); state.topics[id] = !state.topics[id]; save(); refresh(); return; }
+  const op = e.target.closest(".open");
+  if (op) {
+    const body = op.closest(".topic").querySelector(".body");
+    const open = op.getAttribute("aria-expanded") === "true";
+    op.setAttribute("aria-expanded", !open); body.hidden = open; return;
+  }
+  const kn = e.target.closest(".known");
+  if (kn) { const k = kn.closest("[data-k]").dataset.k; state.known[k] = !state.known[k]; save(); refresh(); return; }
+  const act = e.target.closest("[data-act]");
+  if (act) {
+    const panel = act.closest(".panel");
+    if (act.dataset.act === "expand") {
+      const opening = act.textContent.startsWith("Expand");
+      panel.querySelectorAll(".open").forEach(o => { o.setAttribute("aria-expanded", opening); o.closest(".topic").querySelector(".body").hidden = !opening; });
+      act.textContent = opening ? "Collapse all" : "Expand all";
+    } else {
+      const showing = act.textContent.startsWith("Show");
+      panel.querySelectorAll("details.ans").forEach(d => d.open = showing);
+      if (showing) panel.querySelectorAll(".open").forEach(o => { o.setAttribute("aria-expanded", true); o.closest(".topic").querySelector(".body").hidden = false; });
+      act.textContent = showing ? "Hide all answers" : "Show all answers";
+    }
+  }
+});
+document.querySelectorAll(".start").forEach(inp => inp.addEventListener("change", () => {
+  if (inp.value) { state.start[inp.dataset.day] = inp.value; save(); times(); }
+}));
+document.getElementById("reset").onclick = () => {
+  if (confirm("Clear all ticks and known questions?")) { state = defaults(); save(); times(); refresh(); showTab("1"); }
+};
+
+build(); times(); refresh(); showTab(state.tab || "1");
+</script>
+</body>
+</html>

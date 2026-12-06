@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Angular Interview Cheat Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e2a;
+    --border: #252836;
+    --accent: #e8ff47;
+    --accent2: #47c8ff;
+    --accent3: #ff6b6b;
+    --accent4: #b47aff;
+    --accent5: #47ffb4;
+    --text: #e8eaf0;
+    --text-dim: #8890a8;
+    --text-dimmer: #4a5068;
+    --code-bg: #0a0c11;
+    --tag-bg: #1e2235;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, #0d0f14 0%, #13161e 40%, #0f1a26 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(232,255,71,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 20%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(71,200,255,0.05) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(232,255,71,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(232,255,71,0.25);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -1px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    color: var(--text-dim);
+    margin-top: 12px;
+    font-size: 14px;
+    max-width: 560px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 24px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .hero-meta span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dimmer);
+    letter-spacing: 1px;
+  }
+  .hero-meta span b { color: var(--accent2); font-weight: 500; }
+
+  /* NAV */
+  .toc {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+    padding: 14px 16px;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* LAYOUT */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .full-width { grid-column: 1 / -1; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border); }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .card-num {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dimmer);
+  }
+  .card-body { padding: 20px; }
+
+  /* COLOR THEMES */
+  .t-yellow .card-icon { background: rgba(232,255,71,0.12); }
+  .t-yellow .card-title { color: var(--accent); }
+  .t-blue .card-icon { background: rgba(71,200,255,0.12); }
+  .t-blue .card-title { color: var(--accent2); }
+  .t-red .card-icon { background: rgba(255,107,107,0.12); }
+  .t-red .card-title { color: var(--accent3); }
+  .t-purple .card-icon { background: rgba(180,122,255,0.12); }
+  .t-purple .card-title { color: var(--accent4); }
+  .t-green .card-icon { background: rgba(71,255,180,0.12); }
+  .t-green .card-title { color: var(--accent5); }
+  .t-orange .card-icon { background: rgba(255,160,71,0.12); }
+  .t-orange .card-title { color: #ffa047; }
+
+  /* QA BLOCKS */
+  .qa { margin-bottom: 18px; }
+  .qa:last-child { margin-bottom: 0; }
+  .q {
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .q-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dimmer);
+    background: var(--tag-bg);
+    border-radius: 3px;
+    padding: 1px 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .a {
+    color: var(--text-dim);
+    font-size: 13px;
+    padding-left: 28px;
+    border-left: 2px solid var(--border);
+    margin-left: 8px;
+    padding-left: 12px;
+    margin-bottom: 8px;
+  }
+  .a em { color: var(--accent2); font-style: normal; font-weight: 500; }
+  .a strong { color: var(--text); font-weight: 500; }
+
+  /* CODE */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    margin: 8px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #c8d0e8;
+  }
+  .kw { color: #b47aff; }  /* keywords */
+  .dc { color: #e8ff47; }  /* decorators */
+  .fn { color: #47c8ff; }  /* functions */
+  .str { color: #47ffb4; } /* strings */
+  .cm { color: #4a5068; }  /* comments */
+  .cls { color: #ffa047; } /* class */
+
+  /* INLINE CODE */
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    color: var(--accent2);
+  }
+
+  /* TAGS */
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* TABLE */
+  .tbl { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  .tbl th {
+    background: var(--code-bg);
+    color: var(--text-dim);
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .tbl td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+    vertical-align: top;
+  }
+  .tbl td:first-child { color: var(--text); font-weight: 500; font-family: 'DM Mono', monospace; font-size: 12px; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16px 0;
+  }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .badge-y { background: rgba(232,255,71,0.1); color: var(--accent); border: 1px solid rgba(232,255,71,0.2); }
+  .badge-b { background: rgba(71,200,255,0.1); color: var(--accent2); border: 1px solid rgba(71,200,255,0.2); }
+  .badge-r { background: rgba(255,107,107,0.1); color: var(--accent3); border: 1px solid rgba(255,107,107,0.2); }
+
+  /* SECTION LABEL */
+  .section-label {
+    grid-column: 1/-1;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    padding: 8px 0 4px;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  /* CALLOUT */
+  .callout {
+    background: rgba(232,255,71,0.05);
+    border: 1px solid rgba(232,255,71,0.15);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin: 10px 0 0;
+  }
+  .callout strong { color: var(--accent); }
+  .callout-b {
+    background: rgba(71,200,255,0.05);
+    border-color: rgba(71,200,255,0.15);
+  }
+  .callout-b strong { color: var(--accent2); }
+  .callout-p {
+    background: rgba(180,122,255,0.05);
+    border-color: rgba(180,122,255,0.15);
+  }
+  .callout-p strong { color: var(--accent4); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--text-dimmer);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  @media(max-width: 900px) {
+    .container { grid-template-columns: 1fr; padding: 20px; }
+    .full-width { grid-column: 1; }
+    .hero { padding: 32px 20px 24px; }
+    .toc { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Interview Ready</div>
+  <h1>Angular <span>Cheat Sheet</span></h1>
+  <p>Everything you need to crack Angular interviews — components, directives, services, routing, forms, RxJS, and more — explained simply with examples.</p>
+  <div class="hero-meta">
+    <span>Topics <b>15+</b></span>
+    <span>Questions <b>80+</b></span>
+    <span>Coverage <b>Basics → Advanced</b></span>
+  </div>
+</div>
+
+<!-- TOC -->
+<nav class="toc">
+  <a href="#components">Components</a>
+  <a href="#databinding">Data Binding</a>
+  <a href="#directives">Directives</a>
+  <a href="#pipes">Pipes</a>
+  <a href="#services">Services & DI</a>
+  <a href="#modules">Modules</a>
+  <a href="#routing">Routing</a>
+  <a href="#forms">Forms</a>
+  <a href="#http">HTTP Client</a>
+  <a href="#rxjs">RxJS</a>
+  <a href="#lifecycle">Lifecycle</a>
+  <a href="#viewchild">ViewChild</a>
+  <a href="#change">Change Detection</a>
+  <a href="#lazy">Lazy Loading</a>
+  <a href="#guards">Guards & Interceptors</a>
+</nav>
+
+<div class="container">
+
+  <!-- ═══════════════════════ COMPONENTS ═══════════════════════ -->
+  <div class="section-label" id="components">01 — Components</div>
+
+  <div class="card t-yellow full-width">
+    <div class="card-header">
+      <div class="card-icon">⬡</div>
+      <span class="card-title">Components — The Building Blocks</span>
+      <span class="card-num">Q1–Q8</span>
+    </div>
+    <div class="card-body">
+      <p style="color:var(--text-dim); font-size:13px; margin-bottom:16px;">A component = <strong>HTML template + TypeScript class + CSS styles</strong>. Think of it like a custom HTML element you define yourself.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q1</span> What is a component in Angular?</div>
+            <div class="a">A reusable UI piece with its own template, logic, and styles. Example: <em>NavbarComponent</em>, <em>UserCardComponent</em>.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q2</span> What does @Component decorator do?</div>
+            <div class="a">Tells Angular "this class is a component". Contains <em>selector</em>, <em>templateUrl</em>, <em>styleUrls</em>.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q3</span> What is a selector?</div>
+            <div class="a">The custom HTML tag to use the component. <code>selector: 'app-user'</code> → you write <code>&lt;app-user&gt;&lt;/app-user&gt;</code> in HTML.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q4</span> Inline template vs templateUrl?</div>
+            <div class="a"><em>template</em>: HTML written directly in decorator (small components). <em>templateUrl</em>: points to a separate .html file (preferred).</div>
+          </div>
+        </div>
+        <div>
+          <pre><span class="dc">@Component</span>({
+  selector: <span class="str">'app-user'</span>,
+  templateUrl: <span class="str">'./user.component.html'</span>,
+  styleUrls: [<span class="str">'./user.component.css'</span>]
+})
+<span class="kw">export class</span> <span class="cls">UserComponent</span> {
+  name = <span class="str">'Pavan'</span>;
+  age = <span class="fn">25</span>;
+}</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q5</span> What is Component encapsulation?</div>
+            <div class="a"><strong>Emulated</strong> (default): scopes CSS to the component. <strong>None</strong>: global CSS. <strong>ShadowDom</strong>: native browser shadow DOM.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q6</span> How do you pass data between parent → child?</div>
+            <div class="a">Use <code>@Input()</code> decorator in the child. Parent binds: <code>[userName]="name"</code>.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q7</span> How do you pass data from child → parent?</div>
+            <div class="a">Use <code>@Output()</code> with <code>EventEmitter</code>. Child emits an event; parent listens with <code>(eventName)="handler($event)"</code>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ DATA BINDING ═══════════════════════ -->
+  <div class="section-label" id="databinding">02 — Data Binding</div>
+
+  <div class="card t-blue">
+    <div class="card-header">
+      <div class="card-icon">⇄</div>
+      <span class="card-title">Data Binding Types</span>
+      <span class="card-num">Q9–Q14</span>
+    </div>
+    <div class="card-body">
+      <table class="tbl">
+        <tr><th>Type</th><th>Syntax</th><th>Direction</th></tr>
+        <tr><td>Interpolation</td><td><code>{{ value }}</code></td><td>TS → HTML</td></tr>
+        <tr><td>Property Binding</td><td><code>[property]="expr"</code></td><td>TS → HTML</td></tr>
+        <tr><td>Event Binding</td><td><code>(event)="fn()"</code></td><td>HTML → TS</td></tr>
+        <tr><td>Two-way Binding</td><td><code>[(ngModel)]="prop"</code></td><td>Both ways</td></tr>
+        <tr><td>Attribute Binding</td><td><code>[attr.colspan]="n"</code></td><td>TS → HTML</td></tr>
+        <tr><td>Class Binding</td><td><code>[class.active]="bool"</code></td><td>TS → HTML</td></tr>
+        <tr><td>Style Binding</td><td><code>[style.color]="color"</code></td><td>TS → HTML</td></tr>
+      </table>
+      <div class="qa" style="margin-top:14px;">
+        <div class="q"><span class="q-num">Q10</span> What is two-way binding? Banana-in-a-box?</div>
+        <div class="a"><code>[(ngModel)]</code> = <em>property binding + event binding</em> combined. The <em>[(  )]</em> syntax looks like a banana in a box 🍌. Needs <code>FormsModule</code> imported.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card t-blue">
+    <div class="card-header">
+      <div class="card-icon">📡</div>
+      <span class="card-title">@Input & @Output</span>
+      <span class="card-num">Q15–Q17</span>
+    </div>
+    <div class="card-body">
+      <pre><span class="cm">// Child Component</span>
+<span class="dc">@Input</span>() title: <span class="fn">string</span>;
+<span class="dc">@Output</span>() clicked = <span class="kw">new</span> <span class="cls">EventEmitter</span>&lt;<span class="fn">string</span>&gt;();
+
+onClick() {
+  <span class="kw">this</span>.clicked.emit(<span class="str">'button-clicked'</span>);
+}</pre>
+      <pre><span class="cm">&lt;!-- Parent Template --&gt;</span>
+&lt;app-child 
+  [title]=<span class="str">"myTitle"</span>
+  (clicked)=<span class="str">"onChildClick($event)"</span>&gt;
+&lt;/app-child&gt;</pre>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q17</span> What is @Input() alias?</div>
+        <div class="a"><code>@Input('userName') name: string</code> — the parent uses <code>[userName]</code> but internally the class uses <code>name</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ DIRECTIVES ═══════════════════════ -->
+  <div class="section-label" id="directives">03 — Directives</div>
+
+  <div class="card t-red full-width">
+    <div class="card-header">
+      <div class="card-icon">✦</div>
+      <span class="card-title">Directives — Structural & Attribute</span>
+      <span class="card-num">Q18–Q26</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px;">
+        <div>
+          <p style="font-family:'DM Mono',monospace; font-size:11px; color:var(--accent3); letter-spacing:1px; margin-bottom:10px;">STRUCTURAL — Change DOM</p>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q18</span> *ngIf</div>
+            <div class="a">Adds/removes element from DOM based on condition.</div>
+          </div>
+          <pre>&lt;div <span class="dc">*ngIf</span>=<span class="str">"isLoggedIn"</span>&gt;Hi!&lt;/div&gt;
+&lt;div <span class="dc">*ngIf</span>=<span class="str">"x; else noX"</span>&gt;X!&lt;/div&gt;
+&lt;ng-template #noX&gt;No X&lt;/ng-template&gt;</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q19</span> *ngFor</div>
+            <div class="a">Loops over an array. <em>index</em>, <em>first</em>, <em>last</em>, <em>even</em>, <em>odd</em> available.</div>
+          </div>
+          <pre>&lt;li <span class="dc">*ngFor</span>=<span class="str">"let item of list; 
+  let i = index"</span>&gt;
+  {{i}} - {{item}}
+&lt;/li&gt;</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q20</span> *ngSwitch</div>
+            <div class="a">Like a switch-case for templates.</div>
+          </div>
+          <pre>&lt;div [<span class="dc">ngSwitch</span>]=<span class="str">"color"</span>&gt;
+  &lt;p <span class="dc">*ngSwitchCase</span>=<span class="str">"'red'"</span>&gt;Red&lt;/p&gt;
+  &lt;p <span class="dc">*ngSwitchDefault</span>&gt;Other&lt;/p&gt;
+&lt;/div&gt;</pre>
+        </div>
+        <div>
+          <p style="font-family:'DM Mono',monospace; font-size:11px; color:var(--accent2); letter-spacing:1px; margin-bottom:10px;">ATTRIBUTE — Change Appearance</p>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q21</span> ngClass</div>
+            <div class="a">Conditionally adds CSS classes.</div>
+          </div>
+          <pre>[<span class="dc">ngClass</span>]=<span class="str">"{'active': isActive, 
+              'error': hasError}"</span></pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q22</span> ngStyle</div>
+            <div class="a">Conditionally applies inline styles.</div>
+          </div>
+          <pre>[<span class="dc">ngStyle</span>]=<span class="str">"{'color': textColor, 
+              'font-size': size + 'px'}"</span></pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q23</span> Diff: Structural vs Attribute?</div>
+            <div class="a"><em>Structural</em>: change DOM structure (add/remove). Always prefixed with <code>*</code>. <em>Attribute</em>: change appearance/behavior, no DOM change.</div>
+          </div>
+        </div>
+        <div>
+          <p style="font-family:'DM Mono',monospace; font-size:11px; color:var(--accent5); letter-spacing:1px; margin-bottom:10px;">CUSTOM DIRECTIVE</p>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q24</span> How to create a custom directive?</div>
+            <div class="a">Use <code>@Directive</code> decorator with a selector. Access host element via <code>ElementRef</code>.</div>
+          </div>
+          <pre><span class="dc">@Directive</span>({
+  selector: <span class="str">'[appHighlight]'</span>
+})
+<span class="kw">export class</span> <span class="cls">HighlightDirective</span> {
+  <span class="kw">constructor</span>(<span class="kw">private</span> el: <span class="cls">ElementRef</span>) {}
+
+  <span class="dc">@HostListener</span>(<span class="str">'mouseenter'</span>)
+  onMouseEnter() {
+    <span class="kw">this</span>.el.nativeElement.style
+      .background = <span class="str">'yellow'</span>;
+  }
+}</pre>
+          <pre><span class="cm">&lt;!-- Usage --&gt;</span>
+&lt;p <span class="dc">appHighlight</span>&gt;Hover me!&lt;/p&gt;</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q25</span> What is @HostListener?</div>
+            <div class="a">Listens to DOM events on the host element inside a directive. E.g., <em>click</em>, <em>mouseenter</em>, <em>keydown</em>.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q26</span> What is @HostBinding?</div>
+            <div class="a">Binds a property of the directive to the host element. E.g., <code>@HostBinding('class.active') isActive = true</code>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PIPES ═══════════════════════ -->
+  <div class="section-label" id="pipes">04 — Pipes</div>
+
+  <div class="card t-purple">
+    <div class="card-header">
+      <div class="card-icon">⟿</div>
+      <span class="card-title">Built-in Pipes</span>
+      <span class="card-num">Q27–Q30</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q27</span> What is a Pipe?</div>
+        <div class="a">Transforms displayed data in templates. Like a filter. Syntax: <code>value | pipeName:args</code></div>
+      </div>
+      <table class="tbl">
+        <tr><th>Pipe</th><th>Example</th><th>Output</th></tr>
+        <tr><td>date</td><td><code>today | date:'dd/MM/yyyy'</code></td><td>12/04/2026</td></tr>
+        <tr><td>uppercase</td><td><code>'hello' | uppercase</code></td><td>HELLO</td></tr>
+        <tr><td>lowercase</td><td><code>'HELLO' | lowercase</code></td><td>hello</td></tr>
+        <tr><td>currency</td><td><code>1000 | currency:'INR'</code></td><td>₹1,000</td></tr>
+        <tr><td>percent</td><td><code>0.75 | percent</code></td><td>75%</td></tr>
+        <tr><td>json</td><td><code>obj | json</code></td><td>JSON string</td></tr>
+        <tr><td>slice</td><td><code>arr | slice:0:3</code></td><td>first 3 items</td></tr>
+        <tr><td>async</td><td><code>obs$ | async</code></td><td>auto-subscribes</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card t-purple">
+    <div class="card-header">
+      <div class="card-icon">⚙</div>
+      <span class="card-title">Custom Pipe & Pure vs Impure</span>
+      <span class="card-num">Q31–Q33</span>
+    </div>
+    <div class="card-body">
+      <pre><span class="dc">@Pipe</span>({ name: <span class="str">'capitalize'</span>, pure: <span class="kw">true</span> })
+<span class="kw">export class</span> <span class="cls">CapitalizePipe</span> <span class="kw">implements</span> <span class="cls">PipeTransform</span> {
+  transform(value: <span class="fn">string</span>): <span class="fn">string</span> {
+    <span class="kw">return</span> value.charAt(<span class="fn">0</span>).toUpperCase() + value.slice(<span class="fn">1</span>);
+  }
+}
+<span class="cm">// Usage: {{ 'pavan' | capitalize }} → Pavan</span></pre>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q32</span> Pure vs Impure Pipe?</div>
+        <div class="a"><strong>Pure</strong> (default): runs only when input reference changes. Fast. <strong>Impure</strong> (<code>pure: false</code>): runs on every change detection cycle. Use carefully — can be slow. Example: filtering a mutable array needs impure.</div>
+      </div>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q33</span> What is async pipe?</div>
+        <div class="a">Automatically subscribes to an Observable/Promise and unsubscribes on destroy. Prevents memory leaks. Use: <code>{{ data$ | async }}</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ SERVICES & DI ═══════════════════════ -->
+  <div class="section-label" id="services">05 — Services & Dependency Injection</div>
+
+  <div class="card t-green full-width">
+    <div class="card-header">
+      <div class="card-icon">⚙</div>
+      <span class="card-title">Services & Dependency Injection (DI)</span>
+      <span class="card-num">Q34–Q40</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q34</span> What is a Service?</div>
+            <div class="a">A class that handles business logic, HTTP calls, or shared state — separate from UI. Think of it as a "helper" class. Example: <em>UserService</em>, <em>AuthService</em>.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q35</span> What is Dependency Injection?</div>
+            <div class="a">Angular automatically creates and provides instances of services when a class needs them. You just declare it in the constructor — Angular does the rest.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q36</span> What does providedIn: 'root' mean?</div>
+            <div class="a">The service is a <em>singleton</em> — one instance shared across the entire app. Most common setup.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q37</span> When to use providedIn: 'any' or a module?</div>
+            <div class="a"><em>'any'</em>: each lazy-loaded module gets its own instance. Module-level: scope service to that module only.</div>
+          </div>
+        </div>
+        <div>
+          <pre><span class="dc">@Injectable</span>({ providedIn: <span class="str">'root'</span> })
+<span class="kw">export class</span> <span class="cls">UserService</span> {
+  getUsers(): <span class="cls">Observable</span>&lt;<span class="cls">User</span>[]&gt; {
+    <span class="kw">return</span> <span class="kw">this</span>.http.get&lt;<span class="cls">User</span>[]&gt;(<span class="str">'/api/users'</span>);
+  }
+  <span class="kw">constructor</span>(<span class="kw">private</span> http: <span class="cls">HttpClient</span>) {}
+}</pre>
+          <pre><span class="cm">// Injecting into a component</span>
+<span class="kw">export class</span> <span class="cls">AppComponent</span> {
+  <span class="kw">constructor</span>(<span class="kw">private</span> userSvc: <span class="cls">UserService</span>) {}
+
+  ngOnInit() {
+    <span class="kw">this</span>.userSvc.getUsers().subscribe(
+      users => <span class="kw">this</span>.users = users
+    );
+  }
+}</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q39</span> What is the Injector tree?</div>
+            <div class="a">Angular has a hierarchy: <em>Root Injector → Module Injector → Component Injector</em>. Angular looks up the tree to find a provider.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q40</span> What is @Injectable?</div>
+            <div class="a">Marks the class as injectable — means it can receive dependencies itself (e.g., HttpClient inside a service).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ MODULES ═══════════════════════ -->
+  <div class="section-label" id="modules">06 — NgModules</div>
+
+  <div class="card t-yellow">
+    <div class="card-header">
+      <div class="card-icon">□</div>
+      <span class="card-title">NgModule Basics</span>
+      <span class="card-num">Q41–Q45</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q41</span> What is @NgModule?</div>
+        <div class="a">A container for a cohesive block of features. Every Angular app has at least one — <code>AppModule</code>.</div>
+      </div>
+      <pre><span class="dc">@NgModule</span>({
+  declarations: [<span class="cls">AppComponent</span>, <span class="cls">UserComponent</span>],  <span class="cm">// components/directives/pipes</span>
+  imports:      [<span class="cls">BrowserModule</span>, <span class="cls">HttpClientModule</span>],  <span class="cm">// other modules</span>
+  providers:    [<span class="cls">UserService</span>],  <span class="cm">// services (or use providedIn:'root')</span>
+  exports:      [<span class="cls">UserComponent</span>],  <span class="cm">// share with other modules</span>
+  bootstrap:    [<span class="cls">AppComponent</span>]   <span class="cm">// root component</span>
+})</pre>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q44</span> Feature module vs Shared module?</div>
+        <div class="a"><em>Feature module</em>: groups related features (e.g., <code>UserModule</code>). <em>Shared module</em>: holds common components/pipes used across multiple modules.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ ROUTING ═══════════════════════ -->
+  <div class="section-label" id="routing">07 — Routing</div>
+
+  <div class="card t-blue full-width">
+    <div class="card-header">
+      <div class="card-icon">↗</div>
+      <span class="card-title">Router — Navigation & Routes</span>
+      <span class="card-num">Q46–Q54</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q46</span> How to define routes?</div>
+            <div class="a">An array of route objects with <em>path</em> and <em>component</em>. Added to <code>RouterModule.forRoot(routes)</code>.</div>
+          </div>
+          <pre><span class="kw">const</span> routes: <span class="cls">Routes</span> = [
+  { path: <span class="str">''</span>, component: <span class="cls">HomeComponent</span> },
+  { path: <span class="str">'users'</span>, component: <span class="cls">UsersComponent</span> },
+  { path: <span class="str">'user/:id'</span>, component: <span class="cls">UserDetailComponent</span> },
+  { path: <span class="str">'**'</span>, component: <span class="cls">NotFoundComponent</span> }
+];</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q48</span> How to navigate programmatically?</div>
+            <div class="a">Inject <code>Router</code> and call <code>this.router.navigate(['/users', id])</code>.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q49</span> How to read route params?</div>
+            <div class="a">Inject <code>ActivatedRoute</code>. Use <code>this.route.snapshot.params['id']</code> or observable <code>this.route.params.subscribe()</code>.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q50</span> Params vs QueryParams vs Fragment?</div>
+            <div class="a"><em>Params</em>: <code>/user/5</code>. <em>QueryParams</em>: <code>/users?sort=name</code>. <em>Fragment</em>: <code>/page#section</code>.</div>
+          </div>
+        </div>
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q51</span> What is router-outlet?</div>
+            <div class="a">A placeholder in the template where the router renders matched components. <code>&lt;router-outlet&gt;&lt;/router-outlet&gt;</code></div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q52</span> What is routerLink?</div>
+            <div class="a">Directive to navigate without page reload. <code>&lt;a [routerLink]="['/users', id]"&gt;</code>. Add <code>routerLinkActive="active"</code> for active styling.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q53</span> What are child routes?</div>
+            <div class="a">Routes nested under a parent route. Rendered in a <code>&lt;router-outlet&gt;</code> inside the parent's template.</div>
+          </div>
+          <pre>{
+  path: <span class="str">'dashboard'</span>, component: <span class="cls">DashboardComponent</span>,
+  children: [
+    { path: <span class="str">'stats'</span>, component: <span class="cls">StatsComponent</span> },
+    { path: <span class="str">'reports'</span>, component: <span class="cls">ReportsComponent</span> }
+  ]
+}</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q54</span> What is forRoot vs forChild?</div>
+            <div class="a"><code>forRoot</code>: used in AppModule (registers router services). <code>forChild</code>: used in feature modules (adds routes without re-registering services).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ FORMS ═══════════════════════ -->
+  <div class="section-label" id="forms">08 — Forms</div>
+
+  <div class="card t-orange full-width">
+    <div class="card-header">
+      <div class="card-icon">📋</div>
+      <span class="card-title">Template-Driven vs Reactive Forms</span>
+      <span class="card-num">Q55–Q63</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div>
+          <p style="font-family:'DM Mono',monospace; font-size:11px; color:#ffa047; margin-bottom:10px; letter-spacing:1px;">TEMPLATE-DRIVEN FORMS</p>
+          <div class="qa">
+            <div class="q">Simple, HTML-heavy, uses ngModel</div>
+            <div class="a">Good for simple forms. Import <code>FormsModule</code>.</div>
+          </div>
+          <pre>&lt;form #loginForm=<span class="str">"ngForm"</span> (ngSubmit)=<span class="str">"onSubmit(loginForm)"</span>&gt;
+  &lt;input <span class="dc">[(ngModel)]</span>=<span class="str">"user.email"</span>
+         name=<span class="str">"email"</span> required email&gt;
+  &lt;button type=<span class="str">"submit"</span>&gt;Login&lt;/button&gt;
+&lt;/form&gt;</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q57</span> What is ngForm, ngModel, ngModelGroup?</div>
+            <div class="a"><em>ngForm</em>: tracks the form state. <em>ngModel</em>: tracks individual input. <em>ngModelGroup</em>: groups related inputs (e.g., address fields).</div>
+          </div>
+          <div class="callout">
+            <strong>Form States:</strong> <code>valid</code>, <code>invalid</code>, <code>dirty</code> (user typed), <code>pristine</code> (untouched), <code>touched</code>, <code>untouched</code>
+          </div>
+        </div>
+        <div>
+          <p style="font-family:'DM Mono',monospace; font-size:11px; color:#ffa047; margin-bottom:10px; letter-spacing:1px;">REACTIVE FORMS</p>
+          <div class="qa">
+            <div class="q">TypeScript-heavy, more control, scalable</div>
+            <div class="a">Good for complex forms. Import <code>ReactiveFormsModule</code>.</div>
+          </div>
+          <pre><span class="cm">// Component TS</span>
+loginForm = <span class="kw">new</span> <span class="cls">FormGroup</span>({
+  email: <span class="kw">new</span> <span class="cls">FormControl</span>(<span class="str">''</span>, [<span class="cls">Validators</span>.required, 
+                                  <span class="cls">Validators</span>.email]),
+  password: <span class="kw">new</span> <span class="cls">FormControl</span>(<span class="str">''</span>, <span class="cls">Validators</span>.minLength(<span class="fn">6</span>))
+});</pre>
+          <pre><span class="cm">&lt;!-- Template --&gt;</span>
+&lt;form [formGroup]=<span class="str">"loginForm"</span> (ngSubmit)=<span class="str">"onSubmit()"</span>&gt;
+  &lt;input formControlName=<span class="str">"email"</span>&gt;
+  &lt;span *ngIf=<span class="str">"loginForm.get('email').invalid"</span>&gt;
+    Invalid email
+  &lt;/span&gt;
+&lt;/form&gt;</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q62</span> What is FormBuilder?</div>
+            <div class="a">Shorthand service to create reactive forms without <code>new FormControl()</code> each time. <code>this.fb.group({ email: ['', Validators.required] })</code></div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q63</span> What is FormArray?</div>
+            <div class="a">Manages a dynamic list of form controls. Use when users can add/remove items (e.g., adding multiple phone numbers).</div>
+          </div>
+        </div>
+      </div>
+      <hr class="divider"/>
+      <table class="tbl">
+        <tr><th></th><th>Template-Driven</th><th>Reactive</th></tr>
+        <tr><td>Module</td><td>FormsModule</td><td>ReactiveFormsModule</td></tr>
+        <tr><td>Form Model</td><td>HTML (ngModel)</td><td>TypeScript (FormGroup)</td></tr>
+        <tr><td>Validation</td><td>HTML attributes</td><td>Validators in TS</td></tr>
+        <tr><td>Testing</td><td>Harder</td><td>Easier</td></tr>
+        <tr><td>Best for</td><td>Simple forms</td><td>Complex, dynamic forms</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ HTTP CLIENT ═══════════════════════ -->
+  <div class="section-label" id="http">09 — HTTP Client</div>
+
+  <div class="card t-green">
+    <div class="card-header">
+      <div class="card-icon">⟳</div>
+      <span class="card-title">HttpClient — API Calls</span>
+      <span class="card-num">Q64–Q67</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q64</span> How to make HTTP calls?</div>
+        <div class="a">Import <code>HttpClientModule</code> in AppModule. Inject <code>HttpClient</code> in service.</div>
+      </div>
+      <pre><span class="dc">@Injectable</span>({ providedIn: <span class="str">'root'</span> })
+<span class="kw">export class</span> <span class="cls">ApiService</span> {
+  baseUrl = <span class="str">'https://api.example.com'</span>;
+
+  getUsers() { <span class="kw">return</span> <span class="kw">this</span>.http.get(<span class="str">`${this.baseUrl}/users`</span>); }
+  createUser(body) { <span class="kw">return</span> <span class="kw">this</span>.http.post(<span class="str">`${this.baseUrl}/users`</span>, body); }
+  updateUser(id, body) { <span class="kw">return</span> <span class="kw">this</span>.http.put(<span class="str">`${this.baseUrl}/users/${id}`</span>, body); }
+  deleteUser(id) { <span class="kw">return</span> <span class="kw">this</span>.http.delete(<span class="str">`${this.baseUrl}/users/${id}`</span>); }
+}</pre>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q66</span> How to pass headers / query params?</div>
+        <div class="a">Use <code>HttpHeaders</code> and <code>HttpParams</code> as options.</div>
+      </div>
+      <pre><span class="kw">const</span> headers = <span class="kw">new</span> <span class="cls">HttpHeaders</span>({ <span class="str">'Authorization'</span>: <span class="str">'Bearer token'</span> });
+<span class="kw">const</span> params  = <span class="kw">new</span> <span class="cls">HttpParams</span>().set(<span class="str">'page'</span>, <span class="str">'1'</span>);
+<span class="kw">this</span>.http.get(<span class="str">'/api/users'</span>, { headers, params });</pre>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ RXJS ═══════════════════════ -->
+  <div class="section-label" id="rxjs">10 — RxJS & Observables</div>
+
+  <div class="card t-purple full-width">
+    <div class="card-header">
+      <div class="card-icon">∿</div>
+      <span class="card-title">RxJS — Observables, Subjects, Operators</span>
+      <span class="card-num">Q68–Q76</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q68</span> Observable vs Promise?</div>
+            <div class="a"><em>Promise</em>: one value, auto-executes. <em>Observable</em>: multiple values over time, lazy (runs on subscribe).</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q69</span> How to subscribe?</div>
+            <div class="a">Call <code>.subscribe({ next, error, complete })</code>.</div>
+          </div>
+          <pre>obs$.subscribe({
+  next: v => console.log(v),
+  error: e => console.error(e),
+  complete: () => console.log(<span class="str">'Done'</span>)
+});</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q70</span> What is Subject?</div>
+            <div class="a">Both an Observable AND an Observer. You can emit values manually with <code>.next(value)</code>.</div>
+          </div>
+          <table class="tbl" style="margin-top:8px;">
+            <tr><th>Type</th><th>Behavior</th></tr>
+            <tr><td>Subject</td><td>No initial value</td></tr>
+            <tr><td>BehaviorSubject</td><td>Needs initial value, replays last</td></tr>
+            <tr><td>ReplaySubject</td><td>Replays N last values</td></tr>
+            <tr><td>AsyncSubject</td><td>Only last value on complete</td></tr>
+          </table>
+        </div>
+        <div>
+          <p style="font-family:'DM Mono',monospace; font-size:11px; color:var(--accent4); letter-spacing:1px; margin-bottom:10px;">KEY OPERATORS</p>
+          <table class="tbl">
+            <tr><th>Operator</th><th>What it does</th></tr>
+            <tr><td>map</td><td>Transform each value</td></tr>
+            <tr><td>filter</td><td>Filter values</td></tr>
+            <tr><td>tap</td><td>Side effects, don't change stream</td></tr>
+            <tr><td>switchMap</td><td>Cancel prev, switch to new observable</td></tr>
+            <tr><td>mergeMap</td><td>Merge all, concurrent</td></tr>
+            <tr><td>concatMap</td><td>Queue, one at a time</td></tr>
+            <tr><td>exhaustMap</td><td>Ignore new while one is active</td></tr>
+            <tr><td>combineLatest</td><td>Combine latest from multiple obs</td></tr>
+            <tr><td>forkJoin</td><td>Like Promise.all — all complete</td></tr>
+            <tr><td>takeUntil</td><td>Complete when notifier emits</td></tr>
+            <tr><td>debounceTime</td><td>Wait X ms after last emit</td></tr>
+            <tr><td>distinctUntilChanged</td><td>Skip duplicate consecutive values</td></tr>
+          </table>
+        </div>
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q74</span> switchMap vs mergeMap?</div>
+            <div class="a"><em>switchMap</em>: cancels the previous request (great for search-as-you-type). <em>mergeMap</em>: runs all in parallel (good for fire-and-forget).</div>
+          </div>
+          <pre><span class="cm">// Search input with debounce</span>
+searchInput.valueChanges.pipe(
+  debounceTime(<span class="fn">300</span>),
+  distinctUntilChanged(),
+  switchMap(query => <span class="kw">this</span>.api.search(query))
+).subscribe(results => ...)</pre>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q75</span> Memory leak — how to unsubscribe?</div>
+            <div class="a">3 ways: (1) <code>async pipe</code> in template (auto-unsub). (2) <code>takeUntil(this.destroy$)</code> pattern. (3) Manual <code>subscription.unsubscribe()</code> in <code>ngOnDestroy</code>.</div>
+          </div>
+          <pre><span class="kw">private</span> destroy$ = <span class="kw">new</span> <span class="cls">Subject</span>&lt;<span class="kw">void</span>&gt;();
+
+ngOnInit() {
+  obs$.pipe(takeUntil(<span class="kw">this</span>.destroy$))
+      .subscribe(v => ...);
+}
+ngOnDestroy() {
+  <span class="kw">this</span>.destroy$.next();
+  <span class="kw">this</span>.destroy$.complete();
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ LIFECYCLE ═══════════════════════ -->
+  <div class="section-label" id="lifecycle">11 — Lifecycle Hooks</div>
+
+  <div class="card t-red full-width">
+    <div class="card-header">
+      <div class="card-icon">◉</div>
+      <span class="card-title">Component Lifecycle Hooks — In Order</span>
+      <span class="card-num">Q77–Q82</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div>
+          <table class="tbl">
+            <tr><th>#</th><th>Hook</th><th>When it runs</th><th>Use for</th></tr>
+            <tr><td>1</td><td>ngOnChanges</td><td>@Input() value changes</td><td>React to parent data changes</td></tr>
+            <tr><td>2</td><td>ngOnInit</td><td>After 1st ngOnChanges</td><td>API calls, initialization ✅</td></tr>
+            <tr><td>3</td><td>ngDoCheck</td><td>Every change detection</td><td>Custom change detection</td></tr>
+            <tr><td>4</td><td>ngAfterContentInit</td><td>After content projection</td><td>Access ng-content children</td></tr>
+            <tr><td>5</td><td>ngAfterContentChecked</td><td>After every content check</td><td>Rarely used</td></tr>
+            <tr><td>6</td><td>ngAfterViewInit</td><td>After view + children init</td><td>Access DOM / @ViewChild ✅</td></tr>
+            <tr><td>7</td><td>ngAfterViewChecked</td><td>After every view check</td><td>Rarely used</td></tr>
+            <tr><td>8</td><td>ngOnDestroy</td><td>Before component removed</td><td>Unsubscribe, cleanup ✅</td></tr>
+          </table>
+        </div>
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q78</span> ngOnInit vs constructor?</div>
+            <div class="a"><em>Constructor</em>: runs when class is instantiated, DI happens here. <em>ngOnInit</em>: runs after Angular sets up the component and @Input() values. Always prefer ngOnInit for logic.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q79</span> When does ngOnChanges run?</div>
+            <div class="a">Every time a parent changes an <code>@Input()</code> property. It receives a <code>SimpleChanges</code> object with <em>previousValue</em> and <em>currentValue</em>. Does NOT trigger for object mutations — only reference changes.</div>
+          </div>
+          <pre><span class="kw">export class</span> <span class="cls">MyComponent</span> <span class="kw">implements</span> <span class="cls">OnInit</span>, <span class="cls">OnDestroy</span> {
+  <span class="dc">@Input</span>() title: <span class="fn">string</span>;
+
+  ngOnChanges(changes: <span class="cls">SimpleChanges</span>) {
+    <span class="kw">if</span>(changes[<span class="str">'title'</span>]) {
+      console.log(<span class="str">'title changed'</span>, changes[<span class="str">'title'</span>].currentValue);
+    }
+  }
+  ngOnInit() { <span class="cm">/* API calls here */</span> }
+  ngOnDestroy() { <span class="cm">/* cleanup here */</span> }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ VIEWCHILD ═══════════════════════ -->
+  <div class="section-label" id="viewchild">12 — ViewChild & ContentChild</div>
+
+  <div class="card t-blue">
+    <div class="card-header">
+      <div class="card-icon">◈</div>
+      <span class="card-title">ViewChild & ContentChild</span>
+      <span class="card-num">Q83–Q86</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q83</span> What is @ViewChild?</div>
+        <div class="a">Gets reference to a child component, directive, or DOM element inside the component's own template. Available after <code>ngAfterViewInit</code>.</div>
+      </div>
+      <pre><span class="dc">@ViewChild</span>(<span class="str">'myInput'</span>) inputRef: <span class="cls">ElementRef</span>;
+
+ngAfterViewInit() {
+  <span class="kw">this</span>.inputRef.nativeElement.focus(); <span class="cm">// focus on DOM element</span>
+}
+<span class="cm">// Template: &lt;input #myInput&gt;</span></pre>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q85</span> ViewChild vs ContentChild?</div>
+        <div class="a"><em>ViewChild</em>: queries the component's own template. <em>ContentChild</em>: queries projected content (things inserted via <code>&lt;ng-content&gt;</code>).</div>
+      </div>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q86</span> What is ng-content?</div>
+        <div class="a">Content projection — like a slot. Parent puts content inside child's tags, child renders it via <code>&lt;ng-content&gt;&lt;/ng-content&gt;</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ CHANGE DETECTION ═══════════════════════ -->
+  <div class="section-label" id="change">13 — Change Detection</div>
+
+  <div class="card t-yellow">
+    <div class="card-header">
+      <div class="card-icon">⟳</div>
+      <span class="card-title">Change Detection Strategy</span>
+      <span class="card-num">Q87–Q90</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q87</span> What is change detection?</div>
+        <div class="a">Angular's mechanism to sync the component class data with the DOM. Runs after every event, HTTP response, or timer.</div>
+      </div>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q88</span> Default vs OnPush?</div>
+        <div class="a"><em>Default</em>: checks every component on every event (safe but slow). <em>OnPush</em>: checks only when @Input references change OR an Observable emits. Much faster for large apps.</div>
+      </div>
+      <pre><span class="dc">@Component</span>({
+  changeDetection: <span class="cls">ChangeDetectionStrategy</span>.OnPush
+})</pre>
+      <div class="qa">
+        <div class="q"><span class="q-num">Q90</span> markForCheck vs detectChanges?</div>
+        <div class="a"><em>markForCheck()</em>: marks the component to be checked in the next CD cycle. <em>detectChanges()</em>: immediately triggers CD for this component. Use when you update state outside Angular (e.g., raw DOM events).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ LAZY LOADING ═══════════════════════ -->
+  <div class="section-label" id="lazy">14 — Lazy Loading</div>
+
+  <div class="card t-green full-width">
+    <div class="card-header">
+      <div class="card-icon">⟿</div>
+      <span class="card-title">Lazy Loading Modules — Performance</span>
+      <span class="card-num">Q91–Q94</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q91</span> What is lazy loading?</div>
+            <div class="a">Loading a module's JavaScript bundle only when the user navigates to that route — not on initial app load. Reduces initial bundle size = faster startup.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q92</span> How to lazy load a module?</div>
+            <div class="a">Use <code>loadChildren</code> with dynamic import in the route config.</div>
+          </div>
+          <pre><span class="kw">const</span> routes = [
+  {
+    path: <span class="str">'admin'</span>,
+    loadChildren: () => 
+      import(<span class="str">'./admin/admin.module'</span>)
+        .then(m => m.<span class="cls">AdminModule</span>)
+  }
+];</pre>
+        </div>
+        <div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q93</span> What is preloading strategy?</div>
+            <div class="a">After initial load, Angular pre-downloads lazy modules in background. Set <code>preloadingStrategy: PreloadAllModules</code> in <code>RouterModule.forRoot</code>. Best of both worlds: fast first load + instant future navigation.</div>
+          </div>
+          <div class="qa">
+            <div class="q"><span class="q-num">Q94</span> Eager vs Lazy vs Preloading?</div>
+            <div class="a"><em>Eager</em>: loaded at startup (default). <em>Lazy</em>: loaded on demand. <em>Preloading</em>: lazy but pre-fetched after initial load.</div>
+          </div>
+          <div class="callout callout-b">
+            <strong>Tip:</strong> Use <code>ng build --stats-json</code> + webpack bundle analyzer to visualize what's lazy loaded.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ GUARDS & INTERCEPTORS ═══════════════════════ -->
+  <div class="section-label" id="guards">15 — Guards & Interceptors</div>
+
+  <div class="card t-red">
+    <div class="card-header">
+      <div class="card-icon">🛡</div>
+      <span class="card-title">Route Guards</span>
+      <span class="card-num">Q95–Q99</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q95</span> What is a Route Guard?</div>
+        <div class="a">Controls if a user can access/leave a route. Example: redirect to login if not authenticated.</div>
+      </div>
+      <table class="tbl">
+        <tr><th>Guard</th><th>Purpose</th></tr>
+        <tr><td>CanActivate</td><td>Can user enter this route?</td></tr>
+        <tr><td>CanActivateChild</td><td>Can user enter child routes?</td></tr>
+        <tr><td>CanDeactivate</td><td>Can user leave this route? (unsaved form warning)</td></tr>
+        <tr><td>CanLoad</td><td>Can the lazy module even be loaded?</td></tr>
+        <tr><td>Resolve</td><td>Pre-fetch data before route activates</td></tr>
+      </table>
+      <pre><span class="dc">@Injectable</span>({ providedIn: <span class="str">'root'</span> })
+<span class="kw">export class</span> <span class="cls">AuthGuard</span> <span class="kw">implements</span> <span class="cls">CanActivate</span> {
+  canActivate(): <span class="fn">boolean</span> {
+    <span class="kw">return</span> <span class="kw">this</span>.authSvc.isLoggedIn()
+      ? <span class="kw">true</span>
+      : (<span class="kw">this</span>.router.navigate([<span class="str">'/login'</span>]), <span class="kw">false</span>);
+  }
+}
+<span class="cm">// In routes: { path: 'dashboard', canActivate: [AuthGuard] }</span></pre>
+    </div>
+  </div>
+
+  <div class="card t-orange">
+    <div class="card-header">
+      <div class="card-icon">⟳</div>
+      <span class="card-title">HTTP Interceptors</span>
+      <span class="card-num">Q100–Q102</span>
+    </div>
+    <div class="card-body">
+      <div class="qa">
+        <div class="q"><span class="q-num">Q100</span> What is an Interceptor?</div>
+        <div class="a">Middleware for HTTP requests/responses. Intercepts every request — attach auth token, add headers, handle errors globally, log requests.</div>
+      </div>
+      <pre><span class="dc">@Injectable</span>()
+<span class="kw">export class</span> <span class="cls">AuthInterceptor</span> <span class="kw">implements</span> <span class="cls">HttpInterceptor</span> {
+  intercept(req: <span class="cls">HttpRequest</span>&lt;<span class="kw">any</span>&gt;, next: <span class="cls">HttpHandler</span>) {
+    <span class="kw">const</span> token = localStorage.getItem(<span class="str">'token'</span>);
+    <span class="kw">const</span> cloned = req.clone({
+      headers: req.headers.set(<span class="str">'Authorization'</span>, <span class="str">`Bearer ${token}`</span>)
+    });
+    <span class="kw">return</span> next.handle(cloned);
+  }
+}</pre>
+      <pre><span class="cm">// Register in AppModule providers:</span>
+{
+  provide: <span class="cls">HTTP_INTERCEPTORS</span>,
+  useClass: <span class="cls">AuthInterceptor</span>,
+  multi: <span class="kw">true</span>
+}</pre>
+      <div class="callout callout-p">
+        <strong>Pro tip:</strong> <code>multi: true</code> allows multiple interceptors. They run in the order they are provided. Response path runs in reverse.
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK FIRE -->
+  <div class="section-label">16 — Quick Fire Concepts</div>
+
+  <div class="card t-purple full-width">
+    <div class="card-header">
+      <div class="card-icon">⚡</div>
+      <span class="card-title">Quick Fire — Commonly Asked</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px;">
+        <div>
+          <div class="qa">
+            <div class="q">What is Angular Universal?</div>
+            <div class="a">Server-Side Rendering (SSR) for Angular apps. Better SEO and faster first paint.</div>
+          </div>
+          <div class="qa">
+            <div class="q">What is Zone.js?</div>
+            <div class="a">Library Angular uses to detect async operations (setTimeout, HTTP, events) and trigger change detection automatically.</div>
+          </div>
+          <div class="qa">
+            <div class="q">What is ng-template?</div>
+            <div class="a">An Angular template that's not rendered by default. Used with structural directives or ViewContainerRef for conditional/dynamic templates.</div>
+          </div>
+        </div>
+        <div>
+          <div class="qa">
+            <div class="q">What is ng-container?</div>
+            <div class="a">A grouping element that adds no extra DOM node. Use when you need to apply *ngIf/*ngFor but don't want a wrapper div.</div>
+          </div>
+          <div class="qa">
+            <div class="q">What is trackBy in *ngFor?</div>
+            <div class="a">Performance optimization. Tells Angular how to identify list items uniquely so it doesn't re-render unchanged items. <code>*ngFor="let u of users; trackBy: trackByFn"</code></div>
+          </div>
+          <div class="qa">
+            <div class="q">AOT vs JIT compilation?</div>
+            <div class="a"><em>AOT</em> (Ahead-of-Time): compiles HTML/TS at build time → smaller bundle, faster. Default in production. <em>JIT</em> (Just-in-Time): compiles in the browser → slower, used in dev.</div>
+          </div>
+        </div>
+        <div>
+          <div class="qa">
+            <div class="q">What is a Resolver?</div>
+            <div class="a">Pre-fetches data before a route is activated. The component receives data ready in <code>this.route.snapshot.data</code>.</div>
+          </div>
+          <div class="qa">
+            <div class="q">What is safe navigation operator?</div>
+            <div class="a"><code>user?.address?.city</code> — avoids null reference errors in templates. Same as optional chaining in JS.</div>
+          </div>
+          <div class="qa">
+            <div class="q">What is Renderer2?</div>
+            <div class="a">Angular-safe way to manipulate the DOM (vs direct nativeElement access). Works with SSR since it's platform-agnostic.</div>
+          </div>
+          <div class="qa">
+            <div class="q">What are Standalone Components? (Angular 14+)</div>
+            <div class="a">Components without NgModule. Use <code>standalone: true</code> in decorator and <code>imports: []</code> directly in the component.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  ANGULAR INTERVIEW CHEAT SHEET · Built for Pavan · All basics to crack interviews · Good luck! 🚀
+</div>
+</body>
+</html>

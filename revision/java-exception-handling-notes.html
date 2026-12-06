@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Exception Handling — Interview Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e2a;
+    --border: #252a38;
+    --accent: #f0a500;
+    --accent2: #e05c5c;
+    --accent3: #4fc3f7;
+    --accent4: #7cfc9f;
+    --text: #e8eaf0;
+    --muted: #7a8099;
+    --code-bg: #0a0c11;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0d0f14 0%, #111520 50%, #0d0f14 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(240,165,0,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-tag::before { content: '//'; opacity: 0.5; }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+  h1 span { color: var(--accent); }
+  .hero-sub {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+    max-width: 520px;
+  }
+  .hero-badges {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--surface);
+  }
+  .badge.hot { border-color: var(--accent); color: var(--accent); background: rgba(240,165,0,0.06); }
+
+  /* NAV TOC */
+  .toc {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .toc a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+  .toc a:hover { color: var(--accent); border-color: var(--accent); background: rgba(240,165,0,0.05); }
+
+  /* MAIN */
+  main { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* SECTIONS */
+  .section {
+    margin-bottom: 56px;
+    animation: fadeIn 0.5s ease both;
+  }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform:none; } }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(240,165,0,0.1);
+    border: 1px solid rgba(240,165,0,0.3);
+    padding: 3px 8px;
+    border-radius: 4px;
+    min-width: 36px;
+    text-align: center;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent3);
+    margin: 20px 0 8px;
+  }
+
+  p { color: #c5c9d8; margin-bottom: 10px; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+  }
+  .card.accent-left { border-left: 3px solid var(--accent); }
+  .card.accent-red { border-left: 3px solid var(--accent2); }
+  .card.accent-blue { border-left: 3px solid var(--accent3); }
+  .card.accent-green { border-left: 3px solid var(--accent4); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon { font-size: 16px; }
+
+  /* CODE */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    margin: 12px 0;
+    position: relative;
+  }
+  pre::before {
+    content: 'Java';
+    position: absolute;
+    top: 8px; right: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    opacity: 0.5;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: #abb2bf;
+  }
+  .kw { color: #c678dd; }
+  .cl { color: #e5c07b; }
+  .str { color: #98c379; }
+  .cm { color: #5c6370; font-style: italic; }
+  .fn { color: #61afef; }
+  .num { color: #d19a66; }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 13.5px;
+  }
+  thead tr { background: var(--surface2); }
+  th {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    text-align: left;
+    padding: 10px 14px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: #c5c9d8;
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* CALLOUT */
+  .callout {
+    background: rgba(240,165,0,0.05);
+    border: 1px solid rgba(240,165,0,0.2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 13.5px;
+    color: #e0c47a;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .callout.blue { background: rgba(79,195,247,0.05); border-color: rgba(79,195,247,0.2); color: #8ed4f0; }
+  .callout.red { background: rgba(224,92,92,0.05); border-color: rgba(224,92,92,0.2); color: #f0a0a0; }
+  .callout.green { background: rgba(124,252,159,0.05); border-color: rgba(124,252,159,0.2); color: #90dca8; }
+
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* HIERARCHY */
+  .tree {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 2;
+  }
+  .tree .t-root { color: var(--accent); font-weight: 500; }
+  .tree .t-error { color: var(--accent2); }
+  .tree .t-checked { color: var(--accent3); }
+  .tree .t-unchecked { color: var(--accent4); }
+  .tree .t-dim { color: var(--muted); }
+
+  /* QUIZ */
+  .qa {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .qa-q {
+    padding: 14px 18px;
+    font-weight: 500;
+    font-size: 13.5px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    transition: background 0.2s;
+  }
+  .qa-q:hover { background: var(--surface2); }
+  .qa-q::after { content: '▸'; color: var(--accent); font-size: 12px; transition: transform 0.2s; }
+  .qa.open .qa-q::after { transform: rotate(90deg); }
+  .qa-a {
+    display: none;
+    padding: 0 18px 14px;
+    color: #c5c9d8;
+    font-size: 13.5px;
+    border-top: 1px solid var(--border);
+    margin-top: 0;
+    padding-top: 14px;
+  }
+  .qa.open .qa-a { display: block; }
+
+  /* TAG */
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .tag-hot { background: rgba(224,92,92,0.15); color: var(--accent2); border: 1px solid rgba(224,92,92,0.3); }
+  .tag-imp { background: rgba(240,165,0,0.1); color: var(--accent); border: 1px solid rgba(240,165,0,0.3); }
+  .tag-new { background: rgba(79,195,247,0.1); color: var(--accent3); border: 1px solid rgba(79,195,247,0.3); }
+
+  ul { list-style: none; padding: 0; }
+  ul li { padding: 4px 0 4px 18px; position: relative; color: #c5c9d8; font-size: 13.5px; }
+  ul li::before { content: '›'; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Java Interview Prep</div>
+  <h1>Exception <span>Handling</span><br>Complete Notes</h1>
+  <p class="hero-sub">All topics covered — from basics to tricky interview questions. Read, revise, ace it.</p>
+  <div class="hero-badges">
+    <span class="badge hot">🔥 Frequently Asked</span>
+    <span class="badge">try-catch-finally</span>
+    <span class="badge">Custom Exceptions</span>
+    <span class="badge">throw vs throws</span>
+    <span class="badge">Multi-catch</span>
+    <span class="badge">try-with-resources</span>
+    <span class="badge">Chained Exceptions</span>
+  </div>
+</div>
+
+<!-- TOC -->
+<nav class="toc">
+  <a href="#s1">01 Basics</a>
+  <a href="#s2">02 Hierarchy</a>
+  <a href="#s3">03 Checked vs Unchecked</a>
+  <a href="#s4">04 try-catch-finally</a>
+  <a href="#s5">05 throw vs throws</a>
+  <a href="#s6">06 Multi-catch</a>
+  <a href="#s7">07 try-with-resources</a>
+  <a href="#s8">08 Custom Exceptions</a>
+  <a href="#s9">09 Chained Exceptions</a>
+  <a href="#s10">10 Best Practices</a>
+  <a href="#s11">11 Interview Q&A</a>
+</nav>
+
+<main>
+
+<!-- 01 BASICS -->
+<section class="section" id="s1">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2>What is an Exception?</h2>
+  </div>
+
+  <p>An <strong>exception</strong> is an unwanted or unexpected event that disrupts the normal flow of a program at runtime.</p>
+
+  <div class="grid-2">
+    <div class="card accent-left">
+      <div class="card-title"><span class="icon">⚙️</span> Error</div>
+      <p style="font-size:13px">Serious problem — JVM can't recover. You should NOT handle these.</p>
+      <ul>
+        <li>OutOfMemoryError</li>
+        <li>StackOverflowError</li>
+      </ul>
+    </div>
+    <div class="card accent-red">
+      <div class="card-title"><span class="icon">⚠️</span> Exception</div>
+      <p style="font-size:13px">Recoverable problem — you CAN and SHOULD handle these.</p>
+      <ul>
+        <li>IOException</li>
+        <li>NullPointerException</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="callout-icon">💡</span>
+    <span><strong>Simple Rule:</strong> Errors = JVM problems (don't touch). Exceptions = your program problems (handle them).</span>
+  </div>
+</section>
+
+<!-- 02 HIERARCHY -->
+<section class="section" id="s2">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2>Exception Hierarchy <span class="tag tag-hot">HOT</span></h2>
+  </div>
+
+  <div class="tree">
+    <div class="t-root">java.lang.Throwable</div>
+    <div>├── <span class="t-error">Error</span>  <span class="t-dim">← JVM-level, don't handle</span></div>
+    <div>│   ├── OutOfMemoryError</div>
+    <div>│   ├── StackOverflowError</div>
+    <div>│   └── VirtualMachineError</div>
+    <div>│</div>
+    <div>└── <span class="t-checked">Exception</span>  <span class="t-dim">← handle these</span></div>
+    <div>    ├── <span class="t-checked">IOException</span>  <span class="t-dim">← Checked ✅</span></div>
+    <div>    ├── <span class="t-checked">SQLException</span>  <span class="t-dim">← Checked ✅</span></div>
+    <div>    ├── <span class="t-checked">ClassNotFoundException</span>  <span class="t-dim">← Checked ✅</span></div>
+    <div>    └── <span class="t-unchecked">RuntimeException</span>  <span class="t-dim">← Unchecked ❌</span></div>
+    <div>        ├── NullPointerException</div>
+    <div>        ├── ArrayIndexOutOfBoundsException</div>
+    <div>        ├── ArithmeticException</div>
+    <div>        ├── ClassCastException</div>
+    <div>        └── IllegalArgumentException</div>
+  </div>
+</section>
+
+<!-- 03 CHECKED vs UNCHECKED -->
+<section class="section" id="s3">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2>Checked vs Unchecked Exceptions <span class="tag tag-hot">HOT</span></h2>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Checked ✅</th>
+        <th>Unchecked ❌</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Detected by</td><td>Compiler</td><td>Runtime</td></tr>
+      <tr><td>Must handle?</td><td>Yes (compile error if not)</td><td>No (optional)</td></tr>
+      <tr><td>Caused by</td><td>External — file, DB, network</td><td>Programmer mistake</td></tr>
+      <tr><td>Extends</td><td><code>Exception</code></td><td><code>RuntimeException</code></td></tr>
+      <tr><td>Examples</td><td>IOException, SQLException</td><td>NullPointerException, ArithmeticException</td></tr>
+    </tbody>
+  </table>
+
+  <pre><code><span class="cm">// CHECKED — compiler forces you to handle</span>
+<span class="kw">public void</span> <span class="fn">readFile</span>() <span class="kw">throws</span> <span class="cl">IOException</span> {
+    <span class="cl">FileReader</span> fr = <span class="kw">new</span> <span class="cl">FileReader</span>(<span class="str">"data.txt"</span>); <span class="cm">// file may not exist</span>
+}
+
+<span class="cm">// UNCHECKED — no compiler warning, blows up at runtime</span>
+<span class="cl">String</span> s = <span class="kw">null</span>;
+s.length(); <span class="cm">// 💥 NullPointerException</span></code></pre>
+</section>
+
+<!-- 04 TRY-CATCH-FINALLY -->
+<section class="section" id="s4">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2>try – catch – finally <span class="tag tag-hot">HOT</span></h2>
+  </div>
+
+  <pre><code><span class="kw">try</span> {
+    <span class="cm">// code that might throw exception</span>
+    <span class="kw">int</span> result = <span class="num">10</span> / <span class="num">0</span>;
+} <span class="kw">catch</span> (<span class="cl">ArithmeticException</span> e) {
+    <span class="cm">// handle the exception</span>
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="str">"Cannot divide by zero: "</span> + e.getMessage());
+} <span class="kw">finally</span> {
+    <span class="cm">// ALWAYS executes — even if exception occurs</span>
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="str">"This always runs"</span>);
+}</code></pre>
+
+  <h3>Key Rules about finally</h3>
+  <ul>
+    <li><code>finally</code> always executes — whether exception is thrown or not</li>
+    <li><code>finally</code> does NOT execute only if <code>System.exit()</code> is called or JVM crashes</li>
+    <li>Used for cleanup — closing DB connections, file streams, etc.</li>
+    <li>If both <code>catch</code> and <code>finally</code> have return statements, <code>finally</code> wins</li>
+  </ul>
+
+  <div class="callout red">
+    <span class="callout-icon">⚠️</span>
+    <span><strong>Tricky Interview Point:</strong> If <code>finally</code> has a <code>return</code> statement, it overrides the <code>return</code> in <code>try</code> or <code>catch</code>. The finally return always wins!</span>
+  </div>
+
+  <pre><code><span class="cm">// What does this return? → Answer: 30 (finally wins!)</span>
+<span class="kw">public int</span> <span class="fn">tricky</span>() {
+    <span class="kw">try</span> {
+        <span class="kw">return</span> <span class="num">10</span>;
+    } <span class="kw">finally</span> {
+        <span class="kw">return</span> <span class="num">30</span>; <span class="cm">// this overrides the try's return</span>
+    }
+}</code></pre>
+
+  <h3>Can try exist without catch?</h3>
+  <ul>
+    <li>✅ <code>try-finally</code> — valid (no catch needed)</li>
+    <li>✅ <code>try-catch</code> — valid</li>
+    <li>✅ <code>try-catch-finally</code> — valid</li>
+    <li>❌ <code>try</code> alone — NOT valid</li>
+  </ul>
+</section>
+
+<!-- 05 THROW vs THROWS -->
+<section class="section" id="s5">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2>throw vs throws <span class="tag tag-hot">HOT</span></h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="card accent-blue">
+      <div class="card-title"><span class="icon">🚀</span> throw</div>
+      <ul>
+        <li>Used to <strong>manually throw</strong> an exception</li>
+        <li>Used inside a method body</li>
+        <li>Throws only <strong>one</strong> exception at a time</li>
+        <li>Followed by an <strong>instance</strong></li>
+      </ul>
+    </div>
+    <div class="card accent-green">
+      <div class="card-title"><span class="icon">📋</span> throws</div>
+      <ul>
+        <li>Used to <strong>declare</strong> that a method may throw exceptions</li>
+        <li>Used in the <strong>method signature</strong></li>
+        <li>Can declare <strong>multiple</strong> exceptions</li>
+        <li>Followed by <strong>class names</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><code><span class="cm">// throw — inside method body, throws an instance</span>
+<span class="kw">public void</span> <span class="fn">validateAge</span>(<span class="kw">int</span> age) {
+    <span class="kw">if</span> (age < <span class="num">18</span>) {
+        <span class="kw">throw new</span> <span class="cl">IllegalArgumentException</span>(<span class="str">"Age must be 18+"</span>);
+    }
+}
+
+<span class="cm">// throws — in method signature, declares possible exceptions</span>
+<span class="kw">public void</span> <span class="fn">readFile</span>(<span class="cl">String</span> path) <span class="kw">throws</span> <span class="cl">IOException</span>, <span class="cl">SQLException</span> {
+    <span class="cm">// method body</span>
+}</code></pre>
+
+  <table>
+    <thead><tr><th>Feature</th><th>throw</th><th>throws</th></tr></thead>
+    <tbody>
+      <tr><td>Purpose</td><td>Actually throws exception</td><td>Declares exception</td></tr>
+      <tr><td>Position</td><td>Inside method body</td><td>Method signature</td></tr>
+      <tr><td>Count</td><td>One at a time</td><td>Multiple allowed</td></tr>
+      <tr><td>Followed by</td><td>Exception instance</td><td>Exception class name(s)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 06 MULTI-CATCH -->
+<section class="section" id="s6">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2>Multi-catch & Exception Ordering <span class="tag tag-imp">IMP</span></h2>
+  </div>
+
+  <h3>Multiple catch blocks (pre-Java 7)</h3>
+  <pre><code><span class="kw">try</span> {
+    <span class="cm">// risky code</span>
+} <span class="kw">catch</span> (<span class="cl">IOException</span> e) {
+    <span class="cm">// handle IO</span>
+} <span class="kw">catch</span> (<span class="cl">SQLException</span> e) {
+    <span class="cm">// handle SQL</span>
+} <span class="kw">catch</span> (<span class="cl">Exception</span> e) {
+    <span class="cm">// handle any remaining — always last!</span>
+}</code></pre>
+
+  <div class="callout red">
+    <span class="callout-icon">⚠️</span>
+    <span><strong>Rule:</strong> Always catch <strong>specific exceptions first</strong>, then general ones. If parent comes before child → <strong>compile error</strong>.</span>
+  </div>
+
+  <pre><code><span class="cm">// ❌ WRONG — compile error! parent before child</span>
+<span class="kw">catch</span> (<span class="cl">Exception</span> e) { }
+<span class="kw">catch</span> (<span class="cl">IOException</span> e) { } <span class="cm">// unreachable — compile error</span>
+
+<span class="cm">// ✅ CORRECT — child first, parent last</span>
+<span class="kw">catch</span> (<span class="cl">IOException</span> e) { }
+<span class="kw">catch</span> (<span class="cl">Exception</span> e) { }</span></code></pre>
+
+  <h3>Multi-catch with pipe | (Java 7+) <span class="tag tag-new">Java 7</span></h3>
+  <pre><code><span class="cm">// Catch multiple exceptions in one block — cleaner code</span>
+<span class="kw">try</span> {
+    <span class="cm">// risky code</span>
+} <span class="kw">catch</span> (<span class="cl">IOException</span> | <span class="cl">SQLException</span> e) {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="str">"IO or SQL error: "</span> + e.getMessage());
+}
+
+<span class="cm">// Note: 'e' is implicitly final in multi-catch — cannot reassign</span></code></pre>
+</section>
+
+<!-- 07 TRY-WITH-RESOURCES -->
+<section class="section" id="s7">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2>try-with-resources <span class="tag tag-new">Java 7</span> <span class="tag tag-hot">HOT</span></h2>
+  </div>
+
+  <p>Automatically closes resources (files, DB connections) when the try block ends — no need for explicit <code>finally</code>.</p>
+
+  <pre><code><span class="cm">// OLD WAY — manually close in finally</span>
+<span class="cl">BufferedReader</span> br = <span class="kw">null</span>;
+<span class="kw">try</span> {
+    br = <span class="kw">new</span> <span class="cl">BufferedReader</span>(<span class="kw">new</span> <span class="cl">FileReader</span>(<span class="str">"file.txt"</span>));
+} <span class="kw">finally</span> {
+    <span class="kw">if</span> (br != <span class="kw">null</span>) br.<span class="fn">close</span>(); <span class="cm">// must manually close</span>
+}
+
+<span class="cm">// NEW WAY — auto-close with try-with-resources</span>
+<span class="kw">try</span> (<span class="cl">BufferedReader</span> br = <span class="kw">new</span> <span class="cl">BufferedReader</span>(<span class="kw">new</span> <span class="cl">FileReader</span>(<span class="str">"file.txt"</span>))) {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(br.<span class="fn">readLine</span>());
+} <span class="cm">// br.close() is called automatically!</span></code></pre>
+
+  <div class="callout blue">
+    <span class="callout-icon">ℹ️</span>
+    <span><strong>AutoCloseable:</strong> The resource must implement <code>AutoCloseable</code> or <code>Closeable</code> interface for try-with-resources to work. Multiple resources can be opened — they close in <strong>reverse order</strong>.</span>
+  </div>
+
+  <pre><code><span class="cm">// Multiple resources — close in reverse order (conn closes last)</span>
+<span class="kw">try</span> (<span class="cl">Connection</span> conn = <span class="fn">getConnection</span>();
+     <span class="cl">PreparedStatement</span> ps = conn.<span class="fn">prepareStatement</span>(<span class="str">"SELECT * FROM users"</span>)) {
+    <span class="cm">// use conn and ps</span>
+} <span class="cm">// ps closed first, then conn</span>
+
+<span class="cm">// Custom AutoCloseable</span>
+<span class="kw">class</span> <span class="cl">MyResource</span> <span class="kw">implements</span> <span class="cl">AutoCloseable</span> {
+    <span class="kw">public void</span> <span class="fn">close</span>() {
+        <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="str">"Resource closed!"</span>);
+    }
+}</code></pre>
+</section>
+
+<!-- 08 CUSTOM EXCEPTIONS -->
+<section class="section" id="s8">
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <h2>Custom Exceptions <span class="tag tag-imp">IMP</span></h2>
+  </div>
+
+  <p>Create your own exception classes to represent domain-specific errors.</p>
+
+  <div class="grid-2">
+    <div class="card accent-blue">
+      <div class="card-title">Custom Checked Exception</div>
+      <p style="font-size:13px">Extend <code>Exception</code></p>
+    </div>
+    <div class="card accent-green">
+      <div class="card-title">Custom Unchecked Exception</div>
+      <p style="font-size:13px">Extend <code>RuntimeException</code></p>
+    </div>
+  </div>
+
+  <pre><code><span class="cm">// Custom Checked Exception</span>
+<span class="kw">class</span> <span class="cl">InsufficientFundsException</span> <span class="kw">extends</span> <span class="cl">Exception</span> {
+    <span class="kw">private double</span> amount;
+
+    <span class="kw">public</span> <span class="fn">InsufficientFundsException</span>(<span class="kw">double</span> amount) {
+        <span class="kw">super</span>(<span class="str">"Insufficient funds. Needed: "</span> + amount);
+        <span class="kw">this</span>.amount = amount;
+    }
+
+    <span class="kw">public double</span> <span class="fn">getAmount</span>() { <span class="kw">return</span> amount; }
+}
+
+<span class="cm">// Custom Unchecked Exception</span>
+<span class="kw">class</span> <span class="cl">InvalidUserException</span> <span class="kw">extends</span> <span class="cl">RuntimeException</span> {
+    <span class="kw">public</span> <span class="fn">InvalidUserException</span>(<span class="cl">String</span> msg) {
+        <span class="kw">super</span>(msg);
+    }
+}
+
+<span class="cm">// Using them</span>
+<span class="kw">public void</span> <span class="fn">withdraw</span>(<span class="kw">double</span> amount) <span class="kw">throws</span> <span class="cl">InsufficientFundsException</span> {
+    <span class="kw">if</span> (balance < amount) {
+        <span class="kw">throw new</span> <span class="cl">InsufficientFundsException</span>(amount);
+    }
+    balance -= amount;
+}</code></pre>
+
+  <h3>Best Practice for Custom Exception</h3>
+  <ul>
+    <li>Always provide at least two constructors: no-arg and message constructor</li>
+    <li>Always call <code>super(message)</code> to preserve the error message</li>
+    <li>Add a constructor accepting <code>Throwable cause</code> for chaining</li>
+    <li>Name ends with "Exception" by convention</li>
+  </ul>
+</section>
+
+<!-- 09 CHAINED EXCEPTIONS -->
+<section class="section" id="s9">
+  <div class="section-header">
+    <span class="section-num">09</span>
+    <h2>Exception Chaining <span class="tag tag-imp">IMP</span></h2>
+  </div>
+
+  <p>Wrapping a low-level exception inside a higher-level one, so you don't lose the original cause.</p>
+
+  <pre><code><span class="kw">try</span> {
+    <span class="cm">// low-level DB operation</span>
+    connectToDatabase();
+} <span class="kw">catch</span> (<span class="cl">SQLException</span> e) {
+    <span class="cm">// wrap it in a higher-level exception — preserve original cause</span>
+    <span class="kw">throw new</span> <span class="cl">RuntimeException</span>(<span class="str">"Failed to load user data"</span>, e);
+    <span class="cm">//                                                      ↑ this is the "cause"</span>
+}
+
+<span class="cm">// Reading the chain</span>
+<span class="kw">try</span> {
+    loadUserData();
+} <span class="kw">catch</span> (<span class="cl">RuntimeException</span> e) {
+    e.<span class="fn">printStackTrace</span>();       <span class="cm">// prints full chain</span>
+    e.<span class="fn">getCause</span>();               <span class="cm">// returns the original SQLException</span>
+    e.<span class="fn">getMessage</span>();             <span class="cm">// "Failed to load user data"</span>
+}</code></pre>
+
+  <div class="callout green">
+    <span class="callout-icon">✅</span>
+    <span><strong>Why chain?</strong> Without chaining, you'd catch <code>SQLException</code> and throw a new <code>RuntimeException</code>, losing the original cause forever. Chaining preserves the full stack trace for debugging.</span>
+  </div>
+
+  <h3>Useful Exception Methods</h3>
+  <table>
+    <thead><tr><th>Method</th><th>Returns</th></tr></thead>
+    <tbody>
+      <tr><td><code>getMessage()</code></td><td>Error message string</td></tr>
+      <tr><td><code>getCause()</code></td><td>The original exception (chained)</td></tr>
+      <tr><td><code>printStackTrace()</code></td><td>Full stack trace to console</td></tr>
+      <tr><td><code>toString()</code></td><td>Class name + message</td></tr>
+      <tr><td><code>getStackTrace()</code></td><td>Array of StackTraceElement</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 10 BEST PRACTICES -->
+<section class="section" id="s10">
+  <div class="section-header">
+    <span class="section-num">10</span>
+    <h2>Best Practices <span class="tag tag-imp">IMP</span></h2>
+  </div>
+
+  <div class="card accent-green">
+    <div class="card-title"><span class="icon">✅</span> DO These</div>
+    <ul>
+      <li>Catch specific exceptions, not generic <code>Exception</code> unless needed</li>
+      <li>Always log exceptions with proper messages</li>
+      <li>Use try-with-resources for auto-closeable resources</li>
+      <li>Clean up resources in <code>finally</code> if not using try-with-resources</li>
+      <li>Use custom exceptions for domain-specific errors</li>
+      <li>Chain exceptions to preserve original cause</li>
+      <li>Document exceptions with <code>@throws</code> in Javadoc</li>
+    </ul>
+  </div>
+
+  <div class="card accent-red" style="margin-top:12px">
+    <div class="card-title"><span class="icon">❌</span> NEVER Do These</div>
+    <ul>
+      <li>Never swallow exceptions silently with empty catch blocks</li>
+      <li>Never catch <code>Throwable</code> or <code>Error</code></li>
+      <li>Never use exceptions for flow control (if-else is faster)</li>
+      <li>Never print stack trace alone without logging</li>
+      <li>Never re-throw without wrapping (lose original cause)</li>
+    </ul>
+  </div>
+
+  <pre><code><span class="cm">// ❌ BAD — swallowing exception silently</span>
+<span class="kw">try</span> {
+    connectDB();
+} <span class="kw">catch</span> (<span class="cl">Exception</span> e) {
+    <span class="cm">// empty — never do this!</span>
+}
+
+<span class="cm">// ✅ GOOD — log and handle</span>
+<span class="kw">try</span> {
+    connectDB();
+} <span class="kw">catch</span> (<span class="cl">SQLException</span> e) {
+    logger.<span class="fn">error</span>(<span class="str">"DB connection failed"</span>, e);
+    <span class="kw">throw new</span> <span class="cl">ServiceException</span>(<span class="str">"Unable to connect"</span>, e);
+}</code></pre>
+</section>
+
+<!-- 11 INTERVIEW Q&A -->
+<section class="section" id="s11">
+  <div class="section-header">
+    <span class="section-num">11</span>
+    <h2>Interview Q &amp; A <span class="tag tag-hot">MUST READ</span></h2>
+  </div>
+
+  <div class="callout blue">
+    <span class="callout-icon">👆</span>
+    <span>Tap each question to reveal the answer.</span>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: Can we have a try block without catch or finally?</div>
+    <div class="qa-a">❌ No. A try block must be followed by at least one catch OR a finally block. Having try alone causes a compile error.</div>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: What happens if an exception occurs in the finally block?</div>
+    <div class="qa-a">The exception from finally propagates up and the original exception from try/catch is <strong>lost</strong>. This is why you should avoid throwing exceptions in finally blocks.</div>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: Can we have a return in finally? What happens?</div>
+    <div class="qa-a">Yes, we can. But the finally's return statement <strong>overrides</strong> the return in try or catch. This is a tricky behavior — the finally return always wins. It's considered bad practice.</div>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: Difference between final, finally, and finalize?</div>
+    <div class="qa-a">
+      <strong>final</strong> — keyword to make a variable constant, method non-overridable, or class non-inheritable.<br><br>
+      <strong>finally</strong> — block that always executes after try-catch, used for cleanup.<br><br>
+      <strong>finalize()</strong> — method called by GC before an object is garbage collected (deprecated in Java 9+).
+    </div>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: Can we catch Error in Java?</div>
+    <div class="qa-a">Technically yes, you can catch Error since it extends Throwable. But you should <strong>never</strong> do it in practice. Errors like OutOfMemoryError mean the JVM is in an unstable state — you can't meaningfully recover.</div>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: What is StackOverflowError? When does it occur?</div>
+    <div class="qa-a">StackOverflowError occurs when the call stack is full — typically due to <strong>infinite recursion</strong>. Each method call adds a frame to the stack. When the stack is exhausted, the JVM throws this error.</div>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: Can we re-throw an exception?</div>
+    <div class="qa-a">Yes. You can catch an exception and re-throw it using <code>throw e;</code>. You can also wrap it in a new exception for chaining: <code>throw new RuntimeException("message", e);</code></div>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: What is the difference between NoClassDefFoundError and ClassNotFoundException?</div>
+    <div class="qa-a">
+      <strong>ClassNotFoundException</strong> — Checked exception. Thrown when the class is not found at <em>runtime</em> when using Class.forName() or ClassLoader.<br><br>
+      <strong>NoClassDefFoundError</strong> — Error. Thrown when the class was present at compile time but missing at runtime (e.g., removed from classpath).
+    </div>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: When should you use checked vs unchecked exceptions in your code?</div>
+    <div class="qa-a">
+      Use <strong>checked</strong> for recoverable conditions the caller should know about — like file not found, DB down. The API says "handle this!"<br><br>
+      Use <strong>unchecked</strong> for programming errors that shouldn't happen if code is correct — like null pointer, illegal arguments. These are bugs, not expected conditions.
+    </div>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: What is exception propagation?</div>
+    <div class="qa-a">When an exception is not handled in a method, it is propagated (passed) to the calling method up the call stack. If no method handles it, it reaches the JVM which terminates the program and prints the stack trace.</div>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: Can we override a method and declare new checked exceptions?</div>
+    <div class="qa-a">❌ No. An overriding method <strong>cannot</strong> declare new or broader checked exceptions than the parent method. It can declare narrower ones or unchecked exceptions. This is to maintain Liskov Substitution Principle.</div>
+  </div>
+
+  <div class="qa" onclick="this.classList.toggle('open')">
+    <div class="qa-q">Q: What is a suppressed exception in try-with-resources?</div>
+    <div class="qa-a">In try-with-resources, if both the try block AND the close() method throw exceptions, the one from close() is <strong>suppressed</strong> (attached to the main exception). You can access suppressed exceptions via <code>e.getSuppressed()</code>. This is better than traditional finally where the close() exception would hide the original.</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Java Exception Handling — Interview Notes &nbsp;|&nbsp; Made with ☕ for BNP Paribas interview prep
+</footer>
+
+<script>
+  // Animate sections on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.style.animationPlayState = 'running';
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.section').forEach(s => {
+    s.style.animationPlayState = 'paused';
+    observer.observe(s);
+  });
+</script>
+</body>
+</html>

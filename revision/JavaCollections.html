@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Java Collections — Visual Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2128;
+  --border: #30363d;
+  --text: #e6edf3;
+  --dim: #7d8590;
+  --accent: #58a6ff;
+  --green: #3fb950;
+  --yellow: #d29922;
+  --orange: #f0883e;
+  --red: #f85149;
+  --purple: #bc8cff;
+  --pink: #ff7b72;
+  --teal: #39d353;
+  --cyan: #56d3ff;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-ui: 'Syne', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { height:100%; background:var(--bg); color:var(--text); font-family:var(--font-ui); overflow:hidden; }
+
+/* ── Layout ── */
+#app { display:grid; grid-template-columns:270px 1fr; grid-template-rows:60px 1fr; height:100vh; }
+
+/* Header */
+header {
+  grid-column:1/-1;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:16px; padding:0 24px;
+}
+header h1 { font-size:1.1rem; font-weight:800; color:var(--accent); letter-spacing:-0.5px; }
+header .badge { font-size:.65rem; background:rgba(88,166,255,.15); color:var(--accent); border:1px solid rgba(88,166,255,.3); border-radius:12px; padding:2px 8px; font-family:var(--font-mono); }
+header .tagline { font-size:.75rem; color:var(--dim); margin-left:auto; font-family:var(--font-mono); }
+
+/* Sidebar */
+#sidebar {
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  overflow-y:auto;
+  padding:12px 0;
+}
+.sidebar-section { padding:8px 16px 4px; font-size:.6rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--dim); font-family:var(--font-mono); }
+.nav-item {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 16px; cursor:pointer; border-left:3px solid transparent;
+  transition:all .2s; font-size:.8rem; color:var(--dim);
+}
+.nav-item:hover { background:var(--surface2); color:var(--text); }
+.nav-item.active { border-left-color:var(--accent); background:rgba(88,166,255,.08); color:var(--accent); }
+.nav-icon { width:28px; height:28px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:.85rem; flex-shrink:0; }
+.nav-label { font-weight:600; }
+.nav-tag { margin-left:auto; font-size:.55rem; font-family:var(--font-mono); padding:2px 6px; border-radius:4px; }
+
+/* Main content */
+#main { overflow-y:auto; padding:24px; background:var(--bg); }
+
+/* Cards */
+.section-card {
+  display:none; animation:fadeIn .3s ease;
+}
+.section-card.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+.card-header { margin-bottom:20px; }
+.card-title { font-size:1.5rem; font-weight:800; margin-bottom:6px; }
+.card-desc { font-size:.85rem; color:var(--dim); line-height:1.6; max-width:700px; }
+
+/* Two-column layout */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.full-col { margin-bottom:16px; }
+
+/* Info box */
+.info-box {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:10px; padding:16px; font-size:.8rem;
+}
+.info-box h3 { font-size:.75rem; text-transform:uppercase; letter-spacing:1px; color:var(--dim); margin-bottom:10px; font-family:var(--font-mono); }
+.info-row { display:flex; gap:8px; margin-bottom:6px; align-items:flex-start; }
+.info-key { color:var(--accent); font-family:var(--font-mono); font-size:.75rem; min-width:90px; flex-shrink:0; }
+.info-val { color:var(--text); line-height:1.4; font-size:.78rem; }
+.tag-row { display:flex; gap:6px; flex-wrap:wrap; }
+.tag { font-family:var(--font-mono); font-size:.65rem; padding:3px 8px; border-radius:4px; font-weight:600; }
+.tag.g { background:rgba(63,185,80,.15); color:var(--green); border:1px solid rgba(63,185,80,.3); }
+.tag.r { background:rgba(248,81,73,.15); color:var(--red); border:1px solid rgba(248,81,73,.3); }
+.tag.y { background:rgba(210,153,34,.15); color:var(--yellow); border:1px solid rgba(210,153,34,.3); }
+.tag.b { background:rgba(88,166,255,.15); color:var(--accent); border:1px solid rgba(88,166,255,.3); }
+.tag.p { background:rgba(188,140,255,.15); color:var(--purple); border:1px solid rgba(188,140,255,.3); }
+
+/* Visualizer box */
+.viz-box {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:10px; overflow:hidden;
+}
+.viz-title-bar {
+  background:var(--surface2); border-bottom:1px solid var(--border);
+  padding:10px 16px; display:flex; align-items:center; gap:10px;
+}
+.viz-title-bar span { font-size:.75rem; font-weight:700; font-family:var(--font-mono); color:var(--text); }
+.viz-title-bar .hint { margin-left:auto; font-size:.65rem; color:var(--dim); }
+.viz-body { padding:16px; min-height:160px; }
+.op-btns { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.op-btn {
+  font-family:var(--font-mono); font-size:.72rem; padding:6px 12px;
+  border-radius:6px; border:1px solid var(--border); background:var(--surface2);
+  color:var(--text); cursor:pointer; transition:all .2s; font-weight:600;
+}
+.op-btn:hover { border-color:var(--accent); color:var(--accent); }
+.op-btn.active { background:var(--accent); color:#000; border-color:var(--accent); }
+
+/* Visual elements */
+.array-row { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+.cell {
+  width:52px; height:52px; border-radius:8px;
+  border:2px solid var(--border); background:var(--surface2);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-weight:700; font-size:.85rem;
+  transition:all .3s; position:relative;
+}
+.cell .idx { font-size:.55rem; color:var(--dim); font-weight:400; position:absolute; bottom:3px; }
+.cell.highlight { border-color:var(--accent); background:rgba(88,166,255,.15); color:var(--accent); }
+.cell.added { border-color:var(--green); background:rgba(63,185,80,.15); color:var(--green); animation:pop .4s ease; }
+.cell.removed { border-color:var(--red); background:rgba(248,81,73,.15); color:var(--red); animation:shake .4s ease; }
+.cell.head { border-color:var(--yellow); background:rgba(210,153,34,.12); }
+.cell.tail-c { border-color:var(--purple); background:rgba(188,140,255,.12); }
+@keyframes pop { 0%{transform:scale(.6);opacity:0} 60%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+
+.arrow { font-size:1.1rem; color:var(--dim); flex-shrink:0; }
+.null-node { font-family:var(--font-mono); font-size:.8rem; color:var(--dim); padding:4px 10px; border:1px dashed var(--border); border-radius:6px; }
+
+/* Stack visual */
+.stack-col { display:flex; flex-direction:column-reverse; gap:4px; width:fit-content; }
+.stack-cell {
+  min-width:120px; height:40px; border-radius:6px;
+  border:2px solid var(--border); background:var(--surface2);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-weight:700; font-size:.85rem;
+  transition:all .3s; position:relative;
+}
+.stack-cell.added { border-color:var(--green); background:rgba(63,185,80,.15); color:var(--green); animation:slideDown .4s ease; }
+@keyframes slideDown { from{transform:translateY(-20px);opacity:0} to{transform:none;opacity:1} }
+.stack-label { font-size:.65rem; font-family:var(--font-mono); color:var(--dim); position:absolute; right:-60px; }
+
+/* Queue visual */
+.queue-row { display:flex; gap:4px; align-items:center; }
+.queue-cell {
+  min-width:60px; height:48px; border-radius:6px;
+  border:2px solid var(--border); background:var(--surface2);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-weight:700;
+  transition:all .3s;
+}
+
+/* Map visual */
+.map-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; }
+.map-entry {
+  border:1px solid var(--border); border-radius:8px;
+  overflow:hidden; transition:all .3s;
+}
+.map-entry.added { border-color:var(--green); animation:pop .4s ease; }
+.map-key { background:rgba(88,166,255,.12); padding:6px 10px; font-family:var(--font-mono); font-size:.72rem; color:var(--accent); border-bottom:1px solid var(--border); }
+.map-val { padding:6px 10px; font-family:var(--font-mono); font-size:.78rem; color:var(--text); }
+
+/* Set visual */
+.set-area { display:flex; gap:6px; flex-wrap:wrap; }
+.set-item {
+  padding:6px 14px; border-radius:20px;
+  border:2px solid var(--border); background:var(--surface2);
+  font-family:var(--font-mono); font-size:.8rem; font-weight:600;
+  transition:all .3s;
+}
+.set-item.added { border-color:var(--teal); color:var(--teal); background:rgba(57,211,83,.1); animation:pop .4s ease; }
+.set-item.dup { border-color:var(--red); color:var(--red); background:rgba(248,81,73,.1); animation:shake .4s ease; }
+
+/* Log */
+.log-area {
+  margin-top:12px; background:var(--bg); border-radius:6px;
+  border:1px solid var(--border); padding:10px; font-family:var(--font-mono);
+  font-size:.72rem; max-height:80px; overflow-y:auto; line-height:1.6;
+}
+.log-line { color:var(--dim); }
+.log-line .ok { color:var(--green); }
+.log-line .warn { color:var(--yellow); }
+.log-line .err { color:var(--red); }
+.log-line .info { color:var(--accent); }
+
+/* Code snippet */
+.code-block {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:8px; overflow:hidden;
+}
+.code-bar { background:var(--surface2); padding:8px 14px; font-family:var(--font-mono); font-size:.65rem; color:var(--dim); border-bottom:1px solid var(--border); }
+pre { padding:14px; font-family:var(--font-mono); font-size:.75rem; line-height:1.7; overflow-x:auto; }
+.kw { color:var(--purple); }
+.ty { color:var(--accent); }
+.cm { color:var(--dim); font-style:italic; }
+.st { color:var(--orange); }
+.num { color:var(--yellow); }
+.fn { color:var(--cyan); }
+.v { color:var(--text); }
+
+/* Comparison table */
+.cmp-table { width:100%; border-collapse:collapse; font-size:.75rem; font-family:var(--font-mono); }
+.cmp-table th { background:var(--surface2); padding:8px 12px; text-align:left; color:var(--accent); border-bottom:1px solid var(--border); font-weight:700; }
+.cmp-table td { padding:8px 12px; border-bottom:1px solid rgba(48,54,61,.5); color:var(--text); vertical-align:top; }
+.cmp-table tr:hover td { background:rgba(88,166,255,.04); }
+.cmp-table .yes { color:var(--green); }
+.cmp-table .no { color:var(--red); }
+.cmp-table .na { color:var(--dim); }
+
+/* Hierarchy diagram */
+.hier { display:flex; flex-direction:column; align-items:center; gap:0; font-family:var(--font-mono); font-size:.72rem; }
+.hier-row { display:flex; gap:12px; align-items:flex-start; justify-content:center; margin-bottom:0; }
+.hier-node {
+  padding:6px 14px; border-radius:6px; border:1px solid var(--border);
+  text-align:center; white-space:nowrap; position:relative;
+}
+.hier-node.interface { border-color:var(--accent); color:var(--accent); background:rgba(88,166,255,.08); }
+.hier-node.abstract { border-color:var(--yellow); color:var(--yellow); background:rgba(210,153,34,.08); }
+.hier-node.concrete { border-color:var(--green); color:var(--green); background:rgba(63,185,80,.08); }
+.hier-node.iface2 { border-color:var(--purple); color:var(--purple); background:rgba(188,140,255,.08); }
+.hier-connector { text-align:center; color:var(--dim); font-size:.9rem; line-height:1; padding:2px 0; }
+
+/* Big-O table cells */
+.o-good { color:var(--green); font-weight:700; }
+.o-mid { color:var(--yellow); font-weight:700; }
+.o-bad { color:var(--red); font-weight:700; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* Input for viz */
+.viz-input { display:flex; gap:8px; margin-bottom:12px; align-items:center; }
+.viz-input input {
+  background:var(--surface2); border:1px solid var(--border); border-radius:6px;
+  color:var(--text); font-family:var(--font-mono); font-size:.75rem;
+  padding:6px 10px; width:140px; outline:none;
+}
+.viz-input input:focus { border-color:var(--accent); }
+.viz-input label { font-size:.72rem; color:var(--dim); font-family:var(--font-mono); }
+
+/* Iterator demo */
+.iter-row { display:flex; gap:4px; align-items:center; }
+.iter-ptr { font-size:1.2rem; transition:all .4s; }
+.iter-cell { width:48px; height:48px; border-radius:8px; border:2px solid var(--border); background:var(--surface2); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700; transition:all .3s; }
+.iter-cell.current { border-color:var(--orange); background:rgba(240,136,62,.15); color:var(--orange); }
+.iter-cell.visited { border-color:var(--dim); opacity:.5; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- Header -->
+<header>
+  <h1>☕ Java Collections</h1>
+  <span class="badge">Visual Guide</span>
+  <span class="tagline">Click a collection → see it live</span>
+</header>
+
+<!-- Sidebar -->
+<nav id="sidebar">
+  <div class="sidebar-section">Overview</div>
+  <div class="nav-item active" onclick="show('overview')">
+    <div class="nav-icon" style="background:rgba(88,166,255,.15)">🗺️</div>
+    <div>
+      <div class="nav-label">Collection Hierarchy</div>
+      <div style="font-size:.65rem;color:var(--dim)">Big picture</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">List Interface</div>
+  <div class="nav-item" onclick="show('arraylist')">
+    <div class="nav-icon" style="background:rgba(63,185,80,.15)">📦</div>
+    <div>
+      <div class="nav-label">ArrayList</div>
+      <div style="font-size:.65rem;color:var(--dim)">Dynamic array</div>
+    </div>
+    <span class="nav-tag tag b">O(1) get</span>
+  </div>
+  <div class="nav-item" onclick="show('linkedlist')">
+    <div class="nav-icon" style="background:rgba(188,140,255,.15)">🔗</div>
+    <div>
+      <div class="nav-label">LinkedList</div>
+      <div style="font-size:.65rem;color:var(--dim)">Node chain</div>
+    </div>
+    <span class="nav-tag tag p">O(1) add</span>
+  </div>
+
+  <div class="sidebar-section">Stack & Queue</div>
+  <div class="nav-item" onclick="show('stack')">
+    <div class="nav-icon" style="background:rgba(240,136,62,.15)">📚</div>
+    <div>
+      <div class="nav-label">Stack</div>
+      <div style="font-size:.65rem;color:var(--dim)">LIFO</div>
+    </div>
+    <span class="nav-tag tag y">LIFO</span>
+  </div>
+  <div class="nav-item" onclick="show('queue')">
+    <div class="nav-icon" style="background:rgba(57,211,83,.15)">🚶</div>
+    <div>
+      <div class="nav-label">Queue / Deque</div>
+      <div style="font-size:.65rem;color:var(--dim)">FIFO</div>
+    </div>
+    <span class="nav-tag tag g">FIFO</span>
+  </div>
+  <div class="nav-item" onclick="show('pq')">
+    <div class="nav-icon" style="background:rgba(248,81,73,.15)">🏆</div>
+    <div>
+      <div class="nav-label">PriorityQueue</div>
+      <div style="font-size:.65rem;color:var(--dim)">Min-heap</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">Map Interface</div>
+  <div class="nav-item" onclick="show('hashmap')">
+    <div class="nav-icon" style="background:rgba(86,211,255,.15)">🔑</div>
+    <div>
+      <div class="nav-label">HashMap</div>
+      <div style="font-size:.65rem;color:var(--dim)">Key-value, O(1)</div>
+    </div>
+    <span class="nav-tag tag b">O(1)</span>
+  </div>
+  <div class="nav-item" onclick="show('treemap')">
+    <div class="nav-icon" style="background:rgba(63,185,80,.15)">🌳</div>
+    <div>
+      <div class="nav-label">TreeMap</div>
+      <div style="font-size:.65rem;color:var(--dim)">Sorted keys</div>
+    </div>
+  </div>
+  <div class="nav-item" onclick="show('linkedhashmap')">
+    <div class="nav-icon" style="background:rgba(210,153,34,.15)">📋</div>
+    <div>
+      <div class="nav-label">LinkedHashMap</div>
+      <div style="font-size:.65rem;color:var(--dim)">Insertion order</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">Set Interface</div>
+  <div class="nav-item" onclick="show('hashset')">
+    <div class="nav-icon" style="background:rgba(57,211,83,.15)">🎯</div>
+    <div>
+      <div class="nav-label">HashSet</div>
+      <div style="font-size:.65rem;color:var(--dim)">Unique, fast</div>
+    </div>
+  </div>
+  <div class="nav-item" onclick="show('treeset')">
+    <div class="nav-icon" style="background:rgba(188,140,255,.15)">🔢</div>
+    <div>
+      <div class="nav-label">TreeSet</div>
+      <div style="font-size:.65rem;color:var(--dim)">Sorted, unique</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">Comparison</div>
+  <div class="nav-item" onclick="show('compare')">
+    <div class="nav-icon" style="background:rgba(88,166,255,.12)">⚡</div>
+    <div>
+      <div class="nav-label">Big-O Cheatsheet</div>
+      <div style="font-size:.65rem;color:var(--dim)">When to use what</div>
+    </div>
+  </div>
+</nav>
+
+<!-- Main -->
+<main id="main">
+
+<!-- ══════════════ OVERVIEW ══════════════ -->
+<div id="sec-overview" class="section-card active">
+  <div class="card-header">
+    <div class="card-title">📦 Java Collections — The Big Picture</div>
+    <div class="card-desc">Java Collections Framework (JCF) gives you ready-made data structures. Think of them as different types of containers — each optimized for different tasks.</div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>Collection Hierarchy</span><span class="hint">interfaces → concrete classes</span></div>
+      <div class="viz-body">
+        <div class="hier">
+          <div class="hier-row">
+            <div class="hier-node interface" style="font-size:.8rem;padding:8px 20px">Iterable&lt;E&gt;</div>
+          </div>
+          <div class="hier-connector">▼</div>
+          <div class="hier-row">
+            <div class="hier-node interface" style="font-size:.8rem;padding:8px 20px">Collection&lt;E&gt;</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-left:40px">
+              <div style="color:var(--dim);font-size:.7rem;">separately:</div>
+              <div class="hier-node iface2">Map&lt;K,V&gt;</div>
+            </div>
+          </div>
+          <div class="hier-connector">▼</div>
+          <div class="hier-row" style="gap:24px">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div class="hier-node interface">List&lt;E&gt;</div>
+              <div class="hier-connector">▼</div>
+              <div class="hier-row" style="gap:8px">
+                <div class="hier-node concrete">ArrayList</div>
+                <div class="hier-node concrete">LinkedList</div>
+                <div class="hier-node concrete">Vector</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div class="hier-node interface">Set&lt;E&gt;</div>
+              <div class="hier-connector">▼</div>
+              <div class="hier-row" style="gap:8px">
+                <div class="hier-node concrete">HashSet</div>
+                <div class="hier-node concrete">TreeSet</div>
+                <div class="hier-node concrete">LinkedHashSet</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div class="hier-node interface">Queue&lt;E&gt;</div>
+              <div class="hier-connector">▼</div>
+              <div class="hier-row" style="gap:8px">
+                <div class="hier-node concrete">LinkedList</div>
+                <div class="hier-node concrete">PriorityQueue</div>
+                <div class="hier-node concrete">ArrayDeque</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div style="height:32px"></div>
+              <div class="hier-connector" style="visibility:hidden">▼</div>
+              <div class="hier-row" style="gap:8px">
+                <div class="hier-node concrete" style="border-color:var(--purple);color:var(--purple);background:rgba(188,140,255,.08)">HashMap</div>
+                <div class="hier-node concrete" style="border-color:var(--purple);color:var(--purple);background:rgba(188,140,255,.08)">TreeMap</div>
+                <div class="hier-node concrete" style="border-color:var(--purple);color:var(--purple);background:rgba(188,140,255,.08)">LinkedHashMap</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:16px;font-size:.7rem;font-family:var(--font-mono);">
+          <span><span style="color:var(--accent)">■</span> Interface</span>
+          <span><span style="color:var(--yellow)">■</span> Abstract Class</span>
+          <span><span style="color:var(--green)">■</span> Concrete (use these!)</span>
+          <span><span style="color:var(--purple)">■</span> Map implementations</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="info-box">
+      <h3>🎯 Real-world Analogy</h3>
+      <div class="info-row"><span class="info-key">ArrayList</span><span class="info-val">Shopping list — items in order, can jump to any item by index</span></div>
+      <div class="info-row"><span class="info-key">LinkedList</span><span class="info-val">Train cars — each points to next, easy to add/remove from ends</span></div>
+      <div class="info-row"><span class="info-key">Stack</span><span class="info-val">Stack of plates — last in, first out (LIFO)</span></div>
+      <div class="info-row"><span class="info-key">Queue</span><span class="info-val">ATM queue — first in, first out (FIFO)</span></div>
+      <div class="info-row"><span class="info-key">HashMap</span><span class="info-val">Dictionary — lookup a word (key) to get meaning (value) instantly</span></div>
+      <div class="info-row"><span class="info-key">HashSet</span><span class="info-val">Attendance list — just names, no duplicates allowed</span></div>
+    </div>
+    <div class="info-box">
+      <h3>🧭 Quick Decision Guide</h3>
+      <div class="info-row"><span class="info-key" style="color:var(--green)">Need order?</span><span class="info-val">→ Use List (ArrayList or LinkedList)</span></div>
+      <div class="info-row"><span class="info-key" style="color:var(--green)">No duplicates?</span><span class="info-val">→ Use Set (HashSet / TreeSet)</span></div>
+      <div class="info-row"><span class="info-key" style="color:var(--green)">Key→Value?</span><span class="info-val">→ Use Map (HashMap / TreeMap)</span></div>
+      <div class="info-row"><span class="info-key" style="color:var(--green)">LIFO stack?</span><span class="info-val">→ Use Stack or Deque (ArrayDeque)</span></div>
+      <div class="info-row"><span class="info-key" style="color:var(--green)">FIFO queue?</span><span class="info-val">→ Use Queue (LinkedList / ArrayDeque)</span></div>
+      <div class="info-row"><span class="info-key" style="color:var(--green)">Priority?</span><span class="info-val">→ Use PriorityQueue (min element first)</span></div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="code-block">
+      <div class="code-bar">Java — Import everything you need</div>
+      <pre><span class="kw">import</span> java.util.*; <span class="cm">// imports all collections at once</span>
+
+<span class="cm">// Or import individually:</span>
+<span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.HashMap;
+<span class="kw">import</span> java.util.HashSet;
+<span class="kw">import</span> java.util.LinkedList;
+<span class="kw">import</span> java.util.PriorityQueue;</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ARRAYLIST ══════════════ -->
+<div id="sec-arraylist" class="section-card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--green)">📦 ArrayList</div>
+    <div class="card-desc">An ArrayList is like a <strong>resizable array</strong>. Internally it's a regular array that automatically doubles in size when full. Best when you need fast random access by index.</div>
+  </div>
+  <div class="two-col">
+    <div class="info-box">
+      <h3>⚡ Time Complexity</h3>
+      <div class="info-row"><span class="info-key">get(i)</span><span class="info-val"><span class="tag g">O(1)</span> — direct index access</span></div>
+      <div class="info-row"><span class="info-key">add(end)</span><span class="info-val"><span class="tag g">O(1)*</span> — amortized</span></div>
+      <div class="info-row"><span class="info-key">add(mid)</span><span class="info-val"><span class="tag r">O(n)</span> — shifts elements right</span></div>
+      <div class="info-row"><span class="info-key">remove(i)</span><span class="info-val"><span class="tag r">O(n)</span> — shifts elements left</span></div>
+      <div class="info-row"><span class="info-key">contains</span><span class="info-val"><span class="tag r">O(n)</span> — linear scan</span></div>
+    </div>
+    <div class="info-box">
+      <h3>🔑 Key Properties</h3>
+      <div class="tag-row" style="margin-bottom:8px">
+        <span class="tag g">Ordered</span>
+        <span class="tag g">Indexed</span>
+        <span class="tag r">Duplicates OK</span>
+        <span class="tag r">Null OK</span>
+        <span class="tag r">Not thread-safe</span>
+      </div>
+      <div class="info-row"><span class="info-key">Default cap</span><span class="info-val">10 (grows ×1.5 when full)</span></div>
+      <div class="info-row"><span class="info-key">Use when</span><span class="info-val">You read a lot by index; rare inserts/deletes in middle</span></div>
+      <div class="info-row"><span class="info-key">Avoid when</span><span class="info-val">Frequent insertions at beginning/middle</span></div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>🎮 Interactive — ArrayList Operations</span><span class="hint">Try each operation!</span></div>
+      <div class="viz-body">
+        <div class="viz-input">
+          <label>Value:</label>
+          <input type="text" id="al-val" value="42" placeholder="number"/>
+          <label>Index:</label>
+          <input type="number" id="al-idx" value="0" min="0" style="width:70px"/>
+        </div>
+        <div class="op-btns">
+          <button class="op-btn" onclick="alAdd()">add(val)</button>
+          <button class="op-btn" onclick="alAddAt()">add(idx, val)</button>
+          <button class="op-btn" onclick="alRemove()">remove(idx)</button>
+          <button class="op-btn" onclick="alGet()">get(idx)</button>
+          <button class="op-btn" onclick="alClear()">clear()</button>
+        </div>
+        <div class="array-row" id="al-display" style="min-height:60px;align-items:flex-end;gap:4px"></div>
+        <div class="log-area" id="al-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="code-block">
+      <div class="code-bar">ArrayList — Common operations in Java</div>
+      <pre><span class="ty">ArrayList</span>&lt;<span class="ty">Integer</span>&gt; list = <span class="kw">new</span> <span class="ty">ArrayList</span>&lt;&gt;();
+
+list.<span class="fn">add</span>(<span class="num">10</span>);          <span class="cm">// [10]</span>
+list.<span class="fn">add</span>(<span class="num">20</span>);          <span class="cm">// [10, 20]</span>
+list.<span class="fn">add</span>(<span class="num">30</span>);          <span class="cm">// [10, 20, 30]</span>
+
+list.<span class="fn">add</span>(<span class="num">1</span>, <span class="num">15</span>);       <span class="cm">// [10, 15, 20, 30] — insert at index 1</span>
+
+<span class="kw">int</span> val = list.<span class="fn">get</span>(<span class="num">2</span>); <span class="cm">// 20 — O(1) ✅</span>
+
+list.<span class="fn">remove</span>(<span class="num">0</span>);        <span class="cm">// removes index 0 → [15, 20, 30]</span>
+
+list.<span class="fn">set</span>(<span class="num">0</span>, <span class="num">99</span>);       <span class="cm">// [99, 20, 30]</span>
+
+list.<span class="fn">size</span>();            <span class="cm">// 3</span>
+list.<span class="fn">contains</span>(<span class="num">20</span>);    <span class="cm">// true</span>
+
+<span class="cm">// Iterate</span>
+<span class="kw">for</span> (<span class="kw">int</span> x : list) {
+    <span class="ty">System</span>.out.<span class="fn">println</span>(x);
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ LINKEDLIST ══════════════ -->
+<div id="sec-linkedlist" class="section-card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--purple)">🔗 LinkedList</div>
+    <div class="card-desc">A LinkedList stores elements as <strong>nodes</strong>. Each node holds a value + a pointer to the next (and previous) node. No array — so adding/removing at ends is super fast!</div>
+  </div>
+  <div class="two-col">
+    <div class="info-box">
+      <h3>⚡ Time Complexity</h3>
+      <div class="info-row"><span class="info-key">addFirst/Last</span><span class="info-val"><span class="tag g">O(1)</span> — just move head/tail</span></div>
+      <div class="info-row"><span class="info-key">removeFirst/Last</span><span class="info-val"><span class="tag g">O(1)</span> — just update pointer</span></div>
+      <div class="info-row"><span class="info-key">get(i)</span><span class="info-val"><span class="tag r">O(n)</span> — must walk nodes</span></div>
+      <div class="info-row"><span class="info-key">add(mid)</span><span class="info-val"><span class="tag r">O(n)</span> — find position first</span></div>
+      <div class="info-row"><span class="info-key">Memory</span><span class="info-val"><span class="tag r">High</span> — each node stores 2 pointers</span></div>
+    </div>
+    <div class="info-box">
+      <h3>🔑 Key Properties</h3>
+      <div class="tag-row" style="margin-bottom:8px">
+        <span class="tag g">Doubly Linked</span>
+        <span class="tag g">Ordered</span>
+        <span class="tag r">Duplicates OK</span>
+        <span class="tag b">Deque too!</span>
+      </div>
+      <div class="info-row"><span class="info-key">Use when</span><span class="info-val">Frequent insert/delete at start/end; implementing Stack or Queue</span></div>
+      <div class="info-row"><span class="info-key">Avoid when</span><span class="info-val">Frequent random access by index (use ArrayList)</span></div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>🎮 Interactive — LinkedList as Doubly-Linked Nodes</span></div>
+      <div class="viz-body">
+        <div class="viz-input">
+          <label>Value:</label>
+          <input type="text" id="ll-val" value="A" placeholder="value"/>
+        </div>
+        <div class="op-btns">
+          <button class="op-btn" onclick="llAddFirst()">addFirst(val)</button>
+          <button class="op-btn" onclick="llAddLast()">addLast(val)</button>
+          <button class="op-btn" onclick="llRemoveFirst()">removeFirst()</button>
+          <button class="op-btn" onclick="llRemoveLast()">removeLast()</button>
+          <button class="op-btn" onclick="llClear()">clear()</button>
+        </div>
+        <div id="ll-display" style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;min-height:64px"></div>
+        <div class="log-area" id="ll-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="code-block">
+      <div class="code-bar">LinkedList — Common operations</div>
+      <pre><span class="ty">LinkedList</span>&lt;<span class="ty">String</span>&gt; ll = <span class="kw">new</span> <span class="ty">LinkedList</span>&lt;&gt;();
+
+ll.<span class="fn">addFirst</span>(<span class="st">"A"</span>);    <span class="cm">// [A]</span>
+ll.<span class="fn">addLast</span>(<span class="st">"B"</span>);     <span class="cm">// [A, B]</span>
+ll.<span class="fn">addFirst</span>(<span class="st">"Z"</span>);    <span class="cm">// [Z, A, B]</span>
+
+ll.<span class="fn">getFirst</span>();        <span class="cm">// "Z"</span>
+ll.<span class="fn">getLast</span>();         <span class="cm">// "B"</span>
+
+ll.<span class="fn">removeFirst</span>();     <span class="cm">// removes "Z" → [A, B]</span>
+ll.<span class="fn">removeLast</span>();      <span class="cm">// removes "B" → [A]</span>
+
+<span class="cm">// Also works as Queue</span>
+ll.<span class="fn">offer</span>(<span class="st">"X"</span>);        <span class="cm">// enqueue at tail</span>
+ll.<span class="fn">poll</span>();             <span class="cm">// dequeue from head</span>
+
+<span class="cm">// Also works as Stack</span>
+ll.<span class="fn">push</span>(<span class="st">"Y"</span>);         <span class="cm">// push to head</span>
+ll.<span class="fn">pop</span>();              <span class="cm">// pop from head</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ STACK ══════════════ -->
+<div id="sec-stack" class="section-card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--orange)">📚 Stack</div>
+    <div class="card-desc">Stack = <strong>LIFO</strong> — Last In, First Out. Think of a stack of plates. You can only add/remove from the <em>top</em>. Used for undo operations, function call tracking, bracket matching.</div>
+  </div>
+  <div class="two-col">
+    <div class="info-box">
+      <h3>⚡ All Operations O(1)!</h3>
+      <div class="info-row"><span class="info-key">push(val)</span><span class="info-val"><span class="tag g">O(1)</span> — add to top</span></div>
+      <div class="info-row"><span class="info-key">pop()</span><span class="info-val"><span class="tag g">O(1)</span> — remove from top</span></div>
+      <div class="info-row"><span class="info-key">peek()</span><span class="info-val"><span class="tag g">O(1)</span> — see top without removing</span></div>
+      <div class="info-row"><span class="info-key">isEmpty()</span><span class="info-val"><span class="tag g">O(1)</span></span></div>
+    </div>
+    <div class="info-box">
+      <h3>🎯 Real Use Cases</h3>
+      <div class="info-row"><span class="info-key" style="min-width:70px">Undo/Redo</span><span class="info-val">Every action pushed; Ctrl+Z pops the last one</span></div>
+      <div class="info-row"><span class="info-key" style="min-width:70px">Brackets</span><span class="info-val">Push '(', pop when ')' — check if balanced</span></div>
+      <div class="info-row"><span class="info-key" style="min-width:70px">Call stack</span><span class="info-val">Java runtime uses a stack for method calls</span></div>
+      <div class="info-row"><span class="info-key" style="min-width:70px">DFS</span><span class="info-val">Graph traversal uses a stack</span></div>
+      <div style="margin-top:8px;font-size:.72rem;color:var(--yellow);font-family:var(--font-mono)">💡 Prefer ArrayDeque over Stack class in modern Java</div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>🎮 Interactive — Stack (LIFO)</span></div>
+      <div class="viz-body" style="display:flex;gap:24px;align-items:flex-start">
+        <div style="flex:1">
+          <div class="viz-input">
+            <label>Value:</label>
+            <input type="text" id="st-val" value="10" placeholder="value"/>
+          </div>
+          <div class="op-btns">
+            <button class="op-btn" onclick="stPush()">push(val)</button>
+            <button class="op-btn" onclick="stPop()">pop()</button>
+            <button class="op-btn" onclick="stPeek()">peek()</button>
+            <button class="op-btn" onclick="stClear()">clear()</button>
+          </div>
+          <div class="log-area" id="st-log"></div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:.65rem;font-family:var(--font-mono);color:var(--dim);margin-bottom:4px">← TOP</div>
+          <div id="st-display" style="display:flex;flex-direction:column-reverse;gap:4px;align-items:center;min-height:120px;justify-content:flex-start"></div>
+          <div style="font-size:.65rem;font-family:var(--font-mono);color:var(--dim);margin-top:4px;border-top:2px solid var(--border);padding-top:4px;width:120px">BOTTOM ████</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="code-block">
+      <div class="code-bar">Stack & ArrayDeque — Java code</div>
+      <pre><span class="cm">// Modern approach — use ArrayDeque as Stack</span>
+<span class="ty">Deque</span>&lt;<span class="ty">Integer</span>&gt; stack = <span class="kw">new</span> <span class="ty">ArrayDeque</span>&lt;&gt;();
+
+stack.<span class="fn">push</span>(<span class="num">10</span>);   <span class="cm">// [10]        ← top</span>
+stack.<span class="fn">push</span>(<span class="num">20</span>);   <span class="cm">// [20, 10]</span>
+stack.<span class="fn">push</span>(<span class="num">30</span>);   <span class="cm">// [30, 20, 10]</span>
+
+stack.<span class="fn">peek</span>();     <span class="cm">// 30 (just look, don't remove)</span>
+stack.<span class="fn">pop</span>();      <span class="cm">// removes 30 → [20, 10]</span>
+stack.<span class="fn">isEmpty</span>(); <span class="cm">// false</span>
+
+<span class="cm">// Classic Stack class (legacy, still works)</span>
+<span class="ty">Stack</span>&lt;<span class="ty">String</span>&gt; s = <span class="kw">new</span> <span class="ty">Stack</span>&lt;&gt;();
+s.<span class="fn">push</span>(<span class="st">"()"</span>);
+s.<span class="fn">pop</span>();</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ QUEUE ══════════════ -->
+<div id="sec-queue" class="section-card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--green)">🚶 Queue & Deque</div>
+    <div class="card-desc">Queue = <strong>FIFO</strong> — First In, First Out. Like an ATM queue — whoever comes first gets served first. Deque (Double Ended Queue) lets you add/remove from <em>both ends</em>.</div>
+  </div>
+  <div class="two-col">
+    <div class="info-box">
+      <h3>⚡ Queue Operations</h3>
+      <div class="info-row"><span class="info-key">offer(val)</span><span class="info-val"><span class="tag g">O(1)</span> — add to tail</span></div>
+      <div class="info-row"><span class="info-key">poll()</span><span class="info-val"><span class="tag g">O(1)</span> — remove from head (returns null if empty)</span></div>
+      <div class="info-row"><span class="info-key">peek()</span><span class="info-val"><span class="tag g">O(1)</span> — see head without removing</span></div>
+      <div class="info-row"><span class="info-key">add()</span><span class="info-val"><span class="tag g">O(1)</span> — like offer but throws exception</span></div>
+      <div style="margin-top:8px;color:var(--dim);font-size:.72rem">offer/poll preferred over add/remove — they return null instead of throwing</div>
+    </div>
+    <div class="info-box">
+      <h3>🔄 Deque Extra Powers</h3>
+      <div class="info-row"><span class="info-key">addFirst</span><span class="info-val"><span class="tag g">O(1)</span> — add to front</span></div>
+      <div class="info-row"><span class="info-key">addLast</span><span class="info-val"><span class="tag g">O(1)</span> — add to back</span></div>
+      <div class="info-row"><span class="info-key">pollFirst</span><span class="info-val"><span class="tag g">O(1)</span> — remove from front</span></div>
+      <div class="info-row"><span class="info-key">pollLast</span><span class="info-val"><span class="tag g">O(1)</span> — remove from back</span></div>
+      <div style="margin-top:8px;color:var(--yellow);font-size:.72rem;font-family:var(--font-mono)">💡 ArrayDeque = best Queue AND Stack in Java</div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>🎮 Interactive — Queue (FIFO)</span></div>
+      <div class="viz-body">
+        <div class="viz-input">
+          <label>Value:</label>
+          <input type="text" id="q-val" value="P1" placeholder="value"/>
+        </div>
+        <div class="op-btns">
+          <button class="op-btn" onclick="qOffer()">offer(val) — enqueue</button>
+          <button class="op-btn" onclick="qPoll()">poll() — dequeue</button>
+          <button class="op-btn" onclick="qPeek()">peek()</button>
+          <button class="op-btn" onclick="qClear()">clear()</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <div style="font-size:.65rem;font-family:var(--font-mono);color:var(--yellow)">HEAD →</div>
+          <div id="q-display" class="queue-row" style="flex-wrap:wrap;min-height:52px"></div>
+          <div style="font-size:.65rem;font-family:var(--font-mono);color:var(--purple)">→ TAIL</div>
+        </div>
+        <div class="log-area" id="q-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="code-block">
+      <div class="code-bar">Queue & Deque — Java code</div>
+      <pre><span class="cm">// Queue using LinkedList</span>
+<span class="ty">Queue</span>&lt;<span class="ty">String</span>&gt; queue = <span class="kw">new</span> <span class="ty">LinkedList</span>&lt;&gt;();
+queue.<span class="fn">offer</span>(<span class="st">"P1"</span>); <span class="cm">// [P1]</span>
+queue.<span class="fn">offer</span>(<span class="st">"P2"</span>); <span class="cm">// [P1, P2]</span>
+queue.<span class="fn">peek</span>();     <span class="cm">// "P1" (front, not removed)</span>
+queue.<span class="fn">poll</span>();     <span class="cm">// "P1" removed → [P2]</span>
+
+<span class="cm">// Deque (Double Ended) using ArrayDeque</span>
+<span class="ty">Deque</span>&lt;<span class="ty">Integer</span>&gt; deque = <span class="kw">new</span> <span class="ty">ArrayDeque</span>&lt;&gt;();
+deque.<span class="fn">addFirst</span>(<span class="num">1</span>);  <span class="cm">// [1]</span>
+deque.<span class="fn">addLast</span>(<span class="num">2</span>);   <span class="cm">// [1, 2]</span>
+deque.<span class="fn">addFirst</span>(<span class="num">0</span>);  <span class="cm">// [0, 1, 2]</span>
+deque.<span class="fn">pollFirst</span>(); <span class="cm">// 0 → [1, 2]</span>
+deque.<span class="fn">pollLast</span>();  <span class="cm">// 2 → [1]</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PRIORITY QUEUE ══════════════ -->
+<div id="sec-pq" class="section-card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--red)">🏆 PriorityQueue</div>
+    <div class="card-desc">A PriorityQueue always gives you the <strong>smallest (or largest) element first</strong>, regardless of insertion order. Internally it's a <strong>Min-Heap</strong> tree. Perfect for "find the Kth largest" problems!</div>
+  </div>
+  <div class="two-col">
+    <div class="info-box">
+      <h3>⚡ Time Complexity</h3>
+      <div class="info-row"><span class="info-key">offer(val)</span><span class="info-val"><span class="tag y">O(log n)</span> — heapify up</span></div>
+      <div class="info-row"><span class="info-key">poll()</span><span class="info-val"><span class="tag y">O(log n)</span> — heapify down</span></div>
+      <div class="info-row"><span class="info-key">peek()</span><span class="info-val"><span class="tag g">O(1)</span> — min is always at top</span></div>
+      <div class="info-row"><span class="info-key">contains</span><span class="info-val"><span class="tag r">O(n)</span> — must scan</span></div>
+    </div>
+    <div class="info-box">
+      <h3>🎯 Use Cases</h3>
+      <div class="info-row"><span class="info-key" style="min-width:80px">Dijkstra's</span><span class="info-val">Shortest path — always process nearest node first</span></div>
+      <div class="info-row"><span class="info-key" style="min-width:80px">K largest</span><span class="info-val">Keep a min-heap of size K</span></div>
+      <div class="info-row"><span class="info-key" style="min-width:80px">Scheduling</span><span class="info-val">Process highest-priority task first</span></div>
+      <div class="info-row"><span class="info-key" style="min-width:80px">Merge K</span><span class="info-val">Merge K sorted lists efficiently</span></div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>🎮 Interactive — PriorityQueue (Min-Heap)</span></div>
+      <div class="viz-body">
+        <div class="viz-input">
+          <label>Value:</label>
+          <input type="number" id="pq-val" value="5" style="width:80px"/>
+        </div>
+        <div class="op-btns">
+          <button class="op-btn" onclick="pqOffer()">offer(val)</button>
+          <button class="op-btn" onclick="pqPoll()">poll() — get min</button>
+          <button class="op-btn" onclick="pqPeek()">peek() — see min</button>
+          <button class="op-btn" onclick="pqClear()">clear()</button>
+        </div>
+        <div style="margin-bottom:8px;font-size:.72rem;color:var(--dim);font-family:var(--font-mono)">Heap array (index 0 = MIN always):</div>
+        <div id="pq-display" class="array-row" style="min-height:56px"></div>
+        <div style="margin-top:10px;font-size:.72rem;color:var(--dim);font-family:var(--font-mono)">🌳 Tree view (smaller = closer to top):</div>
+        <div id="pq-tree" style="margin-top:6px;font-family:var(--font-mono);font-size:.75rem;color:var(--text);min-height:50px"></div>
+        <div class="log-area" id="pq-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="code-block">
+      <div class="code-bar">PriorityQueue — Java code</div>
+      <pre><span class="cm">// Min-Heap (default)</span>
+<span class="ty">PriorityQueue</span>&lt;<span class="ty">Integer</span>&gt; minHeap = <span class="kw">new</span> <span class="ty">PriorityQueue</span>&lt;&gt;();
+minHeap.<span class="fn">offer</span>(<span class="num">30</span>);
+minHeap.<span class="fn">offer</span>(<span class="num">10</span>);
+minHeap.<span class="fn">offer</span>(<span class="num">20</span>);
+minHeap.<span class="fn">peek</span>();    <span class="cm">// 10 ← always the minimum</span>
+minHeap.<span class="fn">poll</span>();    <span class="cm">// removes 10, next peek = 20</span>
+
+<span class="cm">// Max-Heap (reverse order)</span>
+<span class="ty">PriorityQueue</span>&lt;<span class="ty">Integer</span>&gt; maxHeap = <span class="kw">new</span>
+    <span class="ty">PriorityQueue</span>&lt;&gt;(<span class="ty">Collections</span>.<span class="fn">reverseOrder</span>());
+maxHeap.<span class="fn">offer</span>(<span class="num">10</span>); maxHeap.<span class="fn">offer</span>(<span class="num">30</span>); maxHeap.<span class="fn">offer</span>(<span class="num">20</span>);
+maxHeap.<span class="fn">peek</span>();   <span class="cm">// 30 ← the maximum now</span>
+
+<span class="cm">// Custom comparator (e.g. sort by string length)</span>
+<span class="ty">PriorityQueue</span>&lt;<span class="ty">String</span>&gt; pq = <span class="kw">new</span> <span class="ty">PriorityQueue</span>&lt;&gt;(
+    (a, b) -> a.<span class="fn">length</span>() - b.<span class="fn">length</span>()
+);</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ HASHMAP ══════════════ -->
+<div id="sec-hashmap" class="section-card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--cyan)">🔑 HashMap</div>
+    <div class="card-desc">HashMap stores <strong>Key → Value</strong> pairs. It uses a <strong>hash function</strong> to instantly find where a key is stored — so get/put is O(1)! Think of it as a dictionary.</div>
+  </div>
+  <div class="two-col">
+    <div class="info-box">
+      <h3>⚡ Time Complexity</h3>
+      <div class="info-row"><span class="info-key">put(k, v)</span><span class="info-val"><span class="tag g">O(1)*</span> avg — hash + store</span></div>
+      <div class="info-row"><span class="info-key">get(k)</span><span class="info-val"><span class="tag g">O(1)*</span> avg — hash + lookup</span></div>
+      <div class="info-row"><span class="info-key">remove(k)</span><span class="info-val"><span class="tag g">O(1)*</span> avg</span></div>
+      <div class="info-row"><span class="info-key">containsKey</span><span class="info-val"><span class="tag g">O(1)*</span> avg</span></div>
+      <div style="margin-top:6px;font-size:.7rem;color:var(--dim)">* O(n) worst case with hash collisions</div>
+    </div>
+    <div class="info-box">
+      <h3>🔑 Key Properties</h3>
+      <div class="tag-row" style="margin-bottom:8px">
+        <span class="tag r">No order</span>
+        <span class="tag g">Fast O(1)</span>
+        <span class="tag r">1 null key OK</span>
+        <span class="tag r">Not thread-safe</span>
+      </div>
+      <div class="info-row"><span class="info-key">Use when</span><span class="info-val">You need fast key lookup — frequency count, cache, grouping</span></div>
+      <div class="info-row"><span class="info-key">getOrDefault</span><span class="info-val">map.getOrDefault(key, 0) — avoids null check</span></div>
+      <div class="info-row"><span class="info-key">putIfAbsent</span><span class="info-val">Only sets if key doesn't exist yet</span></div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>🎮 Interactive — HashMap</span></div>
+      <div class="viz-body">
+        <div class="viz-input">
+          <label>Key:</label>
+          <input type="text" id="hm-key" value="name" placeholder="key"/>
+          <label>Value:</label>
+          <input type="text" id="hm-val" value="Pavan" placeholder="value"/>
+        </div>
+        <div class="op-btns">
+          <button class="op-btn" onclick="hmPut()">put(k, v)</button>
+          <button class="op-btn" onclick="hmGet()">get(k)</button>
+          <button class="op-btn" onclick="hmRemove()">remove(k)</button>
+          <button class="op-btn" onclick="hmContains()">containsKey(k)</button>
+          <button class="op-btn" onclick="hmClear()">clear()</button>
+        </div>
+        <div id="hm-display" class="map-grid" style="min-height:60px"></div>
+        <div class="log-area" id="hm-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="code-block">
+      <div class="code-bar">HashMap — Common patterns</div>
+      <pre><span class="ty">HashMap</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; map = <span class="kw">new</span> <span class="ty">HashMap</span>&lt;&gt;();
+
+map.<span class="fn">put</span>(<span class="st">"apple"</span>, <span class="num">3</span>);
+map.<span class="fn">put</span>(<span class="st">"banana"</span>, <span class="num">5</span>);
+
+map.<span class="fn">get</span>(<span class="st">"apple"</span>);                    <span class="cm">// 3</span>
+map.<span class="fn">getOrDefault</span>(<span class="st">"mango"</span>, <span class="num">0</span>);       <span class="cm">// 0 (no NPE!)</span>
+map.<span class="fn">containsKey</span>(<span class="st">"banana"</span>);           <span class="cm">// true</span>
+map.<span class="fn">containsValue</span>(<span class="num">5</span>);                <span class="cm">// true</span>
+
+<span class="cm">// Frequency count — very common pattern!</span>
+<span class="kw">for</span> (<span class="ty">String</span> word : words) {
+    map.<span class="fn">put</span>(word, map.<span class="fn">getOrDefault</span>(word, <span class="num">0</span>) + <span class="num">1</span>);
+}
+
+<span class="cm">// Iterate over all entries</span>
+<span class="kw">for</span> (<span class="ty">Map.Entry</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; e : map.<span class="fn">entrySet</span>()) {
+    <span class="ty">System</span>.out.<span class="fn">println</span>(e.<span class="fn">getKey</span>() + <span class="st">" → "</span> + e.<span class="fn">getValue</span>());
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TREEMAP ══════════════ -->
+<div id="sec-treemap" class="section-card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--green)">🌳 TreeMap</div>
+    <div class="card-desc">TreeMap is like HashMap but <strong>keys are always sorted</strong>. Internally it's a <strong>Red-Black Tree</strong>. Get/Put is O(log n) but you can find floor, ceiling, first, last keys easily!</div>
+  </div>
+  <div class="two-col">
+    <div class="info-box">
+      <h3>⚡ Time Complexity</h3>
+      <div class="info-row"><span class="info-key">put/get</span><span class="info-val"><span class="tag y">O(log n)</span> — balanced BST</span></div>
+      <div class="info-row"><span class="info-key">firstKey</span><span class="info-val"><span class="tag y">O(log n)</span> — leftmost node</span></div>
+      <div class="info-row"><span class="info-key">lastKey</span><span class="info-val"><span class="tag y">O(log n)</span> — rightmost node</span></div>
+      <div class="info-row"><span class="info-key">floorKey(k)</span><span class="info-val"><span class="tag y">O(log n)</span> — largest key ≤ k</span></div>
+      <div class="info-row"><span class="info-key">ceilingKey(k)</span><span class="info-val"><span class="tag y">O(log n)</span> — smallest key ≥ k</span></div>
+    </div>
+    <div class="info-box">
+      <h3>🔑 vs HashMap</h3>
+      <div class="info-row"><span class="info-key" style="color:var(--green)">TreeMap</span><span class="info-val">Keys sorted, range queries, navigation methods</span></div>
+      <div class="info-row"><span class="info-key" style="color:var(--cyan)">HashMap</span><span class="info-val">O(1) ops, no order, faster for pure lookup</span></div>
+      <div style="margin-top:8px">
+        <div class="info-row"><span class="info-key">Use when</span><span class="info-val">Need sorted keys, range queries, floor/ceiling navigation</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="full-col">
+    <div class="code-block">
+      <div class="code-bar">TreeMap — Java code</div>
+      <pre><span class="ty">TreeMap</span>&lt;<span class="ty">Integer</span>, <span class="ty">String</span>&gt; tm = <span class="kw">new</span> <span class="ty">TreeMap</span>&lt;&gt;();
+tm.<span class="fn">put</span>(<span class="num">3</span>, <span class="st">"C"</span>);
+tm.<span class="fn">put</span>(<span class="num">1</span>, <span class="st">"A"</span>);
+tm.<span class="fn">put</span>(<span class="num">5</span>, <span class="st">"E"</span>);
+tm.<span class="fn">put</span>(<span class="num">2</span>, <span class="st">"B"</span>);
+
+<span class="cm">// Keys are always sorted: 1, 2, 3, 5</span>
+tm.<span class="fn">firstKey</span>();      <span class="cm">// 1</span>
+tm.<span class="fn">lastKey</span>();       <span class="cm">// 5</span>
+tm.<span class="fn">floorKey</span>(<span class="num">4</span>);    <span class="cm">// 3 (largest ≤ 4)</span>
+tm.<span class="fn">ceilingKey</span>(<span class="num">4</span>);  <span class="cm">// 5 (smallest ≥ 4)</span>
+tm.<span class="fn">headMap</span>(<span class="num">3</span>);     <span class="cm">// {1=A, 2=B} (keys < 3)</span>
+tm.<span class="fn">tailMap</span>(<span class="num">3</span>);     <span class="cm">// {3=C, 5=E} (keys >= 3)</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ LINKEDHASHMAP ══════════════ -->
+<div id="sec-linkedhashmap" class="section-card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--yellow)">📋 LinkedHashMap</div>
+    <div class="card-desc">LinkedHashMap = HashMap + <strong>remembers insertion order</strong>. When you iterate, keys come out in the same order you put them in. Also supports <strong>access-order mode</strong> for building LRU caches!</div>
+  </div>
+  <div class="two-col">
+    <div class="info-box">
+      <h3>⚡ Performance</h3>
+      <div class="info-row"><span class="info-key">put/get</span><span class="info-val"><span class="tag g">O(1)</span> — same as HashMap</span></div>
+      <div class="info-row"><span class="info-key">Order</span><span class="info-val">Insertion order (or access order if configured)</span></div>
+      <div class="info-row"><span class="info-key">Memory</span><span class="info-val">Slightly more than HashMap (extra links)</span></div>
+    </div>
+    <div class="info-box">
+      <h3>🎯 Key Use Case: LRU Cache</h3>
+      <div class="info-row"><span class="info-key">LRU</span><span class="info-val">Least Recently Used cache — evict oldest accessed item</span></div>
+      <div style="margin-top:6px;font-size:.72rem;color:var(--dim)">Configure with <code style="color:var(--orange)">new LinkedHashMap&lt;&gt;(cap, 0.75f, true)</code> — the <code style="color:var(--yellow)">true</code> enables access-order mode</div>
+    </div>
+  </div>
+  <div class="full-col">
+    <div class="code-block">
+      <div class="code-bar">LinkedHashMap — Insertion order + LRU pattern</div>
+      <pre><span class="cm">// Insertion order (default)</span>
+<span class="ty">LinkedHashMap</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; lhm = <span class="kw">new</span> <span class="ty">LinkedHashMap</span>&lt;&gt;();
+lhm.<span class="fn">put</span>(<span class="st">"banana"</span>, <span class="num">2</span>);
+lhm.<span class="fn">put</span>(<span class="st">"apple"</span>, <span class="num">1</span>);
+lhm.<span class="fn">put</span>(<span class="st">"cherry"</span>, <span class="num">3</span>);
+<span class="cm">// iterates as: banana, apple, cherry (insertion order!)</span>
+
+<span class="cm">// LRU Cache pattern (access-order=true, remove oldest)</span>
+<span class="kw">int</span> CAPACITY = <span class="num">3</span>;
+<span class="ty">LinkedHashMap</span>&lt;<span class="ty">Integer</span>, <span class="ty">Integer</span>&gt; cache = <span class="kw">new</span> <span class="ty">LinkedHashMap</span>&lt;&gt;(
+        CAPACITY, <span class="num">0.75f</span>, <span class="kw">true</span>) { <span class="cm">// true = access order</span>
+    <span class="kw">protected boolean</span> <span class="fn">removeEldestEntry</span>(<span class="ty">Map.Entry</span> e) {
+        <span class="kw">return</span> <span class="fn">size</span>() > CAPACITY; <span class="cm">// evict when over capacity</span>
+    }
+};</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ HASHSET ══════════════ -->
+<div id="sec-hashset" class="section-card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--teal)">🎯 HashSet</div>
+    <div class="card-desc">HashSet stores <strong>unique values only</strong>. Internally it's just a HashMap where values are dummy objects. Great for checking duplicates and membership in O(1)!</div>
+  </div>
+  <div class="two-col">
+    <div class="info-box">
+      <h3>⚡ Time Complexity</h3>
+      <div class="info-row"><span class="info-key">add(val)</span><span class="info-val"><span class="tag g">O(1)</span> — if duplicate, ignored</span></div>
+      <div class="info-row"><span class="info-key">contains</span><span class="info-val"><span class="tag g">O(1)</span> — instant lookup</span></div>
+      <div class="info-row"><span class="info-key">remove</span><span class="info-val"><span class="tag g">O(1)</span></span></div>
+      <div class="info-row"><span class="info-key">Order</span><span class="info-val"><span class="tag r">No guaranteed order</span></span></div>
+    </div>
+    <div class="info-box">
+      <h3>🎯 Use Cases</h3>
+      <div class="info-row"><span class="info-key" style="min-width:80px">Deduplicate</span><span class="info-val">Remove duplicates from a list: new HashSet&lt;&gt;(list)</span></div>
+      <div class="info-row"><span class="info-key" style="min-width:80px">Fast check</span><span class="info-val">Is this item in the set? O(1) vs O(n) for List</span></div>
+      <div class="info-row"><span class="info-key" style="min-width:80px">Two-Sum</span><span class="info-val">Store seen numbers, check complement exists</span></div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>🎮 Interactive — HashSet (No Duplicates!)</span></div>
+      <div class="viz-body">
+        <div class="viz-input">
+          <label>Value:</label>
+          <input type="text" id="hs-val" value="apple" placeholder="value"/>
+        </div>
+        <div class="op-btns">
+          <button class="op-btn" onclick="hsAdd()">add(val)</button>
+          <button class="op-btn" onclick="hsRemove()">remove(val)</button>
+          <button class="op-btn" onclick="hsContains()">contains(val)</button>
+          <button class="op-btn" onclick="hsClear()">clear()</button>
+        </div>
+        <div id="hs-display" class="set-area" style="min-height:44px"></div>
+        <div class="log-area" id="hs-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="code-block">
+      <div class="code-bar">HashSet — Java code</div>
+      <pre><span class="ty">HashSet</span>&lt;<span class="ty">String</span>&gt; set = <span class="kw">new</span> <span class="ty">HashSet</span>&lt;&gt;();
+set.<span class="fn">add</span>(<span class="st">"apple"</span>);   <span class="cm">// {apple}</span>
+set.<span class="fn">add</span>(<span class="st">"banana"</span>);  <span class="cm">// {apple, banana}</span>
+set.<span class="fn">add</span>(<span class="st">"apple"</span>);   <span class="cm">// ⛔ duplicate! still {apple, banana}</span>
+
+set.<span class="fn">contains</span>(<span class="st">"apple"</span>);  <span class="cm">// true  ← O(1)!</span>
+set.<span class="fn">remove</span>(<span class="st">"apple"</span>);   <span class="cm">// {banana}</span>
+
+<span class="cm">// Quick deduplication trick:</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; withDups = <span class="ty">Arrays</span>.<span class="fn">asList</span>(<span class="num">1</span>,<span class="num">2</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">1</span>);
+<span class="ty">Set</span>&lt;<span class="ty">Integer</span>&gt; unique = <span class="kw">new</span> <span class="ty">HashSet</span>&lt;&gt;(withDups); <span class="cm">// {1,2,3}</span>
+
+<span class="cm">// Set operations</span>
+set1.<span class="fn">retainAll</span>(set2);  <span class="cm">// intersection (keep only common)</span>
+set1.<span class="fn">addAll</span>(set2);     <span class="cm">// union (combine both)</span>
+set1.<span class="fn">removeAll</span>(set2); <span class="cm">// difference</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TREESET ══════════════ -->
+<div id="sec-treeset" class="section-card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--purple)">🔢 TreeSet</div>
+    <div class="card-desc">TreeSet = HashSet + <strong>sorted order</strong>. Elements are always sorted (natural order or custom). Like TreeMap but only stores values. O(log n) operations.</div>
+  </div>
+  <div class="two-col">
+    <div class="info-box">
+      <h3>⚡ Time Complexity</h3>
+      <div class="info-row"><span class="info-key">add/remove</span><span class="info-val"><span class="tag y">O(log n)</span> — balanced BST</span></div>
+      <div class="info-row"><span class="info-key">contains</span><span class="info-val"><span class="tag y">O(log n)</span></span></div>
+      <div class="info-row"><span class="info-key">first/last</span><span class="info-val"><span class="tag y">O(log n)</span></span></div>
+      <div class="info-row"><span class="info-key">floor/ceiling</span><span class="info-val"><span class="tag y">O(log n)</span> — range queries</span></div>
+    </div>
+    <div class="info-box">
+      <h3>vs HashSet</h3>
+      <div class="info-row"><span class="info-key" style="color:var(--purple)">TreeSet</span><span class="info-val">Sorted, O(log n), range queries</span></div>
+      <div class="info-row"><span class="info-key" style="color:var(--teal)">HashSet</span><span class="info-val">Unsorted, O(1), pure membership</span></div>
+      <div class="info-row"><span class="info-key">Use when</span><span class="info-val">Need sorted unique elements, range/navigation queries</span></div>
+    </div>
+  </div>
+  <div class="full-col">
+    <div class="code-block">
+      <div class="code-bar">TreeSet — Java code</div>
+      <pre><span class="ty">TreeSet</span>&lt;<span class="ty">Integer</span>&gt; ts = <span class="kw">new</span> <span class="ty">TreeSet</span>&lt;&gt;();
+ts.<span class="fn">add</span>(<span class="num">5</span>); ts.<span class="fn">add</span>(<span class="num">1</span>); ts.<span class="fn">add</span>(<span class="num">3</span>); ts.<span class="fn">add</span>(<span class="num">7</span>);
+<span class="cm">// always sorted: [1, 3, 5, 7]</span>
+
+ts.<span class="fn">first</span>();         <span class="cm">// 1</span>
+ts.<span class="fn">last</span>();          <span class="cm">// 7</span>
+ts.<span class="fn">floor</span>(<span class="num">4</span>);       <span class="cm">// 3 (largest ≤ 4)</span>
+ts.<span class="fn">ceiling</span>(<span class="num">4</span>);     <span class="cm">// 5 (smallest ≥ 4)</span>
+ts.<span class="fn">headSet</span>(<span class="num">5</span>);     <span class="cm">// [1, 3] (elements < 5)</span>
+ts.<span class="fn">tailSet</span>(<span class="num">5</span>);     <span class="cm">// [5, 7] (elements >= 5)</span>
+
+<span class="cm">// Descending order</span>
+ts.<span class="fn">descendingSet</span>(); <span class="cm">// [7, 5, 3, 1]</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ COMPARISON ══════════════ -->
+<div id="sec-compare" class="section-card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--accent)">⚡ Big-O Cheatsheet & When to Use What</div>
+    <div class="card-desc">Quick reference for all collections — time complexity and the right tool for each job.</div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>List Implementations</span></div>
+      <div class="viz-body" style="padding:0">
+        <table class="cmp-table">
+          <tr><th>Operation</th><th>ArrayList</th><th>LinkedList</th><th>When to prefer</th></tr>
+          <tr><td>get(i)</td><td class="o-good">O(1)</td><td class="o-bad">O(n)</td><td>ArrayList wins for random access</td></tr>
+          <tr><td>add(end)</td><td class="o-good">O(1)*</td><td class="o-good">O(1)</td><td>Both fine</td></tr>
+          <tr><td>add(beginning)</td><td class="o-bad">O(n)</td><td class="o-good">O(1)</td><td>LinkedList wins</td></tr>
+          <tr><td>add(middle)</td><td class="o-bad">O(n)</td><td class="o-bad">O(n)</td><td>Both slow</td></tr>
+          <tr><td>remove(end)</td><td class="o-good">O(1)</td><td class="o-good">O(1)</td><td>Both fine</td></tr>
+          <tr><td>remove(beginning)</td><td class="o-bad">O(n)</td><td class="o-good">O(1)</td><td>LinkedList wins</td></tr>
+          <tr><td>Memory</td><td style="color:var(--green)">Low</td><td style="color:var(--red)">High (2 pointers/node)</td><td>ArrayList more memory efficient</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>Map Implementations</span></div>
+      <div class="viz-body" style="padding:0">
+        <table class="cmp-table">
+          <tr><th>Feature</th><th>HashMap</th><th>TreeMap</th><th>LinkedHashMap</th></tr>
+          <tr><td>get/put</td><td class="o-good">O(1)*</td><td class="o-mid">O(log n)</td><td class="o-good">O(1)*</td></tr>
+          <tr><td>Order</td><td class="na">None</td><td style="color:var(--green)">Sorted by key</td><td style="color:var(--yellow)">Insertion order</td></tr>
+          <tr><td>null keys</td><td class="yes">1 allowed</td><td class="no">Not allowed</td><td class="yes">1 allowed</td></tr>
+          <tr><td>floor/ceiling</td><td class="no">No</td><td class="yes">Yes ✅</td><td class="no">No</td></tr>
+          <tr><td>Thread safe</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
+          <tr><td>Best for</td><td>General KV storage</td><td>Range queries</td><td>LRU cache, preserve order</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>Set Implementations</span></div>
+      <div class="viz-body" style="padding:0">
+        <table class="cmp-table">
+          <tr><th>Feature</th><th>HashSet</th><th>TreeSet</th><th>LinkedHashSet</th></tr>
+          <tr><td>add/contains/remove</td><td class="o-good">O(1)*</td><td class="o-mid">O(log n)</td><td class="o-good">O(1)*</td></tr>
+          <tr><td>Order</td><td class="na">None</td><td style="color:var(--green)">Sorted</td><td style="color:var(--yellow)">Insertion order</td></tr>
+          <tr><td>null allowed</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+          <tr><td>floor/ceiling</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td></tr>
+          <tr><td>Best for</td><td>Deduplication, fast lookup</td><td>Sorted unique values</td><td>Ordered unique values</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-col">
+    <div class="viz-box">
+      <div class="viz-title-bar"><span>📍 "Which collection should I use?" — Decision Map</span></div>
+      <div class="viz-body">
+        <div style="font-family:var(--font-mono);font-size:.78rem;line-height:2;color:var(--text)">
+          <div><span style="color:var(--accent)">Need ordered elements?</span></div>
+          <div style="padding-left:16px">├── <span style="color:var(--dim)">yes, with fast index access</span> → <span style="color:var(--green);font-weight:700">ArrayList</span></div>
+          <div style="padding-left:16px">├── <span style="color:var(--dim)">yes, frequent add/remove at ends</span> → <span style="color:var(--purple);font-weight:700">LinkedList</span></div>
+          <div style="padding-left:16px">└── <span style="color:var(--dim)">no</span></div>
+
+          <div style="padding-left:32px"><span style="color:var(--accent)">Need key-value pairs?</span></div>
+          <div style="padding-left:48px">├── <span style="color:var(--dim)">fast lookup, any order</span> → <span style="color:var(--cyan);font-weight:700">HashMap</span></div>
+          <div style="padding-left:48px">├── <span style="color:var(--dim)">sorted keys, range queries</span> → <span style="color:var(--green);font-weight:700">TreeMap</span></div>
+          <div style="padding-left:48px">├── <span style="color:var(--dim)">preserve insertion order</span> → <span style="color:var(--yellow);font-weight:700">LinkedHashMap</span></div>
+          <div style="padding-left:48px">└── <span style="color:var(--dim)">no</span></div>
+
+          <div style="padding-left:64px"><span style="color:var(--accent)">Need uniqueness?</span></div>
+          <div style="padding-left:80px">├── <span style="color:var(--dim)">fast membership check</span> → <span style="color:var(--teal);font-weight:700">HashSet</span></div>
+          <div style="padding-left:80px">├── <span style="color:var(--dim)">sorted unique elements</span> → <span style="color:var(--purple);font-weight:700">TreeSet</span></div>
+          <div style="padding-left:80px">└── <span style="color:var(--dim)">no (duplicates OK)</span></div>
+
+          <div style="padding-left:96px"><span style="color:var(--accent)">LIFO (undo/backtrack)?</span> → <span style="color:var(--orange);font-weight:700">ArrayDeque as Stack</span></div>
+          <div style="padding-left:96px"><span style="color:var(--accent)">FIFO (BFS/scheduling)?</span> → <span style="color:var(--green);font-weight:700">ArrayDeque as Queue</span></div>
+          <div style="padding-left:96px"><span style="color:var(--accent)">Always want min/max fast?</span> → <span style="color:var(--red);font-weight:700">PriorityQueue</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ── Navigation ──
+function show(id) {
+  document.querySelectorAll('.section-card').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── Logging ──
+function log(id, msg, type='info') {
+  const area = document.getElementById(id);
+  const d = document.createElement('div');
+  d.className = 'log-line';
+  d.innerHTML = `<span class="${type}">» ${msg}</span>`;
+  area.prepend(d);
+  if (area.children.length > 8) area.lastChild.remove();
+}
+
+// ══════════════════════ ARRAYLIST ══════════════════════
+let alData = [10, 20, 30];
+
+function alRender(highlightIdx = -1, removedIdx = -1, addedIdx = -1) {
+  const el = document.getElementById('al-display');
+  el.innerHTML = '';
+  alData.forEach((v, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    if (i === highlightIdx) cell.classList.add('highlight');
+    if (i === addedIdx) cell.classList.add('added');
+    if (i === removedIdx) cell.classList.add('removed');
+    cell.innerHTML = `${v}<span class="idx">[${i}]</span>`;
+    el.appendChild(cell);
+  });
+  const sz = document.createElement('div');
+  sz.style.cssText = 'margin-left:8px;font-family:var(--font-mono);font-size:.7rem;color:var(--dim);align-self:center';
+  sz.textContent = `size=${alData.length}`;
+  el.appendChild(sz);
+}
+
+function alAdd() {
+  const v = document.getElementById('al-val').value || '?';
+  alData.push(isNaN(v) ? v : Number(v));
+  const idx = alData.length - 1;
+  alRender(-1, -1, idx);
+  log('al-log', `add(${v}) → appended at index ${idx}`, 'ok');
+}
+function alAddAt() {
+  const v = document.getElementById('al-val').value || '?';
+  let i = parseInt(document.getElementById('al-idx').value);
+  if (i < 0 || i > alData.length) { log('al-log', `Index ${i} out of bounds!`, 'err'); return; }
+  alData.splice(i, 0, isNaN(v) ? v : Number(v));
+  alRender(-1, -1, i);
+  log('al-log', `add(${i}, ${v}) → inserted, elements shifted right`, 'ok');
+}
+function alRemove() {
+  let i = parseInt(document.getElementById('al-idx').value);
+  if (i < 0 || i >= alData.length) { log('al-log', `Index ${i} out of bounds!`, 'err'); return; }
+  const val = alData[i];
+  alData.splice(i, 1);
+  alRender();
+  log('al-log', `remove(${i}) → removed ${val}, elements shifted left`, 'warn');
+}
+function alGet() {
+  let i = parseInt(document.getElementById('al-idx').value);
+  if (i < 0 || i >= alData.length) { log('al-log', `Index ${i} out of bounds!`, 'err'); return; }
+  alRender(i);
+  log('al-log', `get(${i}) → ${alData[i]}  [O(1) direct access!]`, 'info');
+}
+function alClear() { alData = []; alRender(); log('al-log', 'clear() → list is now empty', 'warn'); }
+alRender();
+
+// ══════════════════════ LINKEDLIST ══════════════════════
+let llData = ['A', 'B', 'C'];
+
+function llRender(highlightFirst = false, highlightLast = false) {
+  const el = document.getElementById('ll-display');
+  el.innerHTML = '';
+  const null1 = document.createElement('div');
+  null1.className = 'null-node'; null1.textContent = 'null'; el.appendChild(null1);
+  const a1 = document.createElement('div'); a1.className = 'arrow'; a1.textContent = '←'; el.appendChild(a1);
+  llData.forEach((v, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    if (i === 0 && highlightFirst) cell.classList.add('head');
+    if (i === llData.length - 1 && highlightLast) cell.classList.add('tail-c');
+    if (i === 0 && highlightFirst) cell.classList.add('added');
+    if (i === llData.length - 1 && highlightLast && !highlightFirst) cell.classList.add('added');
+    cell.innerHTML = `${v}<span class="idx">${i===0?'HEAD':i===llData.length-1?'TAIL':''}</span>`;
+    el.appendChild(cell);
+    if (i < llData.length - 1) {
+      const arr = document.createElement('div');
+      arr.className = 'arrow';
+      arr.innerHTML = '↔';
+      el.appendChild(arr);
+    }
+  });
+  const a2 = document.createElement('div'); a2.className = 'arrow'; a2.textContent = '→'; el.appendChild(a2);
+  const null2 = document.createElement('div'); null2.className = 'null-node'; null2.textContent = 'null'; el.appendChild(null2);
+}
+
+function llAddFirst() {
+  const v = document.getElementById('ll-val').value || '?';
+  llData.unshift(v);
+  llRender(true, false);
+  log('ll-log', `addFirst(${v}) → new HEAD, O(1)`, 'ok');
+}
+function llAddLast() {
+  const v = document.getElementById('ll-val').value || '?';
+  llData.push(v);
+  llRender(false, true);
+  log('ll-log', `addLast(${v}) → new TAIL, O(1)`, 'ok');
+}
+function llRemoveFirst() {
+  if (!llData.length) { log('ll-log', 'List is empty!', 'err'); return; }
+  const v = llData.shift();
+  llRender();
+  log('ll-log', `removeFirst() → removed "${v}", O(1)`, 'warn');
+}
+function llRemoveLast() {
+  if (!llData.length) { log('ll-log', 'List is empty!', 'err'); return; }
+  const v = llData.pop();
+  llRender();
+  log('ll-log', `removeLast() → removed "${v}", O(1)`, 'warn');
+}
+function llClear() { llData = []; llRender(); log('ll-log', 'clear()', 'warn'); }
+llRender();
+
+// ══════════════════════ STACK ══════════════════════
+let stData = [];
+
+function stRender(topAdded = false) {
+  const el = document.getElementById('st-display');
+  el.innerHTML = '';
+  stData.forEach((v, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'stack-cell';
+    if (i === stData.length - 1 && topAdded) cell.classList.add('added');
+    cell.textContent = v;
+    if (i === stData.length - 1) {
+      const lbl = document.createElement('span');
+      lbl.className = 'stack-label';
+      lbl.style.color = 'var(--yellow)';
+      lbl.textContent = '← TOP';
+      cell.appendChild(lbl);
+    }
+    el.appendChild(cell);
+  });
+}
+
+function stPush() {
+  const v = document.getElementById('st-val').value || '?';
+  stData.push(isNaN(v) ? v : Number(v));
+  stRender(true);
+  log('st-log', `push(${v}) → added to TOP, O(1)`, 'ok');
+}
+function stPop() {
+  if (!stData.length) { log('st-log', 'Stack is empty! EmptyStackException', 'err'); return; }
+  const v = stData.pop();
+  stRender();
+  log('st-log', `pop() → removed "${v}" from TOP, O(1)`, 'warn');
+}
+function stPeek() {
+  if (!stData.length) { log('st-log', 'Stack is empty!', 'err'); return; }
+  log('st-log', `peek() → "${stData[stData.length-1]}" (not removed), O(1)`, 'info');
+}
+function stClear() { stData = []; stRender(); log('st-log', 'clear()', 'warn'); }
+
+// ══════════════════════ QUEUE ══════════════════════
+let qData = [];
+
+function qRender(newHead = false, newTail = false) {
+  const el = document.getElementById('q-display');
+  el.innerHTML = '';
+  qData.forEach((v, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'queue-cell';
+    cell.style.padding = '0 12px';
+    cell.style.fontFamily = 'var(--font-mono)';
+    cell.style.fontWeight = '700';
+    if (i === 0 && newHead) { cell.style.borderColor = 'var(--red)'; cell.style.background = 'rgba(248,81,73,.15)'; cell.style.color = 'var(--red)'; }
+    else if (i === qData.length - 1 && newTail) { cell.style.borderColor = 'var(--green)'; cell.style.background = 'rgba(63,185,80,.15)'; cell.style.color = 'var(--green)'; }
+    const top = document.createElement('div');
+    top.style.cssText = 'font-size:.55rem;color:var(--dim);font-weight:400';
+    top.textContent = i === 0 ? 'HEAD' : i === qData.length-1 ? 'TAIL' : '';
+    cell.innerHTML = '';
+    cell.appendChild(top);
+    const txt = document.createElement('div');
+    txt.textContent = v;
+    cell.appendChild(txt);
+    el.appendChild(cell);
+    if (i < qData.length - 1) {
+      const arr = document.createElement('div');
+      arr.className = 'arrow';
+      arr.textContent = '→';
+      el.appendChild(arr);
+    }
+  });
+}
+
+function qOffer() {
+  const v = document.getElementById('q-val').value || '?';
+  qData.push(v);
+  qRender(false, true);
+  log('q-log', `offer(${v}) → enqueued at TAIL, O(1)`, 'ok');
+}
+function qPoll() {
+  if (!qData.length) { log('q-log', 'Queue is empty! poll() returns null', 'err'); return; }
+  const v = qData.shift();
+  qRender(false, false);
+  log('q-log', `poll() → dequeued "${v}" from HEAD, O(1)`, 'warn');
+}
+function qPeek() {
+  if (!qData.length) { log('q-log', 'Queue is empty! peek() returns null', 'err'); return; }
+  qRender(true, false);
+  log('q-log', `peek() → "${qData[0]}" (front element, not removed)`, 'info');
+}
+function qClear() { qData = []; qRender(); log('q-log', 'clear()', 'warn'); }
+
+// ══════════════════════ PRIORITY QUEUE ══════════════════════
+let pqData = [];
+
+function pqHeapify(arr, n, i) {
+  let smallest = i, l = 2*i+1, r = 2*i+2;
+  if (l < n && arr[l] < arr[smallest]) smallest = l;
+  if (r < n && arr[r] < arr[smallest]) smallest = r;
+  if (smallest !== i) { [arr[i], arr[smallest]] = [arr[smallest], arr[i]]; pqHeapify(arr, n, smallest); }
+}
+function pqInsert(val) {
+  pqData.push(val);
+  let i = pqData.length - 1;
+  while (i > 0) {
+    const parent = Math.floor((i-1)/2);
+    if (pqData[parent] > pqData[i]) { [pqData[parent], pqData[i]] = [pqData[i], pqData[parent]]; i = parent; }
+    else break;
+  }
+}
+function pqPollMin() {
+  if (!pqData.length) return null;
+  const min = pqData[0];
+  pqData[0] = pqData.pop();
+  if (pqData.length) pqHeapify(pqData, pqData.length, 0);
+  return min;
+}
+
+function pqRender(highlight = -1) {
+  const el = document.getElementById('pq-display');
+  el.innerHTML = '';
+  pqData.forEach((v, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    if (i === 0) { cell.style.borderColor = 'var(--red)'; cell.style.background = 'rgba(248,81,73,.15)'; cell.style.color = 'var(--red)'; }
+    if (i === highlight) cell.classList.add('added');
+    cell.innerHTML = `${v}<span class="idx">[${i}]</span>`;
+    el.appendChild(cell);
+  });
+  // Tree view
+  const tree = document.getElementById('pq-tree');
+  if (!pqData.length) { tree.textContent = '(empty)'; return; }
+  let html = '';
+  const levels = Math.floor(Math.log2(pqData.length)) + 1;
+  let idx = 0;
+  for (let lv = 0; lv < levels; lv++) {
+    const count = Math.pow(2, lv);
+    const pad = ' '.repeat(Math.max(0, (levels - lv - 1) * 3));
+    let row = pad;
+    for (let j = 0; j < count && idx < pqData.length; j++, idx++) {
+      const v = pqData[idx];
+      const color = idx === 0 ? 'var(--red)' : 'var(--text)';
+      row += `<span style="color:${color};font-weight:700;margin:0 4px">${String(v).padStart(2,' ')}</span>`;
+    }
+    html += row + '\n';
+  }
+  tree.innerHTML = html;
+}
+
+function pqOffer() {
+  const v = parseInt(document.getElementById('pq-val').value);
+  if (isNaN(v)) { log('pq-log', 'Please enter a number!', 'err'); return; }
+  pqInsert(v);
+  pqRender(0);
+  log('pq-log', `offer(${v}) → inserted, min=${pqData[0]}, O(log n)`, 'ok');
+}
+function pqPoll() {
+  if (!pqData.length) { log('pq-log', 'PQ is empty!', 'err'); return; }
+  const min = pqPollMin();
+  pqRender();
+  log('pq-log', `poll() → removed MIN=${min}, new min=${pqData[0]||'none'}, O(log n)`, 'warn');
+}
+function pqPeek() {
+  if (!pqData.length) { log('pq-log', 'PQ is empty!', 'err'); return; }
+  log('pq-log', `peek() → MIN is ${pqData[0]} (not removed), O(1)`, 'info');
+}
+function pqClear() { pqData = []; pqRender(); log('pq-log', 'clear()', 'warn'); }
+
+// ══════════════════════ HASHMAP ══════════════════════
+let hmData = {};
+
+function hmRender(highlightKey = null) {
+  const el = document.getElementById('hm-display');
+  el.innerHTML = '';
+  Object.entries(hmData).forEach(([k, v]) => {
+    const entry = document.createElement('div');
+    entry.className = 'map-entry';
+    if (k === highlightKey) entry.classList.add('added');
+    entry.innerHTML = `<div class="map-key">${k}</div><div class="map-val">${v}</div>`;
+    el.appendChild(entry);
+  });
+  if (!Object.keys(hmData).length) {
+    el.innerHTML = '<div style="color:var(--dim);font-family:var(--font-mono);font-size:.75rem">(empty map)</div>';
+  }
+}
+
+function hmPut() {
+  const k = document.getElementById('hm-key').value || 'key';
+  const v = document.getElementById('hm-val').value || 'val';
+  const isUpdate = k in hmData;
+  hmData[k] = v;
+  hmRender(k);
+  log('hm-log', isUpdate ? `put("${k}","${v}") → updated existing key` : `put("${k}","${v}") → new entry, O(1)`, 'ok');
+}
+function hmGet() {
+  const k = document.getElementById('hm-key').value || 'key';
+  if (k in hmData) { hmRender(k); log('hm-log', `get("${k}") → "${hmData[k]}", O(1)`, 'info'); }
+  else log('hm-log', `get("${k}") → null (key not found)`, 'err');
+}
+function hmRemove() {
+  const k = document.getElementById('hm-key').value || 'key';
+  if (k in hmData) { delete hmData[k]; hmRender(); log('hm-log', `remove("${k}") → deleted, O(1)`, 'warn'); }
+  else log('hm-log', `remove("${k}") → key not found!`, 'err');
+}
+function hmContains() {
+  const k = document.getElementById('hm-key').value || 'key';
+  const has = k in hmData;
+  if (has) hmRender(k);
+  log('hm-log', `containsKey("${k}") → ${has}, O(1)`, has ? 'ok' : 'err');
+}
+function hmClear() { hmData = {}; hmRender(); log('hm-log', 'clear()', 'warn'); }
+hmData = { name: 'Pavan', role: 'Dev', company: 'BNP' };
+hmRender();
+
+// ══════════════════════ HASHSET ══════════════════════
+let hsData = new Set();
+
+function hsRender(highlightVal = null, isDup = false) {
+  const el = document.getElementById('hs-display');
+  el.innerHTML = '';
+  hsData.forEach(v => {
+    const item = document.createElement('div');
+    item.className = 'set-item';
+    if (v === highlightVal && !isDup) item.classList.add('added');
+    if (v === highlightVal && isDup) item.classList.add('dup');
+    item.textContent = v;
+    el.appendChild(item);
+  });
+  if (!hsData.size) el.innerHTML = '<div style="color:var(--dim);font-family:var(--font-mono);font-size:.75rem">(empty set)</div>';
+}
+
+function hsAdd() {
+  const v = document.getElementById('hs-val').value || '?';
+  if (hsData.has(v)) {
+    hsRender(v, true);
+    log('hs-log', `add("${v}") → ⚠️ DUPLICATE! Ignored. Set unchanged.`, 'err');
+  } else {
+    hsData.add(v);
+    hsRender(v, false);
+    log('hs-log', `add("${v}") → added, size=${hsData.size}, O(1)`, 'ok');
+  }
+}
+function hsRemove() {
+  const v = document.getElementById('hs-val').value || '?';
+  if (hsData.has(v)) { hsData.delete(v); hsRender(); log('hs-log', `remove("${v}") → deleted, O(1)`, 'warn'); }
+  else log('hs-log', `remove("${v}") → not found!`, 'err');
+}
+function hsContains() {
+  const v = document.getElementById('hs-val').value || '?';
+  const has = hsData.has(v);
+  if (has) hsRender(v);
+  log('hs-log', `contains("${v}") → ${has}, O(1)`, has ? 'ok' : 'err');
+}
+function hsClear() { hsData.clear(); hsRender(); log('hs-log', 'clear()', 'warn'); }
+['apple', 'banana', 'cherry'].forEach(v => hsData.add(v));
+hsRender();
+
+// Init all renders
+stData = [10, 20, 30]; stRender();
+qData = ['P1', 'P2', 'P3']; qRender();
+[5, 3, 8, 1, 7].forEach(v => pqInsert(v)); pqRender();
+</script>
+</body>
+</html>

@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DSA Interview Frequency Cheatsheet</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+/* ═══════════ TOKENS ═══════════ */
+:root {
+  --bg:     #080810;
+  --surface:#0f0f1c;
+  --card:   #141424;
+  --raised: #1a1a2e;
+  --border: #252540;
+  --text:   #dde2f0;
+  --muted:  #5a5a80;
+  --dim:    #3a3a58;
+
+  --freq-5: #00ff88;
+  --freq-4: #4fc3f7;
+  --freq-3: #ffd54f;
+  --freq-2: #ff8a65;
+  --freq-1: #ef5350;
+
+  --tag-sw:   rgba(0,255,136,.15);
+  --tag-tp:   rgba(79,195,247,.15);
+  --tag-bs:   rgba(255,213,79,.15);
+  --tag-hash: rgba(186,104,200,.15);
+  --tag-ms:   rgba(255,138,101,.15);
+  --tag-heap: rgba(239,83,80,.15);
+  --tag-intv: rgba(0,229,255,.15);
+  --tag-bfs:  rgba(105,240,174,.15);
+  --tag-dfs:  rgba(255,204,128,.15);
+  --tag-tree: rgba(206,147,216,.15);
+  --tag-ll:   rgba(128,203,196,.15);
+  --tag-uf:   rgba(255,167,38,.15);
+  --tag-top:  rgba(156,204,101,.15);
+  --tag-trie: rgba(240,98,146,.15);
+  --tag-grd:  rgba(100,181,246,.15);
+  --tag-dp:   rgba(77,208,225,.15);
+  --tag-graph:rgba(179,157,219,.15);
+  --tag-stk:  rgba(255,183,77,.15);
+
+  --mono: 'JetBrains Mono', monospace;
+  --head: 'Syne', sans-serif;
+  --body: 'Inter', sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND GRID ── */
+body::before {
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+  background-size: 44px 44px;
+  pointer-events:none;z-index:0;
+}
+body::after {
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(0,255,136,.04) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 100%, rgba(79,195,247,.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(186,104,200,.03) 0%, transparent 60%);
+  pointer-events:none;z-index:0;
+}
+
+.wrap { position:relative;z-index:1; max-width:1400px; margin:0 auto; padding:32px 20px 60px; }
+
+/* ═══════════ HEADER ═══════════ */
+.hero {
+  text-align:center;
+  padding:40px 0 32px;
+  margin-bottom: 8px;
+}
+.hero-eyebrow {
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;
+  color:var(--freq-5);
+  border:1px solid rgba(0,255,136,.25);
+  padding:4px 14px;border-radius:30px;
+  margin-bottom:18px;
+  text-transform:uppercase;
+  background:rgba(0,255,136,.06);
+}
+.hero h1 {
+  font-family:var(--head);
+  font-size:clamp(2rem,5vw,3.4rem);
+  font-weight:800;
+  line-height:1.05;
+  letter-spacing:-.03em;
+  margin-bottom:14px;
+  background:linear-gradient(135deg, #fff 30%, #a0a8ff 70%, #4fc3f7 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-sub {
+  font-size:.95rem;color:var(--muted);max-width:560px;margin:0 auto 28px;line-height:1.6;
+}
+
+/* LEGEND */
+.legend {
+  display:flex;justify-content:center;flex-wrap:wrap;gap:12px;
+  margin-bottom:28px;
+}
+.legend-item {
+  display:flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:.68rem;color:var(--muted);
+}
+.freq-dot {
+  width:10px;height:10px;border-radius:50%;
+  box-shadow:0 0 6px currentColor;
+}
+.fd5{background:var(--freq-5);color:var(--freq-5)}
+.fd4{background:var(--freq-4);color:var(--freq-4)}
+.fd3{background:var(--freq-3);color:var(--freq-3)}
+.fd2{background:var(--freq-2);color:var(--freq-2)}
+.fd1{background:var(--freq-1);color:var(--freq-1)}
+
+/* STATS ROW */
+.stats-row {
+  display:flex;justify-content:center;gap:32px;flex-wrap:wrap;
+  margin-bottom:36px;
+}
+.stat-item {
+  text-align:center;
+}
+.stat-num {
+  font-family:var(--head);font-size:2rem;font-weight:800;
+  background:linear-gradient(135deg,var(--freq-5),var(--freq-4));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  display:block;line-height:1;
+}
+.stat-label { font-size:.65rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:4px; }
+
+/* FILTER BAR */
+.filter-bar {
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+  margin-bottom:32px;
+}
+.filter-btn {
+  padding:6px 16px;border-radius:20px;font-family:var(--mono);font-size:.7rem;
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);cursor:pointer;transition:all .2s;
+  font-weight:600;letter-spacing:.05em;
+}
+.filter-btn:hover { border-color:var(--freq-4);color:var(--freq-4); }
+.filter-btn.active { background:rgba(79,195,247,.15);border-color:var(--freq-4);color:var(--freq-4); }
+.filter-btn.active-all { background:rgba(0,255,136,.12);border-color:var(--freq-5);color:var(--freq-5); }
+
+/* ═══════════ GRID ═══════════ */
+.patterns-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(380px,1fr));
+  gap:18px;
+}
+
+/* ═══════════ PATTERN CARD ═══════════ */
+.pcard {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  transition:transform .25s,box-shadow .25s,border-color .25s;
+  position:relative;
+  display:flex;flex-direction:column;
+}
+.pcard:hover {
+  transform:translateY(-4px);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06);
+}
+/* top glow line */
+.pcard-glow {
+  height:2px;width:100%;
+  background:linear-gradient(90deg, transparent, var(--glow-color), transparent);
+}
+
+/* card header */
+.pcard-header {
+  padding:16px 18px 12px;
+  display:flex;align-items:flex-start;gap:12px;
+  border-bottom:1px solid var(--border);
+}
+.pcard-icon {
+  width:40px;height:40px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.pcard-meta { flex:1; }
+.pcard-num {
+  font-family:var(--mono);font-size:.6rem;color:var(--muted);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;
+}
+.pcard-title {
+  font-family:var(--head);font-size:1rem;font-weight:700;
+  color:#fff;line-height:1.2;margin-bottom:3px;
+}
+.pcard-keywords {
+  font-family:var(--mono);font-size:.62rem;color:var(--muted);
+  line-height:1.4;
+}
+
+/* overall freq badge */
+.freq-badge {
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  flex-shrink:0;
+}
+.freq-stars { letter-spacing:1px;font-size:.7rem; }
+.freq-text { font-family:var(--mono);font-size:.58rem;color:var(--muted); }
+
+/* problems list */
+.pcard-body { padding:12px 18px 16px; flex:1; }
+.prob-list { display:flex;flex-direction:column;gap:6px; }
+
+.prob-row {
+  display:grid;
+  grid-template-columns:36px 1fr 68px 28px;
+  align-items:center;
+  gap:6px;
+  padding:7px 10px;
+  border-radius:8px;
+  border:1px solid var(--dim);
+  background:var(--surface);
+  transition:all .2s;
+  cursor:default;
+  position:relative;
+  overflow:hidden;
+}
+.prob-row:hover {
+  border-color:rgba(255,255,255,.12);
+  background:var(--raised);
+  transform:translateX(2px);
+}
+/* freq bar bg */
+.prob-row::before {
+  content:'';
+  position:absolute;left:0;top:0;bottom:0;
+  border-radius:7px 0 0 7px;
+  opacity:.08;
+  width:var(--bar-w);
+  background:var(--bar-col);
+  transition:width .5s;
+}
+
+.prob-num {
+  font-family:var(--mono);font-size:.68rem;
+  color:var(--muted);font-weight:600;
+}
+.prob-name {
+  font-size:.75rem;font-weight:500;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.prob-diff {
+  font-family:var(--mono);font-size:.6rem;
+  padding:2px 6px;border-radius:4px;
+  text-align:center;font-weight:700;
+}
+.diff-E { background:rgba(0,255,136,.12);color:#00ff88; }
+.diff-M { background:rgba(255,179,0,.12);color:#ffb300; }
+.diff-H { background:rgba(239,83,80,.15);color:#ef5350; }
+
+.prob-freq {
+  display:flex;align-items:center;justify-content:flex-end;
+  gap:1px;
+}
+.prob-freq span {
+  width:5px;height:12px;border-radius:2px;
+  background:var(--dim);
+  transition:background .3s;
+}
+.prob-freq span.lit { background:var(--bar-col); box-shadow:0 0 4px var(--bar-col); }
+
+/* pcard footer: avg freq bar */
+.pcard-footer {
+  padding:10px 18px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.footer-label { font-family:var(--mono);font-size:.6rem;color:var(--muted);white-space:nowrap; }
+.footer-bar-wrap {
+  flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;
+}
+.footer-bar {
+  height:100%;border-radius:3px;
+  background:linear-gradient(90deg,var(--glow-color),rgba(255,255,255,.4));
+  box-shadow:0 0 8px var(--glow-color);
+}
+.footer-pct { font-family:var(--mono);font-size:.65rem;color:var(--text);font-weight:700; }
+
+/* companies */
+.pcard-companies {
+  padding:0 18px 12px;
+  display:flex;flex-wrap:wrap;gap:5px;
+}
+.co-tag {
+  font-family:var(--mono);font-size:.58rem;
+  padding:2px 7px;border-radius:4px;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.04);
+  color:var(--muted);
+}
+
+/* ═══════════ HOT TAG ═══════════ */
+.hot-tag {
+  display:inline-flex;align-items:center;gap:3px;
+  font-family:var(--mono);font-size:.55rem;font-weight:700;
+  padding:2px 6px;border-radius:4px;
+  background:rgba(255,87,34,.2);color:#ff5722;
+  border:1px solid rgba(255,87,34,.35);
+  margin-left:4px;
+  vertical-align:middle;
+}
+
+/* ═══════════ SECTION HEADER ═══════════ */
+.section-header {
+  font-family:var(--mono);font-size:.62rem;color:var(--muted);
+  letter-spacing:.15em;text-transform:uppercase;
+  margin-bottom:12px;margin-top:4px;
+}
+
+/* SEARCH */
+.search-wrap { display:flex;justify-content:center;margin-bottom:20px; }
+.search-input {
+  width:100%;max-width:420px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:8px 16px 8px 38px;
+  border-radius:10px;
+  font-family:var(--mono);font-size:.8rem;
+  outline:none;
+  transition:border-color .2s;
+  position:relative;
+}
+.search-wrap-inner {position:relative;width:100%;max-width:420px;}
+.search-icon {
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  color:var(--muted);font-size:.85rem;pointer-events:none;
+}
+.search-input:focus { border-color:var(--freq-4); }
+
+/* TAB BAR */
+.tab-bar { display:flex;justify-content:center;gap:10px;margin-bottom:22px; }
+.tab-btn {
+  padding:9px 26px;border-radius:12px;font-family:var(--head);font-size:.9rem;font-weight:700;
+  border:1px solid var(--border);background:var(--surface);color:var(--muted);
+  cursor:pointer;transition:all .2s;letter-spacing:.02em;
+}
+.tab-btn:hover { border-color:var(--freq-5);color:var(--text); }
+.tab-btn.active { background:rgba(0,255,136,.12);border-color:var(--freq-5);color:var(--freq-5); }
+
+/* SOURCE NOTE */
+.source-note {
+  max-width:720px;margin:40px auto 0;text-align:center;
+  font-size:.7rem;color:var(--muted);line-height:1.6;
+}
+.source-note a { color:var(--freq-4); }
+.source-note ul { list-style:none;margin-top:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px; }
+
+/* ═══════════ TOOLTIP ═══════════ */
+.prob-row:hover::after {
+  content: attr(data-tip);
+  position:absolute;
+  bottom:calc(100% + 6px);left:50%;
+  transform:translateX(-50%);
+  background:#1e1e35;
+  border:1px solid var(--border);
+  color:var(--text);
+  font-family:var(--body);font-size:.68rem;
+  padding:5px 10px;border-radius:6px;
+  white-space:nowrap;
+  z-index:100;
+  pointer-events:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow" id="eyebrow">⚡ 2026 Data · LeetCode Company Tags · 6-Month Window</div>
+    <h1><span id="heroTitle">DSA</span> Interview Frequency<br>Cheatsheet</h1>
+    <p class="hero-sub" id="heroSub"></p>
+
+    <div class="legend" id="legend"></div>
+
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-num" id="statProbs">108</span><div class="stat-label" id="statProbsLabel">Problems</div></div>
+      <div class="stat-item"><span class="stat-num" id="statPats">18</span><div class="stat-label" id="statPatsLabel">Patterns</div></div>
+      <div class="stat-item"><span class="stat-num" id="statSrc">4</span><div class="stat-label" id="statSrcLabel">Companies Tracked</div></div>
+      <div class="stat-item"><span class="stat-num" id="statRound">45min</span><div class="stat-label">Round Optimized</div></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn" data-tab="dsa" onclick="setTab('dsa')">DSA</button>
+    <button class="tab-btn" data-tab="lld" onclick="setTab('lld')">LLD</button>
+    <button class="tab-btn" data-tab="hld" onclick="setTab('hld')">HLD</button>
+  </div>
+
+  <!-- SEARCH + FILTER -->
+  <div class="search-wrap">
+    <div class="search-wrap-inner">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" id="search" placeholder="Search problem name or number..."/>
+    </div>
+  </div>
+
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active-all" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('🔥🔥🔥',this)">🔥🔥🔥 Ultra-High</button>
+    <button class="filter-btn" onclick="setFilter('🔥🔥',this)">🔥🔥 Very High</button>
+    <button class="filter-btn" onclick="setFilter('E',this)">Easy only</button>
+    <button class="filter-btn" onclick="setFilter('M',this)">Medium only</button>
+    <button class="filter-btn" onclick="setFilter('H',this)">Hard only</button>
+  </div>
+
+  <!-- GRID -->
+  <div class="patterns-grid" id="grid"></div>
+
+  <div class="source-note" id="sourceNote"></div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+// freq: 1-5 per problem from LeetCode company-tag frequency (6-month window, snapshot 27 Aug 2026)
+//   score = max frequency % across Amazon/Meta/Google/Microsoft: >=70→5, 60-69→4, 50-59→3, 40-49→2, else 1
+// pct: that max frequency %. patternFreq: mean of the card's 3 highest scores, rounded
+const PATTERNS = [
+  {
+    id:'sw', num:'[01]', title:'Sliding Window', icon:'🪟',
+    keywords:'contiguous · substring · longest/shortest · at most k',
+    patternFreq:4, glowColor:'#00ff88', tagColor:'var(--tag-sw)',
+    companies:["Amazon", "Meta", "Microsoft", "Google"],
+    problems:[
+      { lc:3, name:"Longest Substring No Repeat", diff:'M', freq:5, pct:80.6, companies:'Amazon · Meta · Microsoft' },
+      { lc:76, name:"Minimum Window Substring", diff:'H', freq:4, pct:62.4, companies:'Amazon · Microsoft · Meta' },
+      { lc:239, name:"Sliding Window Maximum", diff:'H', freq:4, pct:62.9, companies:'Microsoft · Amazon · Google' },
+      { lc:904, name:"Fruit Into Baskets", diff:'M', freq:4, pct:68.0, companies:'Amazon · Google · Microsoft' },
+      { lc:567, name:"Permutation in String", diff:'M', freq:3, pct:56.8, companies:'Meta' },
+      { lc:1004, name:"Max Consecutive Ones III", diff:'M', freq:3, pct:56.8, companies:'Meta · Amazon · Google' },
+    ]
+  },
+  {
+    id:'tp', num:'[02]', title:'Two Pointers', icon:'👆',
+    keywords:'sorted array · pair sum · left-right · move inward',
+    patternFreq:5, glowColor:'#4fc3f7', tagColor:'var(--tag-tp)',
+    companies:["Amazon", "Meta", "Microsoft", "Google"],
+    problems:[
+      { lc:11, name:"Container With Most Water", diff:'M', freq:5, pct:70.0, companies:'Amazon · Meta · Microsoft' },
+      { lc:15, name:"3Sum", diff:'M', freq:5, pct:76.5, companies:'Meta · Amazon · Microsoft' },
+      { lc:42, name:"Trapping Rain Water", diff:'H', freq:5, pct:84.9, companies:'Amazon · Google · Microsoft' },
+      { lc:125, name:"Valid Palindrome", diff:'E', freq:4, pct:60.6, companies:'Meta · Amazon · Google' },
+      { lc:283, name:"Move Zeroes", diff:'E', freq:4, pct:63.8, companies:'Meta · Amazon · Microsoft' },
+      { lc:31, name:"Next Permutation", diff:'M', freq:4, pct:69.0, companies:'Meta · Microsoft · Amazon' },
+    ]
+  },
+  {
+    id:'bs', num:'[03]', title:'Binary Search', icon:'🔍',
+    keywords:'sorted · monotonic · first/last · search space · log n',
+    patternFreq:5, glowColor:'#ffd54f', tagColor:'var(--tag-bs)',
+    companies:["Amazon", "Google", "Microsoft", "Meta"],
+    problems:[
+      { lc:33, name:"Search in Rotated Sorted Array", diff:'M', freq:4, pct:68.0, companies:'Amazon · Meta · Google' },
+      { lc:34, name:"Find First & Last Position", diff:'M', freq:4, pct:60.1, companies:'Amazon · Meta · Google' },
+      { lc:875, name:"Koko Eating Bananas", diff:'M', freq:5, pct:73.1, companies:'Amazon · Google · Meta' },
+      { lc:1011, name:"Capacity to Ship Packages", diff:'M', freq:4, pct:60.1, companies:'Amazon · Microsoft' },
+      { lc:4, name:"Median of Two Sorted Arrays", diff:'H', freq:5, pct:77.3, companies:'Meta · Amazon · Google' },
+      { lc:410, name:"Split Array Largest Sum", diff:'H', freq:3, pct:54.5, companies:'Amazon · Google · Microsoft' },
+    ]
+  },
+  {
+    id:'hash', num:'[04]', title:'Hashing + Prefix Sum', icon:'#️⃣',
+    keywords:'frequency · fast lookup · running sum · subarray count',
+    patternFreq:5, glowColor:'#ce93d8', tagColor:'var(--tag-hash)',
+    companies:["Amazon", "Meta", "Microsoft", "Google"],
+    problems:[
+      { lc:1, name:"Two Sum", diff:'E', freq:5, pct:100.0, companies:'Amazon · Meta · Google' },
+      { lc:49, name:"Group Anagrams", diff:'M', freq:5, pct:75.5, companies:'Amazon · Meta · Google' },
+      { lc:128, name:"Longest Consecutive Sequence", diff:'M', freq:4, pct:66.7, companies:'Google · Amazon · Microsoft' },
+      { lc:560, name:"Subarray Sum Equals K", diff:'M', freq:5, pct:70.9, companies:'Microsoft · Amazon · Meta' },
+      { lc:238, name:"Product of Array Except Self", diff:'M', freq:3, pct:59.2, companies:'Amazon · Meta · Microsoft' },
+      { lc:525, name:"Contiguous Array", diff:'M', freq:2, pct:49.5, companies:'Meta · Amazon' },
+    ]
+  },
+  {
+    id:'ms', num:'[05]', title:'Monotonic Stack', icon:'📚',
+    keywords:'next greater · previous smaller · span · maintain order',
+    patternFreq:3, glowColor:'#ffab76', tagColor:'var(--tag-ms)',
+    companies:["Amazon", "Google", "Microsoft", "Meta"],
+    problems:[
+      { lc:84, name:"Largest Rectangle in Histogram", diff:'H', freq:3, pct:55.5, companies:'Amazon · Microsoft · Google' },
+      { lc:496, name:"Next Greater Element I", diff:'E', freq:3, pct:52.4, companies:'Google · Amazon · Microsoft' },
+      { lc:503, name:"Next Greater Element II", diff:'M', freq:2, pct:46.6, companies:'Amazon · Microsoft · Google' },
+      { lc:739, name:"Daily Temperatures", diff:'M', freq:3, pct:52.2, companies:'Amazon · Google' },
+      { lc:901, name:"Online Stock Span", diff:'M', freq:1, pct:32.4, companies:'Below 40% at all 4' },
+      { lc:907, name:"Sum of Subarray Minimums", diff:'M', freq:2, pct:48.2, companies:'Amazon' },
+    ]
+  },
+  {
+    id:'heap', num:'[06]', title:'Heap / Top K', icon:'🏔️',
+    keywords:'top k · priority · smallest/largest · stream · median',
+    patternFreq:4, glowColor:'#ef9a9a', tagColor:'var(--tag-heap)',
+    companies:["Amazon", "Google", "Microsoft", "Meta"],
+    problems:[
+      { lc:215, name:"Kth Largest Element", diff:'M', freq:4, pct:63.8, companies:'Meta · Amazon · Google' },
+      { lc:295, name:"Find Median from Data Stream", diff:'H', freq:3, pct:53.4, companies:'Amazon · Google' },
+      { lc:347, name:"Top K Frequent Elements", diff:'M', freq:4, pct:68.5, companies:'Amazon · Microsoft · Google' },
+      { lc:767, name:"Reorganize String", diff:'M', freq:4, pct:67.4, companies:'Amazon' },
+      { lc:621, name:"Task Scheduler", diff:'M', freq:3, pct:53.4, companies:'Amazon · Microsoft' },
+      { lc:703, name:"Kth Largest in Stream", diff:'E', freq:1, pct:24.6, companies:'Below 40% at all 4' },
+    ]
+  },
+  {
+    id:'intv', num:'[07]', title:'Intervals', icon:'📐',
+    keywords:'merge · overlap · meeting time · sort by start/end',
+    patternFreq:3, glowColor:'#80deea', tagColor:'var(--tag-intv)',
+    companies:["Amazon", "Google", "Microsoft", "Meta"],
+    problems:[
+      { lc:56, name:"Merge Intervals", diff:'M', freq:5, pct:71.4, companies:'Amazon · Microsoft · Meta' },
+      { lc:57, name:"Insert Interval", diff:'M', freq:1, pct:36.3, companies:'Below 40% at all 4' },
+      { lc:253, name:"Meeting Rooms II", diff:'M', freq:3, pct:54.5, companies:'Amazon · Google' },
+      { lc:435, name:"Non-overlapping Intervals", diff:'M', freq:1, pct:38.9, companies:'Below 40% at all 4' },
+      { lc:452, name:"Min Arrows to Burst Balloons", diff:'M', freq:1, pct:21.9, companies:'Below 40% at all 4' },
+      { lc:986, name:"Interval List Intersections", diff:'M', freq:1, pct:38.1, companies:'Below 40% at all 4' },
+    ]
+  },
+  {
+    id:'bfs', num:'[08]', title:'BFS', icon:'🌐',
+    keywords:'shortest path · level order · queue · neighbors · grid',
+    patternFreq:3, glowColor:'#69f0ae', tagColor:'var(--tag-bfs)',
+    companies:["Amazon", "Google", "Meta", "Microsoft"],
+    problems:[
+      { lc:102, name:"Binary Tree Level Order", diff:'M', freq:2, pct:41.3, companies:'Google · Amazon' },
+      { lc:127, name:"Word Ladder", diff:'H', freq:3, pct:54.5, companies:'Amazon' },
+      { lc:199, name:"Binary Tree Right Side View", diff:'M', freq:2, pct:41.1, companies:'Amazon' },
+      { lc:994, name:"Rotting Oranges", diff:'M', freq:4, pct:68.5, companies:'Amazon · Microsoft · Google' },
+      { lc:1091, name:"Shortest Path in Binary Matrix", diff:'M', freq:1, pct:32.5, companies:'Below 40% at all 4' },
+      { lc:752, name:"Open the Lock", diff:'M', freq:1, pct:36.3, companies:'Below 40% at all 4' },
+    ]
+  },
+  {
+    id:'dfs', num:'[09]', title:'DFS / Backtracking', icon:'🌳',
+    keywords:'all combinations · choices · recursion · undo move · subsets',
+    patternFreq:3, glowColor:'#ffcc80', tagColor:'var(--tag-dfs)',
+    companies:["Amazon", "Microsoft", "Meta", "Google"],
+    problems:[
+      { lc:39, name:"Combination Sum", diff:'M', freq:2, pct:46.4, companies:'Meta · Google' },
+      { lc:46, name:"Permutations", diff:'M', freq:3, pct:51.0, companies:'Amazon · Microsoft' },
+      { lc:78, name:"Subsets", diff:'M', freq:4, pct:62.4, companies:'Amazon · Microsoft · Meta' },
+      { lc:79, name:"Word Search", diff:'M', freq:2, pct:45.0, companies:'Amazon' },
+      { lc:22, name:"Generate Parentheses", diff:'M', freq:3, pct:56.5, companies:'Amazon · Microsoft · Google' },
+      { lc:17, name:"Letter Combinations of Phone", diff:'M', freq:3, pct:59.4, companies:'Microsoft · Amazon · Google' },
+    ]
+  },
+  {
+    id:'tree', num:'[10]', title:'Trees', icon:'🌲',
+    keywords:'subtree · depth · ancestor · recursive structure · BST',
+    patternFreq:3, glowColor:'#ce93d8', tagColor:'var(--tag-tree)',
+    companies:["Amazon", "Microsoft", "Google", "Meta"],
+    problems:[
+      { lc:98, name:"Validate BST", diff:'M', freq:2, pct:46.7, companies:'Microsoft · Amazon' },
+      { lc:104, name:"Maximum Depth of Binary Tree", diff:'E', freq:2, pct:42.9, companies:'Microsoft · Google' },
+      { lc:124, name:"Binary Tree Max Path Sum", diff:'H', freq:3, pct:54.5, companies:'Amazon' },
+      { lc:236, name:"Lowest Common Ancestor", diff:'M', freq:4, pct:63.8, companies:'Amazon' },
+      { lc:543, name:"Diameter of Binary Tree", diff:'E', freq:2, pct:46.4, companies:'Meta · Amazon · Microsoft' },
+      { lc:297, name:"Serialize & Deserialize Tree", diff:'H', freq:2, pct:42.9, companies:'Microsoft' },
+    ]
+  },
+  {
+    id:'ll', num:'[11]', title:'Linked List', icon:'🔗',
+    keywords:'pointers · reverse · merge · cycle · node manipulation',
+    patternFreq:4, glowColor:'#80cbc4', tagColor:'var(--tag-ll)',
+    companies:["Amazon", "Microsoft", "Google", "Meta"],
+    problems:[
+      { lc:2, name:"Add Two Numbers", diff:'M', freq:5, pct:79.7, companies:'Microsoft · Amazon · Google' },
+      { lc:21, name:"Merge Two Sorted Lists", diff:'E', freq:3, pct:55.5, companies:'Amazon · Google · Meta' },
+      { lc:23, name:"Merge k Sorted Lists", diff:'H', freq:4, pct:63.1, companies:'Amazon' },
+      { lc:141, name:"Linked List Cycle", diff:'E', freq:3, pct:52.7, companies:'Microsoft · Amazon · Meta' },
+      { lc:138, name:"Copy List with Random Pointer", diff:'M', freq:3, pct:56.5, companies:'Amazon · Microsoft' },
+      { lc:206, name:"Reverse Linked List", diff:'E', freq:3, pct:51.0, companies:'Google · Microsoft · Amazon' },
+    ]
+  },
+  {
+    id:'uf', num:'[12]', title:'Union Find', icon:'🔵',
+    keywords:'connected components · groups · merge sets · parent · disjoint',
+    patternFreq:1, glowColor:'#ffca28', tagColor:'var(--tag-uf)',
+    companies:["Amazon", "Google", "Microsoft", "Meta"],
+    problems:[
+      { lc:547, name:"Number of Provinces", diff:'M', freq:1, pct:33.4, companies:'Below 40% at all 4' },
+      { lc:684, name:"Redundant Connection", diff:'M', freq:1, pct:24.6, companies:'Below 40% at all 4' },
+      { lc:721, name:"Accounts Merge", diff:'M', freq:1, pct:33.4, companies:'Below 40% at all 4' },
+      { lc:947, name:"Most Stones Removed", diff:'M', freq:1, pct:17.5, companies:'Below 40% at all 4' },
+      { lc:990, name:"Satisfiability of Equations", diff:'M', freq:1, pct:25.9, companies:'Below 40% at all 4' },
+      { lc:1319, name:"Number of Operations to Make Network Connected", diff:'M', freq:1, pct:25.9, companies:'Below 40% at all 4' },
+    ]
+  },
+  {
+    id:'top', num:'[13]', title:'Topological Sort', icon:'📋',
+    keywords:'dependency order · DAG · in-degree · course schedule',
+    patternFreq:3, glowColor:'#9ccc65', tagColor:'var(--tag-top)',
+    companies:["Amazon", "Google", "Microsoft", "Meta"],
+    problems:[
+      { lc:207, name:"Course Schedule", diff:'M', freq:4, pct:68.5, companies:'Amazon · Meta · Google' },
+      { lc:210, name:"Course Schedule II", diff:'M', freq:3, pct:51.0, companies:'Amazon' },
+      { lc:269, name:"Alien Dictionary", diff:'H', freq:1, pct:32.5, companies:'Below 40% at all 4' },
+      { lc:310, name:"Minimum Height Trees", diff:'M', freq:1, pct:28.4, companies:'Below 40% at all 4' },
+      { lc:802, name:"Find Eventual Safe States", diff:'M', freq:1, pct:20.8, companies:'Below 40% at all 4' },
+      { lc:1203, name:"Sort Items by Groups", diff:'H', freq:1, pct:0.0, companies:'Below 40% at all 4' },
+    ]
+  },
+  {
+    id:'trie', num:'[14]', title:'Trie', icon:'🌿',
+    keywords:'prefix · dictionary · startsWith · autocomplete · word search',
+    patternFreq:1, glowColor:'#f06292', tagColor:'var(--tag-trie)',
+    companies:["Amazon", "Google", "Meta", "Microsoft"],
+    problems:[
+      { lc:208, name:"Implement Trie", diff:'M', freq:1, pct:28.4, companies:'Below 40% at all 4' },
+      { lc:211, name:"Add and Search Words", diff:'M', freq:1, pct:25.9, companies:'Below 40% at all 4' },
+      { lc:212, name:"Word Search II", diff:'H', freq:2, pct:41.1, companies:'Amazon' },
+      { lc:648, name:"Replace Words", diff:'M', freq:1, pct:0.0, companies:'Below 40% at all 4' },
+      { lc:677, name:"Map Sum Pairs", diff:'M', freq:1, pct:0.0, companies:'Below 40% at all 4' },
+      { lc:1268, name:"Search Suggestions System", diff:'M', freq:1, pct:25.9, companies:'Below 40% at all 4' },
+    ]
+  },
+  {
+    id:'grd', num:'[15]', title:'Greedy', icon:'💡',
+    keywords:'best local choice · maximize/minimize · jump · intervals · optimal',
+    patternFreq:4, glowColor:'#64b5f6', tagColor:'var(--tag-grd)',
+    companies:["Amazon", "Microsoft", "Google", "Meta"],
+    problems:[
+      { lc:121, name:"Best Time to Buy & Sell Stock", diff:'E', freq:5, pct:79.4, companies:'Amazon · Meta · Google' },
+      { lc:122, name:"Best Time to Buy & Sell II", diff:'M', freq:3, pct:52.3, companies:'Meta · Google · Amazon' },
+      { lc:45, name:"Jump Game II", diff:'M', freq:2, pct:41.1, companies:'Amazon' },
+      { lc:55, name:"Jump Game", diff:'M', freq:3, pct:54.7, companies:'Meta · Amazon · Google' },
+      { lc:134, name:"Gas Station", diff:'M', freq:1, pct:38.9, companies:'Below 40% at all 4' },
+      { lc:763, name:"Partition Labels", diff:'M', freq:1, pct:32.5, companies:'Below 40% at all 4' },
+    ]
+  },
+  {
+    id:'dp', num:'[16]', title:'Dynamic Programming', icon:'⚡',
+    keywords:'overlapping subproblems · state · transition · optimal result · memoize',
+    patternFreq:4, glowColor:'#4dd0e1', tagColor:'var(--tag-dp)',
+    companies:["Microsoft", "Amazon", "Meta", "Google"],
+    problems:[
+      { lc:70, name:"Climbing Stairs", diff:'E', freq:3, pct:58.4, companies:'Amazon · Microsoft · Google' },
+      { lc:198, name:"House Robber", diff:'M', freq:4, pct:61.2, companies:'Microsoft · Amazon · Google' },
+      { lc:53, name:"Maximum Subarray", diff:'M', freq:4, pct:66.5, companies:'Meta · Microsoft · Amazon' },
+      { lc:5, name:"Longest Palindromic Substring", diff:'M', freq:5, pct:74.9, companies:'Microsoft · Amazon · Meta' },
+      { lc:300, name:"Longest Increasing Subsequence", diff:'M', freq:2, pct:49.9, companies:'Microsoft' },
+      { lc:322, name:"Coin Change", diff:'M', freq:3, pct:54.7, companies:'Meta · Amazon · Google' },
+    ]
+  },
+  {
+    id:'graph', num:'[17]', title:'Graphs', icon:'🕸️',
+    keywords:'grid islands · flood fill · clone · weighted shortest path · Dijkstra',
+    patternFreq:3, glowColor:'#b39ddb', tagColor:'var(--tag-graph)',
+    companies:["Amazon", "Google", "Meta", "Microsoft"],
+    problems:[
+      { lc:200, name:"Number of Islands", diff:'M', freq:5, pct:73.9, companies:'Amazon · Microsoft · Google' },
+      { lc:133, name:"Clone Graph", diff:'M', freq:1, pct:30.0, companies:'Below 40% at all 4' },
+      { lc:130, name:"Surrounded Regions", diff:'M', freq:2, pct:42.9, companies:'Microsoft · Meta' },
+      { lc:417, name:"Pacific Atlantic Water Flow", diff:'M', freq:1, pct:38.9, companies:'Below 40% at all 4' },
+      { lc:743, name:"Network Delay Time", diff:'M', freq:1, pct:36.9, companies:'Below 40% at all 4' },
+      { lc:787, name:"Cheapest Flights Within K Stops", diff:'M', freq:1, pct:36.3, companies:'Below 40% at all 4' },
+    ]
+  },
+  {
+    id:'stk', num:'[18]', title:'Stack & Design', icon:'🧱',
+    keywords:'matching brackets · parse · simulate · O(1) ops · LRU · design class',
+    patternFreq:4, glowColor:'#ffb74d', tagColor:'var(--tag-stk)',
+    companies:["Amazon", "Meta", "Microsoft", "Google"],
+    problems:[
+      { lc:20, name:"Valid Parentheses", diff:'E', freq:5, pct:74.0, companies:'Meta · Microsoft · Amazon' },
+      { lc:146, name:"LRU Cache", diff:'M', freq:5, pct:74.7, companies:'Amazon · Microsoft · Google' },
+      { lc:155, name:"Min Stack", diff:'M', freq:2, pct:48.2, companies:'Amazon · Microsoft' },
+      { lc:394, name:"Decode String", diff:'M', freq:2, pct:41.1, companies:'Amazon · Google' },
+      { lc:735, name:"Asteroid Collision", diff:'M', freq:3, pct:56.5, companies:'Amazon' },
+      { lc:1249, name:"Min Remove to Make Valid Parens", diff:'M', freq:1, pct:38.1, companies:'Below 40% at all 4' },
+    ]
+  },
+];
+
+// ── LLD / HLD DATA ───────────────────────────────────────────────────────────
+// No LeetCode-style dataset exists for design rounds, so freq = source consensus:
+//   share of the listed 2025–26 sources (question lists + company SDE-2 guides) naming the question
+//   >=50%→5, 35-49→4, 25-34→3, 15-24→2, else 1. count/total: sources naming it / sources used.
+// Only questions named by 2+ sources are kept. patternFreq: mean of the card's 3 highest scores, rounded
+const LLD_PATTERNS = [
+  {
+    id:'lld-oop', num:'[01]', title:'Classic OOP', icon:'🏗️',
+    keywords:'entities · enums · State/Strategy pattern · SOLID',
+    patternFreq:4, glowColor:'#00ff88', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:1, name:"Parking Lot", diff:'E', freq:5, count:8, total:14, companies:'Amazon · Flipkart · Uber' },
+      { lc:2, name:"Elevator System", diff:'M', freq:4, count:5, total:14, companies:'Amazon · Microsoft · Adobe' },
+      { lc:3, name:"Vending Machine (State)", diff:'E', freq:4, count:5, total:14, companies:'Amazon · Google · Oracle' },
+      { lc:4, name:"Chess Game", diff:'M', freq:4, count:5, total:14, companies:'Amazon · Microsoft · Adobe' },
+      { lc:5, name:"Library Management", diff:'E', freq:3, count:4, total:14, companies:'Flipkart · Amazon · Swiggy' },
+    ]
+  },
+  {
+    id:'lld-game', num:'[02]', title:'Games', icon:'🎲',
+    keywords:'board model · turn loop · win check · extensible rules',
+    patternFreq:2, glowColor:'#4fc3f7', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:6, name:"Snake & Ladder", diff:'E', freq:4, count:6, total:14, companies:'Flipkart · Amazon · Goldman Sachs' },
+      { lc:7, name:"Tic-Tac-Toe", diff:'E', freq:1, count:2, total:14, companies:'Google · Amazon · Uber' },
+      { lc:8, name:"Snake Game (Food + Score)", diff:'E', freq:1, count:2, total:14, companies:'Atlassian · Amazon · Uber' },
+    ]
+  },
+  {
+    id:'lld-book', num:'[03]', title:'Booking & Scheduling', icon:'🎟️',
+    keywords:'seat lock · concurrency · double-booking · Observer',
+    patternFreq:2, glowColor:'#ffd54f', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:9, name:"Movie Ticket Booking (BookMyShow)", diff:'M', freq:3, count:4, total:14, companies:'Uber · Amazon · Swiggy' },
+      { lc:10, name:"Car Rental", diff:'M', freq:2, count:3, total:14, companies:'Uber · Zoomcar · Booking.com' },
+      { lc:11, name:"Hotel Booking", diff:'M', freq:1, count:2, total:14, companies:'Amazon · Booking.com' },
+      { lc:12, name:"Meeting Room Scheduler", diff:'M', freq:1, count:2, total:14, companies:'Microsoft · Uber · Google' },
+    ]
+  },
+  {
+    id:'lld-fin', num:'[04]', title:'Fintech', icon:'💳',
+    keywords:'balances · ledger · idempotency · simplify debts',
+    patternFreq:2, glowColor:'#ce93d8', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:13, name:"Splitwise / Expense Sharing", diff:'M', freq:4, count:5, total:14, companies:'Flipkart · Swiggy · Razorpay' },
+      { lc:14, name:"Payments / Wallet", diff:'H', freq:2, count:3, total:14, companies:'Flipkart · CRED · Stripe' },
+      { lc:15, name:"Stock Exchange / Order Matching", diff:'H', freq:1, count:2, total:14, companies:'Goldman Sachs · Zerodha · Coinbase' },
+      { lc:16, name:"Stock Portfolio Tracker", diff:'M', freq:1, count:2, total:14, companies:'Flipkart' },
+    ]
+  },
+  {
+    id:'lld-store', num:'[05]', title:'Caches & Stores', icon:'🗄️',
+    keywords:'HashMap + DLL · eviction policy · indexes · thread safety',
+    patternFreq:2, glowColor:'#ffab76', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:17, name:"LRU / LFU Cache", diff:'M', freq:4, count:5, total:14, companies:'Amazon · PhonePe · Google' },
+      { lc:18, name:"In-Memory KV Store / DB", diff:'H', freq:1, count:2, total:14, companies:'Razorpay · CRED' },
+      { lc:19, name:"In-Memory File System", diff:'M', freq:1, count:2, total:14, companies:'Atlassian · Amazon · Uber' },
+    ]
+  },
+  {
+    id:'lld-infra', num:'[06]', title:'Infra Utilities', icon:'⚙️',
+    keywords:'token bucket · producer/consumer · retries · thread pool',
+    patternFreq:2, glowColor:'#ef9a9a', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:20, name:"Rate Limiter", diff:'M', freq:4, count:6, total:14, companies:'Atlassian · Amazon · Stripe' },
+      { lc:21, name:"Pub-Sub / Message Queue", diff:'M', freq:2, count:3, total:14, companies:'Uber · PhonePe · Walmart' },
+      { lc:22, name:"Notification Service", diff:'M', freq:1, count:2, total:14, companies:'Amazon · Uber · Flipkart' },
+      { lc:23, name:"Task / Job Scheduler", diff:'H', freq:1, count:2, total:14, companies:'CRED · Google · Amazon' },
+    ]
+  },
+  {
+    id:'lld-app', num:'[07]', title:'App Features', icon:'📱',
+    keywords:'services · repositories · matching strategy · extensibility',
+    patternFreq:2, glowColor:'#80deea', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:24, name:"Food Ordering / Delivery", diff:'M', freq:4, count:6, total:14, companies:'Flipkart · Swiggy · Zomato' },
+      { lc:25, name:"Ride Sharing / Cab Booking", diff:'M', freq:2, count:3, total:14, companies:'Flipkart · Swiggy · Uber' },
+      { lc:26, name:"Text Editor (Undo/Redo)", diff:'H', freq:1, count:2, total:14, companies:'Microsoft · Amazon' },
+      { lc:27, name:"Search Autocomplete", diff:'M', freq:1, count:2, total:14, companies:'Amazon · Google · CRED' },
+    ]
+  },
+];
+const LLD_SOURCES = [
+  { label:"LLD Canvas \u00b7 Top 25 LLD Questions", url:'https://www.lldcanvas.in/blog/lld-interview-questions', date:'Jul 2026' },
+  { label:"LLD Mastery \u00b7 Machine Coding Round Guide", url:'https://www.lowleveldesignmastery.com/blog/machine-coding-round/', date:'Feb 2026' },
+  { label:"LLD Mastery \u00b7 Top 20 LLD Questions", url:'https://www.lowleveldesignmastery.com/blog/low-level-design-interview-questions/', date:'Feb 2026' },
+  { label:"CodeZym \u00b7 Top LLD Round Questions 2026", url:'https://codezym.com/blog/19-top-lld-interview-questions-2026', date:'2026' },
+  { label:"CalibreOS \u00b7 25 LLD Questions 2026", url:'https://www.calibreos.com/blog/lld-interview-questions-2026', date:'Jun 2026' },
+  { label:"InterviewBit \u00b7 LLD Interview Questions", url:'https://www.interviewbit.com/low-level-design-interview-questions/', date:'Jan 2026' },
+  { label:"Ophy \u00b7 Flipkart Interview Guide 2026", url:'https://ophyai.com/blog/company-guides/flipkart-interview-guide', date:'Jun 2026' },
+  { label:"SystemDesignSim \u00b7 Flipkart SDE-2", url:'https://systemdesignsim.com/interview/flipkart-system-design-interview', date:'Oct 2026' },
+  { label:"SystemDesignSim \u00b7 CRED SDE-2", url:'https://systemdesignsim.com/interview/cred-system-design-interview', date:'Oct 2026' },
+  { label:"SystemDesignSim \u00b7 Swiggy SDE-2", url:'https://systemdesignsim.com/interview/swiggy-system-design-interview', date:'Oct 2026' },
+  { label:"SystemDesignSim \u00b7 PhonePe SDE-2", url:'https://systemdesignsim.com/interview/phonepe-system-design-interview', date:'Oct 2026' },
+  { label:"SystemDesignSim \u00b7 Razorpay SDE-2", url:'https://systemdesignsim.com/interview/razorpay-system-design-interview', date:'Oct 2026' },
+  { label:"SystemDesignSim \u00b7 Atlassian", url:'https://systemdesignsim.com/interview/atlassian-system-design-interview', date:'Oct 2026' },
+  { label:"Interview Kickstart \u00b7 Amazon SDE-2", url:'https://interviewkickstart.com/blogs/interview-questions/amazon-sde-2-interview-questions', date:'Dec 2025' }
+];
+
+const HLD_PATTERNS = [
+  {
+    id:'hld-blocks', num:'[01]', title:'Building Blocks', icon:'🧩',
+    keywords:'consistent hashing · replication · eviction · CAP · partitioning',
+    patternFreq:3, glowColor:'#00ff88', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:1, name:"Rate Limiter", diff:'E', freq:4, count:6, total:13, companies:'Stripe · Cloudflare · Flipkart' },
+      { lc:2, name:"Distributed Cache (Redis)", diff:'M', freq:4, count:5, total:13, companies:'Amazon · Microsoft' },
+      { lc:3, name:"CDN", diff:'E', freq:2, count:3, total:13, companies:'Google · Cloudflare' },
+      { lc:4, name:"Key-Value Store", diff:'H', freq:2, count:2, total:13, companies:'Amazon · Google' },
+      { lc:5, name:"Pub/Sub \u00b7 Message Queue (Kafka)", diff:'M', freq:2, count:2, total:13, companies:'LinkedIn · Uber' },
+      { lc:6, name:"Distributed Lock / ZooKeeper", diff:'H', freq:2, count:2, total:13, companies:'Google · Uber' },
+    ]
+  },
+  {
+    id:'hld-core', num:'[02]', title:'Core Services', icon:'🔧',
+    keywords:'read/write ratio · cache · queue · fan-out · retries',
+    patternFreq:4, glowColor:'#4fc3f7', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:7, name:"Notification System", diff:'M', freq:5, count:7, total:13, companies:'Flipkart · Razorpay · Swiggy' },
+      { lc:8, name:"URL Shortener", diff:'E', freq:4, count:6, total:13, companies:'Amazon · Swiggy · Atlassian' },
+      { lc:9, name:"Search Autocomplete", diff:'M', freq:4, count:5, total:13, companies:'Google · Amazon · LinkedIn' },
+      { lc:10, name:"Search Engine / Product Search", diff:'H', freq:4, count:5, total:13, companies:'Flipkart · PhonePe · Swiggy' },
+      { lc:11, name:"Logging & Metrics Monitoring", diff:'M', freq:3, count:4, total:13, companies:'CRED · Amazon · Datadog' },
+      { lc:12, name:"Web Crawler", diff:'M', freq:2, count:3, total:13, companies:'Google · Amazon' },
+    ]
+  },
+  {
+    id:'hld-social', num:'[03]', title:'Social & Media', icon:'💬',
+    keywords:'websockets · fan-out on write/read · blob store · CDN',
+    patternFreq:4, glowColor:'#ffd54f', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:13, name:"Chat / Messaging (WhatsApp)", diff:'M', freq:4, count:5, total:13, companies:'Meta · Microsoft · Uber' },
+      { lc:14, name:"News Feed (Twitter/Instagram)", diff:'M', freq:4, count:5, total:13, companies:'Meta · Twitter · LinkedIn' },
+      { lc:15, name:"Video / Music Streaming", diff:'H', freq:4, count:5, total:13, companies:'Netflix · Google · Flipkart' },
+      { lc:16, name:"Social Network (Reddit/LinkedIn)", diff:'M', freq:3, count:4, total:13, companies:'Meta · LinkedIn · Reddit' },
+      { lc:17, name:"Video Conferencing (Zoom)", diff:'H', freq:2, count:3, total:13, companies:'Microsoft · Zoom' },
+      { lc:18, name:"Collaborative Editor (Google Docs)", diff:'H', freq:2, count:3, total:13, companies:'Google · Atlassian' },
+    ]
+  },
+  {
+    id:'hld-commerce', num:'[04]', title:'Commerce & Booking', icon:'🛒',
+    keywords:'idempotency · seat/stock lock · saga · consistency',
+    patternFreq:3, glowColor:'#ce93d8', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:19, name:"Payment System / Gateway", diff:'H', freq:4, count:6, total:13, companies:'Stripe · Razorpay · Amazon' },
+      { lc:20, name:"E-commerce / Order Management", diff:'M', freq:4, count:5, total:13, companies:'Flipkart · Amazon · Swiggy' },
+      { lc:21, name:"Ticket Booking (BookMyShow)", diff:'M', freq:2, count:3, total:13, companies:'Flipkart · BookMyShow' },
+      { lc:22, name:"Flash Sale (1M users)", diff:'H', freq:2, count:2, total:13, companies:'Flipkart · Amazon' },
+      { lc:23, name:"Flight Booking / Aggregator", diff:'M', freq:2, count:2, total:13, companies:'PhonePe · CRED · MakeMyTrip' },
+    ]
+  },
+  {
+    id:'hld-geo', num:'[05]', title:'Location & Delivery', icon:'📍',
+    keywords:'geohash/quadtree · matching · ETA · live tracking',
+    patternFreq:3, glowColor:'#ffab76', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:24, name:"Ride Sharing (Uber)", diff:'H', freq:4, count:6, total:13, companies:'Uber · Ola · CRED' },
+      { lc:25, name:"Food Delivery + Order Tracking", diff:'H', freq:3, count:4, total:13, companies:'Swiggy · DoorDash · Zomato' },
+      { lc:26, name:"Proximity Service (Yelp)", diff:'M', freq:2, count:2, total:13, companies:'Yelp · Google' },
+      { lc:27, name:"Google Maps", diff:'H', freq:2, count:2, total:13, companies:'Google · Uber' },
+    ]
+  },
+  {
+    id:'hld-platform', num:'[06]', title:'Platform & Storage', icon:'🗃️',
+    keywords:'scheduling · leases · chunking · metadata DB · rollout',
+    patternFreq:2, glowColor:'#ef9a9a', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:28, name:"Distributed Job Scheduler", diff:'H', freq:2, count:3, total:13, companies:'PhonePe · Amazon · CRED' },
+      { lc:29, name:"File Storage (Dropbox/S3)", diff:'M', freq:2, count:3, total:13, companies:'Dropbox · Google · Amazon' },
+      { lc:30, name:"Distributed Storage (Bigtable)", diff:'H', freq:2, count:2, total:13, companies:'Google' },
+      { lc:31, name:"Code Deployment System", diff:'M', freq:2, count:2, total:13, companies:'Google · Meta' },
+      { lc:32, name:"Auth / SSO", diff:'M', freq:2, count:2, total:13, companies:'Okta · Google' },
+    ]
+  },
+  {
+    id:'hld-ai', num:'[07]', title:'Ranking & AI', icon:'🤖',
+    keywords:'offline/online pipelines · stream aggregation · GPU batching',
+    patternFreq:3, glowColor:'#80deea', tagColor:'var(--tag-sw)',
+    companies:[],
+    problems:[
+      { lc:33, name:"Recommendation Engine", diff:'H', freq:4, count:6, total:13, companies:'Flipkart · Netflix · CRED' },
+      { lc:34, name:"LLM / AI Chatbot Serving", diff:'H', freq:2, count:3, total:13, companies:'Amazon · OpenAI · Anthropic' },
+      { lc:35, name:"Multiplayer Game Backend", diff:'H', freq:2, count:3, total:13, companies:'Riot · Dream11' },
+      { lc:36, name:"Ad Click Aggregator", diff:'H', freq:2, count:2, total:13, companies:'Meta · Google' },
+    ]
+  },
+];
+const HLD_SOURCES = [
+  { label:"Educative \u00b7 System Design Questions 2026", url:'https://www.educative.io/blog/system-design-interview-questions', date:'Jun 2026' },
+  { label:"System Design Handbook \u00b7 40+ Questions", url:'https://www.systemdesignhandbook.com/guides/system-design-interview-questions/', date:'Sep 2025' },
+  { label:"JobsByCulture \u00b7 20 Problems 2026", url:'https://jobsbyculture.com/blog/system-design-interview-questions-guide-2026', date:'May 2026' },
+  { label:"MockExperts \u00b7 Top System Design 2026", url:'https://www.mockexperts.com/blog/top-5-system-design-interview-questions-2026', date:'Nov 2026' },
+  { label:"Thita \u00b7 50 System Design Questions 2026", url:'https://thita.ai/blog/system-design/50-system-design-interview-questions-2026', date:'Oct 2026' },
+  { label:"Ophy \u00b7 Flipkart Interview Guide 2026", url:'https://ophyai.com/blog/company-guides/flipkart-interview-guide', date:'Jun 2026' },
+  { label:"SystemDesignSim \u00b7 Flipkart SDE-2", url:'https://systemdesignsim.com/interview/flipkart-system-design-interview', date:'Oct 2026' },
+  { label:"SystemDesignSim \u00b7 CRED SDE-2", url:'https://systemdesignsim.com/interview/cred-system-design-interview', date:'Oct 2026' },
+  { label:"SystemDesignSim \u00b7 Swiggy SDE-2", url:'https://systemdesignsim.com/interview/swiggy-system-design-interview', date:'Oct 2026' },
+  { label:"SystemDesignSim \u00b7 PhonePe SDE-2", url:'https://systemdesignsim.com/interview/phonepe-system-design-interview', date:'Oct 2026' },
+  { label:"SystemDesignSim \u00b7 Razorpay SDE-2", url:'https://systemdesignsim.com/interview/razorpay-system-design-interview', date:'Oct 2026' },
+  { label:"SystemDesignSim \u00b7 Atlassian", url:'https://systemdesignsim.com/interview/atlassian-system-design-interview', date:'Oct 2026' },
+  { label:"Interview Kickstart \u00b7 Amazon SDE-2", url:'https://interviewkickstart.com/blogs/interview-questions/amazon-sde-2-interview-questions', date:'Dec 2025' }
+];
+
+// freq color mapping
+function freqColor(f) {
+  if(f>=5) return 'var(--freq-5)';
+  if(f>=4) return 'var(--freq-4)';
+  if(f>=3) return 'var(--freq-3)';
+  if(f>=2) return 'var(--freq-2)';
+  return 'var(--freq-1)';
+}
+function freqStars(f) {
+  if(f>=5) return '🔥🔥🔥';
+  if(f>=4) return '🔥🔥';
+  if(f>=3) return '🔥';
+  if(f>=2) return '⚡';
+  return '💡';
+}
+function barWidth(f) { return (f/5*100).toFixed(0)+'%'; }
+
+// ── RENDER ───────────────────────────────────────────
+function renderCard(p) {
+  const avgFreq = (p.problems.reduce((a,b)=>a+b.freq,0)/p.problems.length).toFixed(1);
+  const barPct  = (avgFreq/5*100).toFixed(0);
+
+  const probsHtml = p.problems.map(prob => {
+    const col = freqColor(prob.freq);
+    const dots = [1,2,3,4,5].map(i=>
+      `<span ${i<=prob.freq?'class="lit"':''} style="--bar-col:${col}"></span>`
+    ).join('');
+    const hotTag = prob.freq>=5 ? `<span class="hot-tag">🔥 HOT</span>` : '';
+    return `
+      <div class="prob-row" 
+        style="--bar-w:${barWidth(prob.freq)};--bar-col:${col}"
+        data-diff="${prob.diff}"
+        data-name="${prob.name.toLowerCase()}"
+        data-num="${prob.lc}"
+        data-freq="${prob.freq}"
+        data-tip="${TAB==='dsa' ? `LC ${prob.lc} · ${prob.pct}%` : `${prob.count}/${prob.total} sources`} · ${prob.companies}">
+        <span class="prob-num">${TAB==='dsa' ? prob.lc : '#'+prob.lc}</span>
+        <span class="prob-name">${prob.name}${hotTag}</span>
+        <span class="prob-diff diff-${prob.diff}">${prob.diff==='E'?'Easy':prob.diff==='M'?'Medium':'Hard'}</span>
+        <div class="prob-freq" style="--bar-col:${col}">${dots}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="pcard" data-pattern="${p.id}" data-pfreq="${p.patternFreq}">
+      <div class="pcard-glow" style="--glow-color:${p.glowColor}"></div>
+      <div class="pcard-header">
+        <div class="pcard-icon">${p.icon}</div>
+        <div class="pcard-meta">
+          <div class="pcard-num">${p.num}</div>
+          <div class="pcard-title">${p.title}</div>
+          <div class="pcard-keywords">${p.keywords}</div>
+        </div>
+        <div class="freq-badge">
+          <div class="freq-stars">${freqStars(p.patternFreq)}</div>
+          <div class="freq-text">${TAB==='dsa'?'pattern freq':'group freq'}</div>
+        </div>
+      </div>
+      <div class="pcard-body">
+        <div class="prob-list">${probsHtml}</div>
+      </div>
+      <div class="pcard-companies">
+        ${p.companies.map(c=>`<span class="co-tag">${c}</span>`).join('')}
+      </div>
+      <div class="pcard-footer" style="--glow-color:${p.glowColor}">
+        <span class="footer-label">Pattern heat</span>
+        <div class="footer-bar-wrap"><div class="footer-bar" style="width:${barPct}%"></div></div>
+        <span class="footer-pct">${barPct}%</span>
+      </div>
+    </div>`;
+}
+
+function renderAll(patterns) {
+  document.getElementById('grid').innerHTML = patterns.map(renderCard).join('');
+}
+
+// ── TABS ─────────────────────────────────────────────
+const srcList = src => '<ul>' + src.map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener">${s.label}</a> (${s.date})</li>`).join('') + '</ul>';
+const designLegend = ['≥50% of sources','35–49%','25–34%','15–24%','&lt;15%'];
+const TABS = {
+  dsa: {
+    data: PATTERNS, title: 'DSA', item: 'Problems', group: 'Patterns', round: '45min',
+    eyebrow: '⚡ 2026 Data · LeetCode Company Tags · 6-Month Window',
+    sub: n => `${n.items} problems. ${n.groups} patterns. Scored from LeetCode company-tag frequency for Amazon, Meta, Google and Microsoft (snapshot Aug 2026). Stop grinding randomly — start here.`,
+    srcCount: 4, srcLabel: 'Companies Tracked',
+    legend: ['≥70% freq','60–69%','50–59%','40–49%','&lt;40% or not listed'],
+    note: `Source: LeetCode company-tag frequency, last 6 months, via
+      <a href="https://github.com/liquidslr/leetcode-company-wise-problems" target="_blank" rel="noopener">liquidslr/leetcode-company-wise-problems</a>
+      (updated 27 Aug 2026). Tags are self-reported and include online assessments, so treat scores as relative, not exact counts.`,
+  },
+  lld: {
+    data: LLD_PATTERNS, title: 'LLD', item: 'Questions', group: 'Groups', round: '90min',
+    eyebrow: '⚡ 2026 Data · Machine Coding / LLD · Source Consensus',
+    sub: n => `${n.items} LLD / machine-coding questions in ${n.groups} groups. Scored by how many of ${LLD_SOURCES.length} recent sources (2025–26 question lists + Flipkart, Swiggy, PhonePe, Razorpay, CRED, Atlassian, Amazon SDE-2 guides) name each one.`,
+    srcCount: LLD_SOURCES.length, srcLabel: 'Sources',
+    legend: designLegend,
+    note: `Score = share of these sources naming the question. It is source consensus, not measured interview frequency. Company guides list only a few questions each and collect reports from 2021–26. ${srcList(LLD_SOURCES)}`,
+  },
+  hld: {
+    data: HLD_PATTERNS, title: 'HLD', item: 'Questions', group: 'Groups', round: '60min',
+    eyebrow: '⚡ 2026 Data · System Design / HLD · Source Consensus',
+    sub: n => `${n.items} system-design questions in ${n.groups} groups. Scored by how many of ${HLD_SOURCES.length} recent sources (2025–26 question lists + Indian product-company SDE-2 guides) name each one.`,
+    srcCount: HLD_SOURCES.length, srcLabel: 'Sources',
+    legend: designLegend,
+    note: `Score = share of these sources naming the question. It is source consensus, not measured interview frequency. Company guides list only a few questions each and collect reports from 2021–26. ${srcList(HLD_SOURCES)}`,
+  },
+};
+const LEGEND_ICONS = ['🔥🔥🔥 Ultra-High','🔥🔥 Very High','🔥 High','⚡ Medium','💡 Lower'];
+
+let TAB = 'dsa';
+try { const t = localStorage.getItem('dsaFreqTab'); if (TABS[t]) TAB = t; } catch (e) {}
+
+function setTab(t) {
+  TAB = t;
+  try { localStorage.setItem('dsaFreqTab', t); } catch (e) {}
+  const cfg = TABS[t];
+  const n = { items: cfg.data.reduce((a,p)=>a+p.problems.length,0), groups: cfg.data.length };
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===t));
+  document.getElementById('eyebrow').textContent = cfg.eyebrow;
+  document.getElementById('heroTitle').textContent = cfg.title;
+  document.getElementById('heroSub').textContent = cfg.sub(n);
+  document.getElementById('legend').innerHTML = cfg.legend.map((l,i)=>
+    `<div class="legend-item"><span class="freq-dot fd${5-i}"></span>${LEGEND_ICONS[i]} (${l})</div>`).join('');
+  document.getElementById('statProbs').textContent = n.items;
+  document.getElementById('statProbsLabel').textContent = cfg.item;
+  document.getElementById('statPats').textContent = n.groups;
+  document.getElementById('statPatsLabel').textContent = cfg.group;
+  document.getElementById('statSrc').textContent = cfg.srcCount;
+  document.getElementById('statSrcLabel').textContent = cfg.srcLabel;
+  document.getElementById('statRound').textContent = cfg.round;
+  document.getElementById('sourceNote').innerHTML = cfg.note;
+  document.getElementById('search').placeholder = t==='dsa' ? 'Search problem name or number...' : 'Search question name...';
+  renderAll(cfg.data);
+  applyFilters();
+}
+
+// ── FILTER ───────────────────────────────────────────
+let activeFilter = 'all';
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>{
+    b.className = 'filter-btn';
+    if(b===btn) b.classList.add(f==='all'?'active-all':'active');
+  });
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('.pcard').forEach(card => {
+    // pattern-level filter
+    // LLD/HLD: 🔥 filters apply per question, since few groups reach a 5
+    const rowHeat = TAB!=='dsa' && ['🔥🔥🔥','🔥🔥'].includes(activeFilter);
+    let show = true;
+    if(!rowHeat && activeFilter==='🔥🔥🔥') show = parseInt(card.dataset.pfreq)>=5;
+    else if(!rowHeat && activeFilter==='🔥🔥') show = parseInt(card.dataset.pfreq)>=4;
+
+    // row-level filters (diff / search)
+    const rows = card.querySelectorAll('.prob-row');
+    let anyRowVisible = false;
+    rows.forEach(row=>{
+      let rShow = show;
+      if(activeFilter==='E') rShow = row.dataset.diff==='E';
+      if(activeFilter==='M') rShow = row.dataset.diff==='M';
+      if(activeFilter==='H') rShow = row.dataset.diff==='H';
+      if(rowHeat) rShow = parseInt(row.dataset.freq) >= (activeFilter==='🔥🔥🔥' ? 5 : 4);
+      if(q && rShow) {
+        rShow = row.dataset.name.includes(q) || row.dataset.num.includes(q);
+      }
+      row.style.display = rShow ? '' : 'none';
+      if(rShow) anyRowVisible = true;
+    });
+
+    // if search active, only show cards with visible rows
+    if(q || rowHeat || ['E','M','H'].includes(activeFilter)) {
+      card.style.display = anyRowVisible ? '' : 'none';
+    } else {
+      card.style.display = show ? '' : 'none';
+      rows.forEach(r => r.style.display = '');
+    }
+  });
+}
+
+document.getElementById('search').addEventListener('input', applyFilters);
+setTab(TAB);
+</script>
+</body>
+</html>

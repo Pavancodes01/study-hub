@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revision — study shelf</title>
+<style>
+:root{
+  --pine:#0D1B1E;
+  --pine-2:#132A2E;
+  --surface:#163035;
+  --mint:#7FD1C1;
+  --coral:#FF6B4A;
+  --sand:#E9EDE9;
+  --muted:#8FA8A5;
+  --line:rgba(127,209,193,.18);
+  --radius:4px;
+  --display:"Avenir Next","Segoe UI Variable Display",Inter,system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--pine);color:var(--sand);
+  font-family:var(--body);font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- header ---------- */
+header{
+  border-bottom:1px solid var(--line);
+  background:
+    linear-gradient(180deg,rgba(127,209,193,.05),transparent 70%),
+    var(--pine);
+  padding:56px 0 32px;
+}
+.eyebrow{
+  font-family:var(--mono);font-size:12px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--mint);margin:0 0 14px;
+}
+h1{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(38px,7vw,76px);line-height:.95;letter-spacing:-.03em;
+  margin:0 0 16px;
+}
+h1 em{font-style:normal;color:var(--coral)}
+.lede{max-width:52ch;color:var(--muted);margin:0 0 32px}
+
+/* ---------- controls ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.search{
+  position:relative;flex:1 1 280px;min-width:0;
+}
+.search input{
+  width:100%;padding:13px 16px 13px 42px;
+  background:var(--pine-2);border:1px solid var(--line);border-radius:var(--radius);
+  color:var(--sand);font-family:var(--body);font-size:15px;
+}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:transparent}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.6}
+kbd{
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+  border:1px solid var(--line);border-radius:3px;padding:2px 6px;
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  font-family:var(--mono);font-size:12px;letter-spacing:.05em;
+  background:transparent;color:var(--muted);
+  border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;
+  transition:.15s;
+}
+.chip:hover{color:var(--sand);border-color:var(--mint)}
+.chip[aria-pressed="true"]{background:var(--mint);color:#08161a;border-color:var(--mint);font-weight:500}
+.chip:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+
+/* ---------- progress bar ---------- */
+.meter{margin-top:26px;display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.meter .track{flex:1;height:3px;background:var(--pine-2);border-radius:99px;overflow:hidden}
+.meter .fill{height:100%;width:0;background:var(--coral);transition:width .4s ease}
+
+/* ---------- shelves ---------- */
+main{padding:44px 0 90px}
+.shelf{margin-bottom:52px}
+.shelf-head{
+  display:flex;align-items:baseline;gap:14px;
+  border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:20px;
+}
+.shelf-head h2{
+  font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.01em;margin:0;
+}
+.shelf-head span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px}
+
+/* card = a book on a shelf: coloured spine on the left */
+.card{
+  position:relative;display:block;text-decoration:none;
+  background:var(--pine-2);border:1px solid var(--line);border-left:none;
+  border-radius:0 var(--radius) var(--radius) 0;
+  padding:18px 18px 16px 22px;
+  transition:transform .18s ease,background .18s ease;
+}
+.card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:var(--spine,var(--mint));
+}
+.card:hover{transform:translateY(-3px);background:var(--surface)}
+.card h3{
+  font-family:var(--display);font-weight:600;font-size:17px;line-height:1.25;
+  margin:0 0 8px;letter-spacing:-.01em;
+}
+.card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.card .meta{
+  margin-top:14px;display:flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);
+}
+.dot{width:5px;height:5px;border-radius:99px;background:var(--spine,var(--mint))}
+
+/* mark-as-revised toggle */
+.tick{
+  position:absolute;top:12px;right:12px;
+  width:26px;height:26px;border-radius:99px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  display:grid;place-items:center;cursor:pointer;padding:0;transition:.15s;
+}
+.tick:hover{border-color:var(--mint);color:var(--mint)}
+.card.done{opacity:.62}
+.card.done .tick{background:var(--mint);border-color:var(--mint);color:#08161a}
+.card.done h3{text-decoration:line-through;text-decoration-color:var(--muted)}
+
+.empty{
+  font-family:var(--mono);font-size:13px;color:var(--muted);
+  border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;
+}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+footer button{background:none;border:none;color:var(--coral);font:inherit;cursor:pointer;text-decoration:underline}
+
+@media (max-width:560px){
+  header{padding:36px 0 26px}
+  .meter{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow"><a href="../index.html" style="color:inherit;text-decoration:none">← Home</a> · Study shelf · 17 notes</p>
+    <h1>Everything you<br>meant to <em>revise</em>.</h1>
+    <p class="lede">Every cheat sheet, visual guide, and interactive demo in this folder, in one place. Search it, filter it, tick off what you've been through.</p>
+
+    <div class="controls">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search notes — try “streams”, “hashmap”, “spring”" aria-label="Search notes">
+        <kbd>/</kbd>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter by topic"></div>
+    </div>
+
+    <div class="meter">
+      <span id="count">0 revised</span>
+      <span class="track"><span class="fill" id="fill"></span></span>
+      <span id="pct">0%</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="shelves"></main>
+
+<footer class="wrap">
+  Progress saved in this browser only. <button id="reset">Clear progress</button>
+</footer>
+
+<script>
+const NOTES = [
+  {t:"NCR Atleos — 2-day Plan", d:"To-do schedule for 18–19 Nov with interview Q&A for every topic, a DSA plan and a random-question drill.", f:"ncr-atleos-prep.html", g:"Prep", c:"#FFD166"},
+
+  {t:"Java Collections Cheat Sheet", d:"List, Set, Map, Queue — interfaces, implementations, and when to reach for which.", f:"java-collections-cheatsheet.html", g:"Java", c:"#7FD1C1"},
+  {t:"Java Collections — Visual Guide", d:"The same ground, drawn out: internal structures and growth behaviour.", f:"JavaCollections.html", g:"Java", c:"#7FD1C1"},
+  {t:"Java Streams", d:"Intermediate vs terminal operations, collectors, and the lazy pipeline.", f:"java-streams-cheatsheet.html", g:"Java", c:"#7FD1C1"},
+  {t:"Functional Programming in Java", d:"Lambdas, functional interfaces, method references, Optional.", f:"java-functional-cheatsheet.html", g:"Java", c:"#7FD1C1"},
+  {t:"Multithreading", d:"Threads, executors, locks, the memory model, and the classic interview traps.", f:"java-multithreading-cheatsheet.html", g:"Java", c:"#7FD1C1"},
+  {t:"Exception Handling", d:"Checked vs unchecked, try-with-resources, and custom exception design.", f:"java-exception-handling-notes.html", g:"Java", c:"#7FD1C1"},
+
+  {t:"Spring Framework", d:"IoC, beans, AOP, transactions — the full set of notes.", f:"spring-notes.html", g:"Spring", c:"#FF6B4A"},
+  {t:"Spring Boot REST API", d:"A complete product app walked through end to end.", f:"springboot-rest-api-app.html", g:"Spring", c:"#FF6B4A"},
+  {t:"Microservices", d:"Service boundaries, communication, resilience, and data consistency.", f:"microservices-notes.html", g:"Spring", c:"#FF6B4A"},
+
+  {t:"Angular Cheat Sheet", d:"Components, directives, RxJS, change detection, routing.", f:"angular-cheatsheet.html", g:"Frontend", c:"#C6A8FF"},
+
+  {t:"DSA Interview Frequency", d:"Which problems and patterns actually turn up, ranked.", f:"Problems list/DSA_Interview_Frequency.html", g:"DSA", c:"#FFD166"},
+
+  {t:"HashMap Internals", d:"Interactive: watch buckets fill, collide, and resize.", f:"Concepts/hashmap-internals.html", g:"Interactive", c:"#5AB6FF"},
+  {t:"HashMap Internals — Java 17", d:"The same walkthrough against the modern implementation.", f:"Concepts/hashmap-internals-java17.html", g:"Interactive", c:"#5AB6FF"},
+  {t:"3D Logic Gates", d:"AND, OR, XOR and friends, wired up in three dimensions.", f:"Concepts/logic-gates-3d.html", g:"Interactive", c:"#5AB6FF"},
+  {t:"“Hi” → ChatGPT", d:"A 3D journey following one message through a language model.", f:"Concepts/ChatGPT_Message_3D_Journey.html", g:"Interactive", c:"#5AB6FF"},
+
+  {t:"Stick Cricket", d:"For when the revision has gone on long enough.", f:"stick-cricket.html", g:"Break", c:"#FF8FB1"}
+];
+
+const GROUPS = ["Prep","Java","Spring","Frontend","DSA","Interactive","Break"];
+const KEY = "revision-progress-v1";
+let done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+let filter = "All", query = "";
+
+const shelves = document.getElementById("shelves");
+const filtersEl = document.getElementById("filters");
+
+["All", ...GROUPS].forEach(g => {
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.textContent = g;
+  b.setAttribute("aria-pressed", g === "All");
+  b.onclick = () => { filter = g; [...filtersEl.children].forEach(c => c.setAttribute("aria-pressed", c === b)); render(); };
+  filtersEl.append(b);
+});
+
+function save(){ localStorage.setItem(KEY, JSON.stringify([...done])); }
+
+function meter(){
+  const n = done.size, total = NOTES.length, p = Math.round(n / total * 100);
+  document.getElementById("count").textContent = `${n} of ${total} revised`;
+  document.getElementById("pct").textContent = p + "%";
+  document.getElementById("fill").style.width = p + "%";
+}
+
+function render(){
+  shelves.innerHTML = "";
+  const q = query.trim().toLowerCase();
+  let shown = 0;
+
+  GROUPS.forEach(g => {
+    if (filter !== "All" && filter !== g) return;
+    const items = NOTES.filter(n => n.g === g &&
+      (!q || (n.t + " " + n.d + " " + n.g).toLowerCase().includes(q)));
+    if (!items.length) return;
+    shown += items.length;
+
+    const sec = document.createElement("section");
+    sec.className = "shelf";
+    sec.innerHTML = `<div class="shelf-head"><h2>${g}</h2><span>${items.length} note${items.length > 1 ? "s" : ""}</span></div>`;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+
+    items.forEach(n => {
+      const a = document.createElement("a");
+      a.className = "card" + (done.has(n.f) ? " done" : "");
+      a.href = encodeURI(n.f);
+      a.style.setProperty("--spine", n.c);
+      a.innerHTML = `
+        <h3>${n.t}</h3>
+        <p>${n.d}</p>
+        <div class="meta"><span class="dot"></span>${n.g}</div>
+        <button class="tick" aria-label="Mark “${n.t}” as revised" aria-pressed="${done.has(n.f)}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 13 4.5 4.5L19 7"/></svg>
+        </button>`;
+      a.querySelector(".tick").addEventListener("click", e => {
+        e.preventDefault(); e.stopPropagation();
+        done.has(n.f) ? done.delete(n.f) : done.add(n.f);
+        save(); render(); meter();
+      });
+      grid.append(a);
+    });
+    sec.append(grid);
+    shelves.append(sec);
+  });
+
+  if (!shown) shelves.innerHTML = `<p class="empty">Nothing matches “${query}”. Try a shorter word.</p>`;
+}
+
+document.getElementById("q").addEventListener("input", e => { query = e.target.value; render(); });
+document.getElementById("reset").onclick = () => { done.clear(); save(); render(); meter(); };
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement.id !== "q") { e.preventDefault(); document.getElementById("q").focus(); }
+  if (e.key === "Escape" && document.activeElement.id === "q") { document.getElementById("q").value = ""; query = ""; render(); }
+});
+
+render(); meter();
+</script>
+</body>
+</html>

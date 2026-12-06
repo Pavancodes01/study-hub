@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stick Cricket</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: #0d1b2a;
+    color: #e0e1dd;
+    font-family: 'Trebuchet MS', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    gap: 12px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  h1 {
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    color: #ffd166;
+    text-shadow: 0 2px 0 #a06d00;
+  }
+  #wrap {
+    position: relative;
+    border: 3px solid #415a77;
+    border-radius: 10px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.5);
+    overflow: hidden;
+  }
+  canvas { display: block; background: linear-gradient(#7ec8e3 0%, #b5e48c 55%, #74c69d 100%); }
+  #hud {
+    display: flex;
+    gap: 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+  #hud span { color: #ffd166; }
+  #msg {
+    position: absolute;
+    top: 42%;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 3px 8px rgba(0,0,0,.6);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(13,27,42,.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+    padding: 20px;
+  }
+  #overlay h2 { color: #ffd166; font-size: 1.8rem; }
+  #overlay p { max-width: 340px; line-height: 1.5; font-size: .95rem; }
+  button {
+    background: #ffd166;
+    color: #0d1b2a;
+    border: none;
+    padding: 12px 28px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 0 #a06d00;
+    transition: transform .05s;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #a06d00; }
+  .hidden { display: none !important; }
+  #hint { font-size: .8rem; color: #90a4b8; }
+</style>
+</head>
+<body>
+  <h1>🏏 STICK CRICKET</h1>
+  <div id="hud">
+    Runs: <span id="runs">0</span>
+    Wkts: <span id="wkts">0</span> / 3
+    Balls: <span id="balls">0</span>
+  </div>
+  <div id="wrap">
+    <canvas id="game" width="640" height="420"></canvas>
+    <div id="msg"></div>
+    <div id="overlay">
+      <h2>Stick Cricket</h2>
+      <p>Time your shot! Press <b>SPACE</b> or <b>TAP</b> when the ball reaches the batsman. Perfect timing = SIX. Miss = bowled out. Score max runs before 3 wickets.</p>
+      <button id="startBtn">START INNINGS</button>
+    </div>
+  </div>
+  <div id="hint">SPACE / CLICK to swing · P to pause</div>
+
+<script>
+// ---------- Audio (synth, no files) ----------
+const Audio = (() => {
+  let ac = null, master = null, crowdGain = null, crowdSrc = null;
+  let ready = false;
+
+  function noiseBuffer(dur) {
+    const len = ac.sampleRate * dur;
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function init() {
+    if (ready) return;
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain();
+    master.gain.value = 0.6;
+    master.connect(ac.destination);
+
+    // ambient crowd murmur = looped filtered noise, low + wobbling
+    crowdSrc = ac.createBufferSource();
+    crowdSrc.buffer = noiseBuffer(4);
+    crowdSrc.loop = true;
+    const lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 0.5;
+    crowdGain = ac.createGain();
+    crowdGain.gain.value = 0.05;
+    crowdSrc.connect(lp).connect(crowdGain).connect(master);
+    // slow amplitude wobble
+    const lfo = ac.createOscillator();
+    const lfoGain = ac.createGain();
+    lfo.frequency.value = 0.3; lfoGain.gain.value = 0.02;
+    lfo.connect(lfoGain).connect(crowdGain.gain);
+    lfo.start();
+    crowdSrc.start();
+    ready = true;
+  }
+
+  function resume() { if (ac && ac.state === 'suspended') ac.resume(); }
+
+  // burst of crowd noise that swells then fades = cheer / roar
+  function cheer(intensity = 1, dur = 1.4) {
+    if (!ready) return;
+    const src = ac.createBufferSource();
+    src.buffer = noiseBuffer(dur + 0.2);
+    const bp = ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 900 + intensity * 400;
+    bp.Q.value = 0.7;
+    const g = ac.createGain();
+    const t = ac.currentTime;
+    const peak = 0.28 * intensity;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.12);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(bp).connect(g).connect(master);
+    src.start(t); src.stop(t + dur + 0.2);
+    // sprinkle whistle for big cheers
+    if (intensity >= 1.2) whistle(t + 0.15);
+  }
+
+  function whistle(when) {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(1800, when);
+    o.frequency.linearRampToValueAtTime(2600, when + 0.18);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(0.08, when + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.35);
+    o.connect(g).connect(master);
+    o.start(when); o.stop(when + 0.4);
+  }
+
+  // sharp bat-on-ball crack
+  function crack(power = 1) {
+    if (!ready) return;
+    const t = ac.currentTime;
+    const src = ac.createBufferSource();
+    src.buffer = noiseBuffer(0.08);
+    const hp = ac.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 1200;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.5 * power, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    src.connect(hp).connect(g).connect(master);
+    src.start(t); src.stop(t + 0.1);
+    // woody thock body
+    const o = ac.createOscillator();
+    const og = ac.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(220, t);
+    o.frequency.exponentialRampToValueAtTime(90, t + 0.09);
+    og.gain.setValueAtTime(0.35 * power, t);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o.connect(og).connect(master);
+    o.start(t); o.stop(t + 0.13);
+  }
+
+  // disappointed 'ohhh' groan
+  function groan() {
+    if (!ready) return;
+    const t = ac.currentTime;
+    const src = ac.createBufferSource();
+    src.buffer = noiseBuffer(1.0);
+    const lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(500, t);
+    lp.frequency.linearRampToValueAtTime(260, t + 0.9);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.15);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+    src.connect(lp).connect(g).connect(master);
+    src.start(t); src.stop(t + 1.0);
+  }
+
+  // stumps rattle for a wicket
+  function stumps() {
+    if (!ready) return;
+    const t = ac.currentTime;
+    for (let i = 0; i < 3; i++) {
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      const st = t + i * 0.04;
+      o.type = 'square';
+      o.frequency.setValueAtTime(300 + i * 60, st);
+      o.frequency.exponentialRampToValueAtTime(120, st + 0.08);
+      g.gain.setValueAtTime(0.18, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.1);
+      o.connect(g).connect(master);
+      o.start(st); o.stop(st + 0.12);
+    }
+  }
+
+  return { init, resume, cheer, crack, groan, stumps };
+})();
+
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const GROUND_Y = H * 0.72;
+
+// Field positions
+const BATSMAN_X = W * 0.78;
+const BOWLER_X  = W * 0.14;
+
+const el = {
+  runs: document.getElementById('runs'),
+  wkts: document.getElementById('wkts'),
+  balls: document.getElementById('balls'),
+  msg: document.getElementById('msg'),
+  overlay: document.getElementById('overlay'),
+  startBtn: document.getElementById('startBtn'),
+};
+
+let state = {
+  runs: 0, wkts: 0, balls: 0,
+  phase: 'idle',        // idle | wind | bowl | hit | result | over
+  ball: null,
+  bowlAnim: 0,
+  swing: 0,             // batsman swing progress 0..1
+  swingTimer: 0,
+  hitResult: null,      // {runs, label, angle}
+  shake: 0,
+  t: 0,
+  paused: false,
+};
+
+// ---------- Ball ----------
+function newBall() {
+  const releaseY = GROUND_Y - 60;
+  // pitch bounce point somewhere between bowler and batsman
+  const speed = 3.2 + Math.random() * 1.6;
+  state.ball = {
+    x: BOWLER_X + 10,
+    y: releaseY,
+    vx: speed,
+    vy: 0,
+    bounced: false,
+    bounceX: W * (0.45 + Math.random() * 0.18),
+    active: true,
+    trail: [],
+  };
+}
+
+function startBall() {
+  state.phase = 'wind';
+  state.bowlAnim = 0;
+}
+
+function msg(text, color='#fff', dur=1100) {
+  el.msg.textContent = text;
+  el.msg.style.color = color;
+  el.msg.style.opacity = 1;
+  clearTimeout(msg._t);
+  msg._t = setTimeout(() => { el.msg.style.opacity = 0; }, dur);
+}
+
+// ---------- Swing / timing ----------
+function swing() {
+  if (state.phase !== 'bowl' || state.paused) return;
+  if (state.swingTimer > 0) return; // already swinging
+  state.swing = 0.001;
+  state.swingTimer = 1;
+  evaluateHit();
+}
+
+function evaluateHit() {
+  const b = state.ball;
+  if (!b || !b.active) return;
+  // distance of ball from ideal contact point (near batsman)
+  const contactX = BATSMAN_X - 26;
+  const dist = Math.abs(b.x - contactX);
+
+  let result;
+  if (dist < 10)      result = { runs: 6, label: 'SIX!', color: '#ffd166', angle: -1.15 };
+  else if (dist < 22) result = { runs: 4, label: 'FOUR!', color: '#90e0ef', angle: -0.75 };
+  else if (dist < 38) result = { runs: 2, label: 'TWO', color: '#b5e48c', angle: -0.5 };
+  else if (dist < 58) result = { runs: 1, label: 'SINGLE', color: '#b5e48c', angle: -0.35 };
+  else                result = { runs: 0, label: 'MISS', color: '#ff6b6b', angle: 0 };
+
+  if (result.runs > 0) {
+    // launch ball away
+    const power = 6 + result.runs * 1.4;
+    b.vx = Math.cos(result.angle) * power;
+    b.vy = Math.sin(result.angle) * power;
+    b.hit = true;
+    state.shake = result.runs >= 4 ? 10 : 4;
+    state.runs += result.runs;
+    msg(result.label, result.color);
+    Audio.crack(0.6 + result.runs * 0.12);
+    if (result.runs >= 6) Audio.cheer(1.4, 1.8);
+    else if (result.runs >= 4) Audio.cheer(1.1, 1.4);
+    else Audio.cheer(0.5, 0.9);
+    finishBall(result.runs >= 4 ? 700 : 500);
+  } else {
+    Audio.groan();
+  }
+  // if MISS, do nothing now; ball may still hit stumps (handled in update)
+  state.hitResult = result;
+}
+
+function outBowled() {
+  state.wkts++;
+  state.shake = 12;
+  msg('BOWLED! 🎯', '#ff6b6b', 1300);
+  Audio.stumps();
+  Audio.cheer(1.3, 1.6); // crowd appeal roar
+  const b = state.ball; if (b) b.active = false;
+  finishBall(1200);
+}
+
+function finishBall(delay) {
+  if (state.phase === 'result') return;
+  state.phase = 'result';
+  state.balls++;
+  updateHUD();
+  setTimeout(() => {
+    if (state.wkts >= 3) { gameOver(); return; }
+    resetForNext();
+  }, delay);
+}
+
+function resetForNext() {
+  state.ball = null;
+  state.swing = 0;
+  state.swingTimer = 0;
+  state.hitResult = null;
+  state.phase = 'idle';
+  setTimeout(() => { if (state.phase === 'idle') { newBall(); startBall(); } }, 400);
+}
+
+function updateHUD() {
+  el.runs.textContent = state.runs;
+  el.wkts.textContent = state.wkts;
+  el.balls.textContent = state.balls;
+}
+
+function gameOver() {
+  state.phase = 'over';
+  el.overlay.classList.remove('hidden');
+  el.overlay.querySelector('h2').textContent = 'INNINGS OVER';
+  el.overlay.querySelector('p').innerHTML =
+    `You scored <b>${state.runs}</b> runs off <b>${state.balls}</b> balls.<br>` +
+    ratingText(state.runs);
+  el.startBtn.textContent = 'PLAY AGAIN';
+  if (state.runs >= 25) Audio.cheer(1.5, 2.4); // big innings ovation
+}
+
+function ratingText(r) {
+  if (r >= 40) return "🏆 Legend! Bradman would be proud.";
+  if (r >= 25) return "🔥 Great knock!";
+  if (r >= 12) return "👍 Decent innings.";
+  return "😅 Nets need work.";
+}
+
+function startGame() {
+  Audio.init();     // needs user gesture (button click)
+  Audio.resume();
+  state.runs = 0; state.wkts = 0; state.balls = 0;
+  state.phase = 'idle'; state.ball = null; state.paused = false;
+  updateHUD();
+  el.overlay.classList.add('hidden');
+  newBall();
+  startBall();
+}
+
+// ---------- Update ----------
+function update() {
+  state.t++;
+  if (state.shake > 0) state.shake *= 0.85;
+
+  if (state.paused) return;
+
+  // Bowler wind-up then release
+  if (state.phase === 'wind') {
+    state.bowlAnim += 0.045;
+    if (state.bowlAnim >= 1) { state.phase = 'bowl'; }
+  }
+
+  // swing animation decay
+  if (state.swingTimer > 0) {
+    state.swing = Math.min(1, state.swing + 0.18);
+    if (state.swing >= 1) state.swingTimer = 0;
+  } else if (state.swing > 0 && state.phase !== 'bowl') {
+    state.swing = Math.max(0, state.swing - 0.08);
+  }
+
+  const b = state.ball;
+  if (b && b.active && (state.phase === 'bowl' || state.phase === 'result')) {
+    // trail
+    b.trail.push({ x: b.x, y: b.y });
+    if (b.trail.length > 10) b.trail.shift();
+
+    if (!b.hit) {
+      // incoming delivery with a bounce
+      b.x += b.vx;
+      if (!b.bounced && b.x >= b.bounceX) {
+        b.bounced = true;
+        b.vy = -3.2;
+      }
+      if (b.bounced) {
+        b.y += b.vy;
+        b.vy += 0.28; // gravity after bounce
+        if (b.y > GROUND_Y - 8) { b.y = GROUND_Y - 8; b.vy *= -0.55; }
+      }
+      // reached stumps without being hit
+      if (state.phase === 'bowl' && b.x >= BATSMAN_X + 8) {
+        b.active = false;
+        outBowled();
+      }
+    } else {
+      // hit ball flying away
+      b.x += b.vx;
+      b.y += b.vy;
+      b.vy += 0.18;
+      b.vx *= 0.995;
+    }
+  }
+}
+
+// ---------- Draw ----------
+function draw() {
+  ctx.save();
+  if (state.shake > 0.5) {
+    ctx.translate((Math.random()-0.5)*state.shake, (Math.random()-0.5)*state.shake);
+  }
+
+  ctx.clearRect(-20, -20, W+40, H+40);
+  drawField();
+  drawStumps(BATSMAN_X + 22, GROUND_Y);
+  drawBowler();
+  drawBatsman();
+  drawBall();
+  drawPowerBar();
+
+  ctx.restore();
+}
+
+function drawField() {
+  // sky + grass via canvas gradient (background already set, but draw pitch)
+  ctx.fillStyle = '#7ec8e3';
+  ctx.fillRect(0, 0, W, GROUND_Y);
+  const g = ctx.createLinearGradient(0, GROUND_Y, 0, H);
+  g.addColorStop(0, '#95d5b2');
+  g.addColorStop(1, '#52b788');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+
+  // pitch strip
+  ctx.fillStyle = '#d9c9a3';
+  ctx.beginPath();
+  ctx.moveTo(BOWLER_X - 20, GROUND_Y + 2);
+  ctx.lineTo(BATSMAN_X + 40, GROUND_Y + 2);
+  ctx.lineTo(BATSMAN_X + 80, H - 6);
+  ctx.lineTo(BOWLER_X - 60, H - 6);
+  ctx.closePath();
+  ctx.fill();
+
+  // crease lines
+  ctx.strokeStyle = 'rgba(255,255,255,.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(BATSMAN_X - 40, GROUND_Y + 6); ctx.lineTo(BATSMAN_X + 40, GROUND_Y + 6);
+  ctx.moveTo(BOWLER_X - 10, GROUND_Y + 6); ctx.lineTo(BOWLER_X + 50, GROUND_Y + 6);
+  ctx.stroke();
+}
+
+function drawStumps(x, y) {
+  ctx.strokeStyle = '#f4e1b0';
+  ctx.lineWidth = 3;
+  for (let i = -1; i <= 1; i++) {
+    ctx.beginPath();
+    ctx.moveTo(x + i * 7, y);
+    ctx.lineTo(x + i * 7, y - 34);
+    ctx.stroke();
+  }
+  // bails
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x - 8, y - 34); ctx.lineTo(x + 8, y - 34);
+  ctx.stroke();
+}
+
+// generic stick figure
+function stick(x, groundY, opts) {
+  const { color='#1b263b', armAngleL=0.6, armAngleR=-0.6, lean=0, scale=1 } = opts;
+  const headR = 9 * scale;
+  const bodyH = 40 * scale;
+  const hipY = groundY - 34 * scale;
+  const shoulderY = hipY - bodyH;
+  const headY = shoulderY - headR - 2;
+
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 4 * scale;
+  ctx.lineCap = 'round';
+
+  const topX = x + lean;
+
+  // head
+  ctx.beginPath();
+  ctx.arc(topX, headY, headR, 0, Math.PI*2);
+  ctx.fill();
+
+  // spine
+  ctx.beginPath();
+  ctx.moveTo(topX, shoulderY);
+  ctx.lineTo(x, hipY);
+  ctx.stroke();
+
+  // legs
+  ctx.beginPath();
+  ctx.moveTo(x, hipY);
+  ctx.lineTo(x - 12 * scale, groundY);
+  ctx.moveTo(x, hipY);
+  ctx.lineTo(x + 12 * scale, groundY);
+  ctx.stroke();
+
+  // arms return shoulder point + hand points
+  const shX = topX, shY = shoulderY;
+  const armLen = 22 * scale;
+  const handL = { x: shX + Math.cos(armAngleL) * armLen, y: shY + Math.sin(armAngleL) * armLen };
+  const handR = { x: shX + Math.cos(armAngleR) * armLen, y: shY + Math.sin(armAngleR) * armLen };
+  ctx.beginPath();
+  ctx.moveTo(shX, shY); ctx.lineTo(handL.x, handL.y);
+  ctx.moveTo(shX, shY); ctx.lineTo(handR.x, handR.y);
+  ctx.stroke();
+
+  return { shX, shY, handL, handR, scale };
+}
+
+function drawBatsman() {
+  // swing: bat rotates from raised (back-lift) to follow-through
+  const s = state.swing;
+  // arm angle sweeps as swing progresses
+  const restArm = 1.9;                 // bat held back/down
+  const swingArm = restArm - s * 2.4;  // sweep forward/up
+  const fig = stick(BATSMAN_X, GROUND_Y, {
+    color: '#22223b',
+    armAngleL: swingArm + 0.15,
+    armAngleR: swingArm - 0.15,
+    lean: -3,
+    scale: 1,
+  });
+
+  // Bat from hands
+  const handX = (fig.handL.x + fig.handR.x) / 2;
+  const handY = (fig.handL.y + fig.handR.y) / 2;
+  const batLen = 34;
+  // bat angle: back-lift high when s=0, swings down/through as s grows
+  const batAngle = -2.2 + s * 2.8;
+  const bx = handX + Math.cos(batAngle) * batLen;
+  const by = handY + Math.sin(batAngle) * batLen;
+  ctx.strokeStyle = '#8d5524';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(handX, handY);
+  ctx.lineTo(bx, by);
+  ctx.stroke();
+}
+
+function drawBowler() {
+  const a = state.bowlAnim;
+  // arm windmill: rotate over the top during wind-up
+  let armAngle = -0.6;
+  if (state.phase === 'wind') {
+    armAngle = -Math.PI/2 - a * Math.PI * 1.3; // swing over head
+  } else if (state.phase === 'bowl') {
+    armAngle = 0.9; // released, arm down/forward
+  }
+  const lean = state.phase === 'wind' ? a * 4 : 3;
+  stick(BOWLER_X, GROUND_Y, {
+    color: '#5a189a',
+    armAngleL: 0.7,
+    armAngleR: armAngle,
+    lean,
+    scale: 1,
+  });
+}
+
+function drawBall() {
+  const b = state.ball;
+  if (!b) return;
+  // only visible once released (phase bowl) or flying
+  if (state.phase === 'wind') return;
+
+  // trail
+  for (let i = 0; i < b.trail.length; i++) {
+    const p = b.trail[i];
+    const alpha = (i / b.trail.length) * 0.35;
+    ctx.fillStyle = `rgba(200,30,30,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#d00000';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, 6, 0, Math.PI*2);
+  ctx.fill();
+  // seam
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, 6, -0.6, 0.6);
+  ctx.stroke();
+}
+
+// timing bar showing ideal contact window
+function drawPowerBar() {
+  if (state.phase !== 'bowl' || !state.ball) return;
+  const b = state.ball;
+  const contactX = BATSMAN_X - 26;
+  // proximity 0..1 (1 = perfect)
+  const prox = Math.max(0, 1 - Math.abs(b.x - contactX) / 120);
+
+  const barW = 200, barH = 12, bx = (W - barW)/2, by = 16;
+  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.fillRect(bx, by, barW, barH);
+  // sweet zone
+  ctx.fillStyle = 'rgba(255,209,102,.35)';
+  ctx.fillRect(bx + barW*0.82, by, barW*0.18, barH);
+  // marker
+  ctx.fillStyle = prox > 0.9 ? '#ffd166' : (prox > 0.6 ? '#90e0ef' : '#ff6b6b');
+  ctx.fillRect(bx + prox*(barW-6), by, 6, barH);
+  ctx.strokeStyle = 'rgba(255,255,255,.5)';
+  ctx.strokeRect(bx, by, barW, barH);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 11px Trebuchet MS';
+  ctx.textAlign = 'center';
+  ctx.fillText('TIMING', W/2, by + barH + 12);
+}
+
+// ---------- Loop ----------
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ---------- Input ----------
+function onSwingInput(e) {
+  if (state.phase === 'over' || state.phase === 'idle') return;
+  e.preventDefault();
+  Audio.resume();
+  swing();
+}
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { onSwingInput(e); }
+  if (e.key === 'p' || e.key === 'P') { state.paused = !state.paused; msg(state.paused ? 'PAUSED' : '', '#ffd166', state.paused ? 99999 : 200); }
+});
+cv.addEventListener('mousedown', onSwingInput);
+cv.addEventListener('touchstart', onSwingInput, { passive: false });
+
+el.startBtn.addEventListener('click', startGame);
+</script>
+</body>
+</html>

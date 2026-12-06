@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring Framework — Complete Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2333;
+    --border: #30363d;
+    --green: #3fb950;
+    --green-dim: #1a3a25;
+    --blue: #58a6ff;
+    --blue-dim: #1a2a4a;
+    --orange: #f0883e;
+    --orange-dim: #3a2210;
+    --purple: #bc8cff;
+    --purple-dim: #2a1a4a;
+    --red: #ff7b72;
+    --yellow: #e3b341;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #3fb950;
+    --code-bg: #0d1117;
+    --radius: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1c2333 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 40px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .logo {
+    background: var(--green);
+    color: #000;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .badge {
+    margin-left: auto;
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid var(--green);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* TABS */
+  .tabs-scroll {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .tabs-scroll::-webkit-scrollbar { display: none; }
+
+  .tab {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text); background: var(--surface2); }
+  .tab.active {
+    color: var(--green);
+    border-color: var(--green);
+    background: var(--green-dim);
+  }
+
+  /* LAYOUT */
+  .main { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+
+  /* SECTION */
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTION HEADER */
+  .section-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 6px;
+  }
+  .section-subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* CONCEPT CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 3px 0 0 3px;
+  }
+  .card.blue::before { background: var(--blue); }
+  .card.orange::before { background: var(--orange); }
+  .card.purple::before { background: var(--purple); }
+  .card.red::before { background: var(--red); }
+  .card.yellow::before { background: var(--yellow); }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* ANALOGY BOX */
+  .analogy {
+    background: var(--blue-dim);
+    border: 1px solid #1d3557;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    font-size: 13.5px;
+    color: #9eceff;
+  }
+  .analogy strong { color: var(--blue); }
+
+  /* CODE */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+  .kw { color: #ff7b72; }      /* keywords */
+  .ann { color: #f0883e; }     /* annotations */
+  .cls { color: #79c0ff; }     /* class names */
+  .str { color: #a5d6ff; }     /* strings */
+  .cmt { color: #6e7681; font-style: italic; } /* comments */
+  .met { color: #d2a8ff; }     /* methods */
+  .val { color: #3fb950; }     /* values/booleans */
+  .typ { color: #ffa657; }     /* types */
+
+  /* INTERVIEW QUESTIONS */
+  .iq-box {
+    background: #1a1a2e;
+    border: 1px solid #2d2d5e;
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-top: 24px;
+  }
+  .iq-title {
+    color: var(--purple);
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .iq-title::before {
+    content: '?';
+    background: var(--purple);
+    color: #000;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+  }
+  .iq {
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .iq:last-child { margin-bottom: 0; }
+  .iq-q {
+    color: var(--yellow);
+    font-weight: 700;
+    font-size: 13.5px;
+    margin-bottom: 8px;
+  }
+  .iq-a {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .iq-a strong { color: var(--text); }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .flow-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .flow-step.green { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+  .flow-step.blue { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+  .flow-step.orange { border-color: var(--orange); color: var(--orange); background: var(--orange-dim); }
+  .flow-step.purple { border-color: var(--purple); color: var(--purple); background: var(--purple-dim); }
+  .flow-arrow { color: var(--text-muted); font-size: 16px; }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 13px;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--text-muted);
+    padding: 10px 14px;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  .tag {
+    display: inline-block;
+    background: var(--orange-dim);
+    color: var(--orange);
+    border: 1px solid var(--orange);
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+  .tag.blue { background: var(--blue-dim); color: var(--blue); border-color: var(--blue); }
+  .tag.green { background: var(--green-dim); color: var(--green); border-color: var(--green); }
+  .tag.purple { background: var(--purple-dim); color: var(--purple); border-color: var(--purple); }
+
+  /* TIPS */
+  .tip {
+    background: #1a2a10;
+    border: 1px solid #2d4a1a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 13px;
+    color: #9ed67a;
+  }
+  .tip strong { color: var(--green); }
+
+  .warn {
+    background: #2a1a00;
+    border: 1px solid #4a3000;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 13px;
+    color: #d4a020;
+  }
+
+  /* LIFECYCLE STEPS */
+  .lifecycle {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 14px 0;
+  }
+  .lc-step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    background: var(--surface);
+  }
+  .lc-step:first-child { border-radius: 8px 8px 0 0; }
+  .lc-step:last-child { border-bottom: 1px solid var(--border); border-radius: 0 0 8px 8px; }
+  .lc-num {
+    min-width: 28px; height: 28px;
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .lc-num.blue { background: var(--blue-dim); color: var(--blue); border-color: var(--blue); }
+  .lc-num.orange { background: var(--orange-dim); color: var(--orange); border-color: var(--orange); }
+  .lc-num.red { background: #2a1010; color: var(--red); border-color: var(--red); }
+  .lc-content h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
+  .lc-content p { font-size: 12.5px; color: var(--text-muted); }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--surface2);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--orange);
+  }
+
+  /* GRID */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+
+  /* SEPARATOR */
+  .sep { height: 1px; background: var(--border); margin: 28px 0; }
+
+  h3 { font-size: 17px; font-weight: 700; margin: 22px 0 12px; color: var(--text); }
+  p { margin-bottom: 10px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <span class="logo">SPRING</span>
+    <div>
+      <h1>Spring Framework — Complete Interview Notes</h1>
+      <p>IoC · DI · Beans · Annotations · ApplicationContext · Spring Data MongoDB</p>
+    </div>
+    <span class="badge">Interview Ready</span>
+  </div>
+  <div class="tabs-scroll">
+    <button class="tab active" onclick="show('ioc')">01. IoC</button>
+    <button class="tab" onclick="show('di')">02. DI</button>
+    <button class="tab" onclick="show('context')">03. AppContext</button>
+    <button class="tab" onclick="show('beans')">04. Bean Lifecycle</button>
+    <button class="tab" onclick="show('scope')">05. Bean Scopes</button>
+    <button class="tab" onclick="show('annotations')">06. Annotations</button>
+    <button class="tab" onclick="show('stereo')">07. Stereotypes</button>
+    <button class="tab" onclick="show('config')">08. Config & Boot</button>
+    <button class="tab" onclick="show('mongo')">09. Spring MongoDB</button>
+    <button class="tab" onclick="show('cheatsheet')">10. Cheatsheet</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ===== 1. IoC ===== -->
+<div id="ioc" class="section active">
+  <div class="section-title">🔄 Inversion of Control</div>
+  <div class="section-subtitle">The core philosophy behind Spring — "Don't call us, we'll call you"</div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💡</span> What is IoC?</div>
+    <p>Normally, <strong>YOU</strong> create objects and manage dependencies. With IoC, you <strong>give that control to Spring</strong>. Spring creates, wires, and manages your objects (beans).</p>
+    <div class="analogy">
+      <strong>🍕 Pizza Analogy:</strong> Without IoC — you go to the market, buy ingredients, cook pizza yourself. <br>
+      With IoC — you call Swiggy (Spring), tell them what you want, and it's delivered to you. You don't control HOW it's made.
+    </div>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="icon">📦</span> Without IoC (Traditional way)</div>
+<pre>
+<kw>public class</kw> <cls>OrderService</cls> {
+    <cmt>// YOU create the dependency manually</cmt>
+    <kw>private</kw> <cls>PaymentService</cls> paymentService = <kw>new</kw> <cls>PaymentService</cls>();
+
+    <kw>public void</kw> <met>placeOrder</met>() {
+        paymentService.<met>pay</met>();
+    }
+}
+</pre>
+    <p style="font-size:13px;color:var(--text-muted)">❌ Problem: OrderService is <strong>tightly coupled</strong> to PaymentService. Hard to test, change, or swap.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">✅</span> With IoC (Spring way)</div>
+<pre>
+<ann>@Service</ann>
+<kw>public class</kw> <cls>OrderService</cls> {
+    <cmt>// Spring INJECTS this — you don't create it</cmt>
+    <kw>private final</kw> <cls>PaymentService</cls> paymentService;
+
+    <ann>@Autowired</ann>
+    <kw>public</kw> <cls>OrderService</cls>(<cls>PaymentService</cls> paymentService) {
+        <kw>this</kw>.paymentService = paymentService;
+    }
+
+    <kw>public void</kw> <met>placeOrder</met>() {
+        paymentService.<met>pay</met>();
+    }
+}
+</pre>
+    <p style="font-size:13px;color:var(--text-muted)">✅ Loosely coupled. Spring handles object creation. Easy to test with mock objects.</p>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="icon">🧰</span> IoC Container</div>
+    <p>The <strong>IoC Container</strong> is the heart of Spring. It reads your configuration, creates beans (objects), wires dependencies, and manages their lifecycle.</p>
+    <div class="grid2">
+      <div style="background:var(--surface2);padding:14px;border-radius:8px;border:1px solid var(--border)">
+        <div style="color:var(--orange);font-weight:700;font-size:13px;margin-bottom:6px">BeanFactory</div>
+        <div style="font-size:12.5px;color:var(--text-muted)">Basic IoC container. Lazy initialization. Rarely used directly. Root interface.</div>
+      </div>
+      <div style="background:var(--surface2);padding:14px;border-radius:8px;border:1px solid var(--border)">
+        <div style="color:var(--green);font-weight:700;font-size:13px;margin-bottom:6px">ApplicationContext</div>
+        <div style="font-size:12.5px;color:var(--text-muted)">Advanced container. Adds AOP, Events, i18n, eager init. <strong>Use this always.</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq">
+      <div class="iq-q">Q1. What is Inversion of Control? How is it different from traditional programming?</div>
+      <div class="iq-a">In traditional code, <strong>you create and manage objects</strong>. In IoC, <strong>Spring (the container) creates and manages objects</strong> for you. You just declare what you need — Spring figures out how to provide it. This reduces tight coupling and makes code testable and flexible.</div>
+    </div>
+    <div class="iq">
+      <div class="iq-q">Q2. What is the difference between BeanFactory and ApplicationContext?</div>
+      <div class="iq-a"><strong>BeanFactory</strong> is the basic container — it creates beans lazily (only when you ask). <strong>ApplicationContext</strong> extends BeanFactory and adds enterprise features: AOP support, event publishing, i18n messages, and eager initialization of singleton beans. <strong>Always use ApplicationContext in real projects.</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 2. DI ===== -->
+<div id="di" class="section">
+  <div class="section-title">💉 Dependency Injection</div>
+  <div class="section-subtitle">DI is the mechanism through which IoC is implemented. Spring "injects" what a class needs.</div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💡</span> What is Dependency Injection?</div>
+    <p>Instead of a class creating its own dependencies, those dependencies are <strong>provided (injected) from outside</strong>.</p>
+    <div class="analogy">
+      <strong>🔧 Car Analogy:</strong> A Car needs an Engine. Without DI — the Car builds its own engine internally. With DI — someone hands the Car an Engine from outside. Now you can give it a PetrolEngine or ElectricEngine without changing the Car.
+    </div>
+  </div>
+
+  <h3>3 Types of Dependency Injection</h3>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">1️⃣</span> Constructor Injection <span class="tag green">RECOMMENDED</span></div>
+    <p>Dependencies are injected via the <strong>constructor</strong>. Best practice — makes class immutable and clearly shows required dependencies.</p>
+<pre>
+<ann>@Service</ann>
+<kw>public class</kw> <cls>UserService</cls> {
+    <kw>private final</kw> <cls>UserRepository</cls> userRepo;
+
+    <cmt>// Spring injects UserRepository here automatically</cmt>
+    <ann>@Autowired</ann>  <cmt>// optional in Spring Boot if only 1 constructor</cmt>
+    <kw>public</kw> <cls>UserService</cls>(<cls>UserRepository</cls> userRepo) {
+        <kw>this</kw>.userRepo = userRepo;
+    }
+}
+</pre>
+    <div class="tip"><strong>✅ Best Practice:</strong> Always use constructor injection. It makes testing easy — just pass a mock object.</div>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="icon">2️⃣</span> Setter Injection</div>
+    <p>Dependencies are injected via <strong>setter methods</strong>. Use when dependency is optional.</p>
+<pre>
+<ann>@Service</ann>
+<kw>public class</kw> <cls>NotificationService</cls> {
+    <kw>private</kw> <cls>EmailSender</cls> emailSender;
+
+    <ann>@Autowired</ann>
+    <kw>public void</kw> <met>setEmailSender</met>(<cls>EmailSender</cls> emailSender) {
+        <kw>this</kw>.emailSender = emailSender;
+    }
+}
+</pre>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="icon">3️⃣</span> Field Injection <span class="tag">AVOID in production</span></div>
+    <p>Dependencies are injected directly into fields using <code>@Autowired</code>. Simple but hard to test and hides dependencies.</p>
+<pre>
+<ann>@Service</ann>
+<kw>public class</kw> <cls>ProductService</cls> {
+    <ann>@Autowired</ann>
+    <kw>private</kw> <cls>ProductRepository</cls> productRepo; <cmt>// Spring sets this directly</cmt>
+
+    <kw>public</kw> <cls>List</cls>&lt;<cls>Product</cls>&gt; <met>getAllProducts</met>() {
+        <kw>return</kw> productRepo.<met>findAll</met>();
+    }
+}
+</pre>
+    <div class="warn">⚠️ Field injection cannot be used in tests without Spring context. Constructor injection is always preferred.</div>
+  </div>
+
+  <h3>@Qualifier — When Multiple Beans Exist</h3>
+  <div class="card purple">
+    <div class="card-title"><span class="icon">🎯</span> Resolving Ambiguity with @Qualifier</div>
+    <p>If you have <strong>two beans of the same type</strong>, Spring gets confused. Use <code>@Qualifier</code> to tell Spring which one to inject.</p>
+<pre>
+<ann>@Component("smsNotifier")</ann>
+<kw>public class</kw> <cls>SmsNotifier</cls> <kw>implements</kw> <cls>Notifier</cls> { ... }
+
+<ann>@Component("emailNotifier")</ann>
+<kw>public class</kw> <cls>EmailNotifier</cls> <kw>implements</kw> <cls>Notifier</cls> { ... }
+
+<ann>@Service</ann>
+<kw>public class</kw> <cls>AlertService</cls> {
+    <kw>private final</kw> <cls>Notifier</cls> notifier;
+
+    <ann>@Autowired</ann>
+    <kw>public</kw> <cls>AlertService</cls>(<ann>@Qualifier</ann>(<str>"emailNotifier"</str>) <cls>Notifier</cls> notifier) {
+        <kw>this</kw>.notifier = notifier;
+    }
+}
+</pre>
+  </div>
+
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq">
+      <div class="iq-q">Q1. What are the types of DI in Spring? Which one do you prefer and why?</div>
+      <div class="iq-a">Three types: <strong>Constructor Injection</strong> (recommended — ensures mandatory dependencies, allows immutability, easy to test), <strong>Setter Injection</strong> (for optional dependencies), <strong>Field Injection</strong> (avoid — hard to test without Spring context, hides dependencies). Constructor injection is the industry standard.</div>
+    </div>
+    <div class="iq">
+      <div class="iq-q">Q2. What happens if Spring finds two beans of the same type? How do you resolve it?</div>
+      <div class="iq-a">Spring throws <strong>NoUniqueBeanDefinitionException</strong>. Solutions: Use <strong>@Qualifier("beanName")</strong> to specify which bean to inject, or use <strong>@Primary</strong> on one bean to make it the default choice when no qualifier is specified.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 3. ApplicationContext ===== -->
+<div id="context" class="section">
+  <div class="section-title">🏗️ ApplicationContext</div>
+  <div class="section-subtitle">The smart IoC container — it's the backbone of every Spring application</div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💡</span> What is ApplicationContext?</div>
+    <p><code>ApplicationContext</code> is the advanced Spring IoC container that manages beans, their dependencies, and their entire lifecycle. It's also the "glue" that holds your app together.</p>
+    <div class="analogy">
+      <strong>🏢 Office Building Analogy:</strong> ApplicationContext is like the HR + Facilities department of your company. It hires people (creates beans), assigns them to teams (wires dependencies), manages their roles, and fires them when they leave (destroys beans).
+    </div>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="icon">📋</span> Common ApplicationContext Implementations</div>
+    <table>
+      <tr><th>Implementation</th><th>Use When</th></tr>
+      <tr>
+        <td><code>AnnotationConfigApplicationContext</code></td>
+        <td>Pure Java config (<code>@Configuration</code> classes), no XML</td>
+      </tr>
+      <tr>
+        <td><code>ClassPathXmlApplicationContext</code></td>
+        <td>Legacy XML-based config (old Spring apps)</td>
+      </tr>
+      <tr>
+        <td><code>AnnotationConfigWebApplicationContext</code></td>
+        <td>Spring MVC web applications</td>
+      </tr>
+      <tr>
+        <td><code>SpringApplication.run()</code></td>
+        <td>Spring Boot — auto-configures everything ✅</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🔧</span> Using ApplicationContext</div>
+<pre>
+<cmt>// Spring Boot — context is created automatically</cmt>
+<ann>@SpringBootApplication</ann>
+<kw>public class</kw> <cls>MyApp</cls> {
+    <kw>public static void</kw> <met>main</met>(<cls>String</cls>[] args) {
+        <cls>ApplicationContext</cls> ctx = <cls>SpringApplication</cls>.<met>run</met>(<cls>MyApp</cls>.<kw>class</kw>, args);
+
+        <cmt>// Manually get a bean from context</cmt>
+        <cls>UserService</cls> userService = ctx.<met>getBean</met>(<cls>UserService</cls>.<kw>class</kw>);
+        userService.<met>doSomething</met>();
+    }
+}
+
+<cmt>// Pure Java Config (no Spring Boot)</cmt>
+<ann>@Configuration</ann>
+<kw>public class</kw> <cls>AppConfig</cls> { ... }
+
+<cls>ApplicationContext</cls> ctx = <kw>new</kw> <cls>AnnotationConfigApplicationContext</cls>(<cls>AppConfig</cls>.<kw>class</kw>);
+</pre>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="icon">⚡</span> Extra Features of ApplicationContext</div>
+    <table>
+      <tr><th>Feature</th><th>What it does</th></tr>
+      <tr><td>Event Publishing</td><td>Publish/listen to custom events using <code>ApplicationEvent</code></td></tr>
+      <tr><td>i18n / MessageSource</td><td>Supports multiple languages (internationalization)</td></tr>
+      <tr><td>AOP Integration</td><td>Aspect-Oriented Programming — cross-cutting concerns</td></tr>
+      <tr><td>Resource Loading</td><td>Load files from classpath, filesystem, URLs</td></tr>
+      <tr><td>Environment & Profiles</td><td>Switch configs between dev/prod/test</td></tr>
+    </table>
+  </div>
+
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq">
+      <div class="iq-q">Q1. What is ApplicationContext? How is it different from BeanFactory?</div>
+      <div class="iq-a"><strong>BeanFactory</strong> is the basic container with lazy bean initialization. <strong>ApplicationContext</strong> is a superset — it extends BeanFactory and adds AOP support, event publishing, i18n (MessageSource), environment/profile handling, and eagerly initializes singleton beans on startup. Always use ApplicationContext.</div>
+    </div>
+    <div class="iq">
+      <div class="iq-q">Q2. How does Spring Boot create the ApplicationContext automatically?</div>
+      <div class="iq-a"><code>@SpringBootApplication</code> triggers <strong>auto-configuration</strong>. When you call <code>SpringApplication.run()</code>, Spring Boot detects the app type (web/non-web), creates the appropriate <code>ApplicationContext</code> (e.g., <code>AnnotationConfigServletWebServerApplicationContext</code> for web), scans components, wires beans, and starts the embedded server — all automatically.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 4. Bean Lifecycle ===== -->
+<div id="beans" class="section">
+  <div class="section-title">🌱 Bean Lifecycle</div>
+  <div class="section-subtitle">From birth to death — how Spring manages every bean object</div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💡</span> What is a Bean?</div>
+    <p>A <strong>Bean</strong> is simply a Java object managed by the Spring IoC container. Spring creates it, injects dependencies into it, and destroys it when no longer needed.</p>
+    <div class="analogy">
+      <strong>🌱 Plant Analogy:</strong> Spring is the gardener. A Bean is a plant. Spring plants the seed (creates the object), waters it (injects dependencies), lets it grow (use it), and pulls it out when the season ends (destroys it).
+    </div>
+  </div>
+
+  <h3>Complete Bean Lifecycle — Step by Step</h3>
+
+  <div class="lifecycle">
+    <div class="lc-step">
+      <div class="lc-num">1</div>
+      <div class="lc-content">
+        <h4>Bean Definition Loading</h4>
+        <p>Spring reads your config — scans <code>@Component</code>, <code>@Bean</code>, <code>@Configuration</code> classes and registers bean definitions.</p>
+      </div>
+    </div>
+    <div class="lc-step">
+      <div class="lc-num">2</div>
+      <div class="lc-content">
+        <h4>Bean Instantiation</h4>
+        <p>Spring calls the constructor to create the object — <code>new YourClass()</code> basically.</p>
+      </div>
+    </div>
+    <div class="lc-step">
+      <div class="lc-num blue">3</div>
+      <div class="lc-content">
+        <h4>Dependency Injection</h4>
+        <p>Spring injects all <code>@Autowired</code> dependencies — constructor, setter, or field injection.</p>
+      </div>
+    </div>
+    <div class="lc-step">
+      <div class="lc-num blue">4</div>
+      <div class="lc-content">
+        <h4>Aware Interfaces (Optional)</h4>
+        <p>If bean implements <code>BeanNameAware</code>, <code>ApplicationContextAware</code> etc. — Spring calls those methods, giving the bean access to Spring internals.</p>
+      </div>
+    </div>
+    <div class="lc-step">
+      <div class="lc-num blue">5</div>
+      <div class="lc-content">
+        <h4>BeanPostProcessor — Before Init</h4>
+        <p><code>postProcessBeforeInitialization()</code> is called — Spring applies pre-processing (like AOP proxies).</p>
+      </div>
+    </div>
+    <div class="lc-step">
+      <div class="lc-num orange">6</div>
+      <div class="lc-content">
+        <h4>@PostConstruct / afterPropertiesSet()</h4>
+        <p><strong>YOUR custom init code runs here.</strong> Use <code>@PostConstruct</code> — e.g., load config, connect to DB, warm up cache.</p>
+      </div>
+    </div>
+    <div class="lc-step">
+      <div class="lc-num orange">7</div>
+      <div class="lc-content">
+        <h4>BeanPostProcessor — After Init</h4>
+        <p><code>postProcessAfterInitialization()</code> is called — final processing before bean is ready.</p>
+      </div>
+    </div>
+    <div class="lc-step">
+      <div class="lc-num">8</div>
+      <div class="lc-content">
+        <h4>Bean is Ready — In Use ✅</h4>
+        <p>Bean is fully initialized and available in the application context. Your code can use it.</p>
+      </div>
+    </div>
+    <div class="lc-step">
+      <div class="lc-num red">9</div>
+      <div class="lc-content">
+        <h4>@PreDestroy / destroy()</h4>
+        <p><strong>YOUR custom cleanup code runs here.</strong> Use <code>@PreDestroy</code> — e.g., close DB connections, release resources, flush caches.</p>
+      </div>
+    </div>
+    <div class="lc-step">
+      <div class="lc-num red">10</div>
+      <div class="lc-content">
+        <h4>Bean Destroyed</h4>
+        <p>Container destroys the bean. Memory is freed. (Only for singleton beans on context close.)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="icon">🔧</span> @PostConstruct and @PreDestroy in Action</div>
+<pre>
+<ann>@Component</ann>
+<kw>public class</kw> <cls>DatabaseService</cls> {
+
+    <ann>@PostConstruct</ann>
+    <kw>public void</kw> <met>init</met>() {
+        <cmt>// Runs AFTER Spring injects all dependencies</cmt>
+        <cmt>// Perfect for: DB connection, cache loading, validation</cmt>
+        System.out.<met>println</met>(<str>"Connecting to DB..."</str>);
+    }
+
+    <kw>public void</kw> <met>doWork</met>() {
+        System.out.<met>println</met>(<str>"Doing work..."</str>);
+    }
+
+    <ann>@PreDestroy</ann>
+    <kw>public void</kw> <met>cleanup</met>() {
+        <cmt>// Runs BEFORE Spring destroys the bean</cmt>
+        <cmt>// Perfect for: closing connections, saving state</cmt>
+        System.out.<met>println</met>(<str>"Closing DB connection..."</str>);
+    }
+}
+</pre>
+    <div class="flow">
+      <div class="flow-step green">Instantiate</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step green">Inject Deps</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step orange">@PostConstruct</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step blue">In Use</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--red);color:var(--red);background:#2a1010">@PreDestroy</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--red);color:var(--red);background:#2a1010">Destroyed</div>
+    </div>
+  </div>
+
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq">
+      <div class="iq-q">Q1. Explain the Spring Bean Lifecycle.</div>
+      <div class="iq-a">Bean lifecycle: <strong>1) Instantiation</strong> (constructor called) → <strong>2) DI</strong> (dependencies injected) → <strong>3) Aware callbacks</strong> → <strong>4) BeanPostProcessor (before)</strong> → <strong>5) @PostConstruct</strong> (your init code) → <strong>6) BeanPostProcessor (after)</strong> → <strong>7) Bean in use</strong> → <strong>8) @PreDestroy</strong> (your cleanup) → <strong>9) Destroyed</strong>.</div>
+    </div>
+    <div class="iq">
+      <div class="iq-q">Q2. What is the difference between @PostConstruct and a constructor for initialization logic?</div>
+      <div class="iq-a">The <strong>constructor</strong> runs before dependencies are injected — so you can't use injected fields there. <code>@PostConstruct</code> runs <strong>after all dependencies are injected</strong>, making it safe to use autowired fields. Use <code>@PostConstruct</code> for initialization that depends on injected dependencies (like initializing a cache using a repository).</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 5. Bean Scopes ===== -->
+<div id="scope" class="section">
+  <div class="section-title">🔭 Bean Scopes</div>
+  <div class="section-subtitle">Scope defines how many instances of a bean Spring creates</div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💡</span> What is Bean Scope?</div>
+    <p>Bean scope tells Spring: <em>"How many copies of this bean should exist?"</em></p>
+    <div class="analogy">
+      <strong>🖨️ Printer Analogy:</strong> <strong>Singleton</strong> = one shared printer for the whole office. Everyone uses the same one. <strong>Prototype</strong> = each person gets their own personal printer every time they ask.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">1️⃣</span> Singleton <span class="tag green">DEFAULT</span></div>
+    <p><strong>One instance per Spring container</strong>. Spring creates it once and reuses it every time.</p>
+<pre>
+<ann>@Component</ann>
+<ann>@Scope("singleton")</ann>  <cmt>// default — no need to write this</cmt>
+<kw>public class</kw> <cls>ConfigService</cls> {
+    <cmt>// Only ONE object exists in entire app</cmt>
+}
+</pre>
+    <div class="tip"><strong>Use for:</strong> Stateless services, repositories, config services, DAOs. Most Spring beans are singleton.</div>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="icon">2️⃣</span> Prototype</div>
+    <p><strong>New instance every time</strong> the bean is requested from the container.</p>
+<pre>
+<ann>@Component</ann>
+<ann>@Scope("prototype")</ann>
+<kw>public class</kw> <cls>ShoppingCart</cls> {
+    <kw>private</kw> <cls>List</cls>&lt;<cls>Item</cls>&gt; items = <kw>new</kw> <cls>ArrayList</cls>&lt;&gt;();
+    <cmt>// Each user gets their OWN cart — new instance each time</cmt>
+}
+</pre>
+    <div class="warn">⚠️ Spring does <strong>NOT</strong> call <code>@PreDestroy</code> on prototype beans. You manage destruction yourself.</div>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="icon">🌐</span> Web Scopes (Spring MVC)</div>
+    <table>
+      <tr><th>Scope</th><th>Lifetime</th><th>Use For</th></tr>
+      <tr>
+        <td><span class="tag">request</span></td>
+        <td>One instance per HTTP request</td>
+        <td>Request-specific data like input validation state</td>
+      </tr>
+      <tr>
+        <td><span class="tag">session</span></td>
+        <td>One instance per HTTP session</td>
+        <td>User session data — logged-in user info, preferences</td>
+      </tr>
+      <tr>
+        <td><span class="tag">application</span></td>
+        <td>One instance per ServletContext</td>
+        <td>App-wide shared state (similar to singleton)</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq">
+      <div class="iq-q">Q1. What is the default scope of a Spring Bean? When would you use Prototype scope?</div>
+      <div class="iq-a">Default scope is <strong>Singleton</strong> — one instance for the entire container. Use <strong>Prototype</strong> when each caller needs a separate, independent instance — e.g., a shopping cart, a builder object, or any <strong>stateful</strong> bean where sharing would cause data corruption across threads/users.</div>
+    </div>
+    <div class="iq">
+      <div class="iq-q">Q2. Is a Singleton bean thread-safe in Spring?</div>
+      <div class="iq-a"><strong>No, not automatically.</strong> Spring's singleton means one instance per container — but multiple threads can access it simultaneously. If your singleton bean has mutable state (instance variables that change), it's <strong>NOT thread-safe</strong>. Solution: keep beans <strong>stateless</strong> (no instance variables that change), or use synchronization, or switch to Prototype scope.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 6. Core Annotations ===== -->
+<div id="annotations" class="section">
+  <div class="section-title">📌 Core Spring Annotations</div>
+  <div class="section-subtitle">The most important annotations — know each one cold for interviews</div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🔗</span> @Autowired</div>
+    <p>Tells Spring to <strong>automatically inject a dependency</strong>. Can be used on constructor, setter, or field.</p>
+<pre>
+<ann>@Service</ann>
+<kw>public class</kw> <cls>BookService</cls> {
+    <ann>@Autowired</ann>  <cmt>// Spring injects BookRepository automatically</cmt>
+    <kw>private</kw> <cls>BookRepository</cls> bookRepo;
+
+    <cmt>// In Spring Boot, @Autowired is optional on constructor if only 1 constructor</cmt>
+    <kw>public</kw> <cls>BookService</cls>(<cls>BookRepository</cls> bookRepo) {
+        <kw>this</kw>.bookRepo = bookRepo;
+    }
+}
+</pre>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="icon">🎯</span> @Qualifier</div>
+    <p>Specifies <strong>which bean to inject</strong> when multiple beans of the same type exist.</p>
+<pre>
+<cmt>// Two implementations of same interface</cmt>
+<ann>@Component("fastEngine")</ann>
+<kw>public class</kw> <cls>FastPaymentEngine</cls> <kw>implements</kw> <cls>PaymentEngine</cls> { }
+
+<ann>@Component("safeEngine")</ann>
+<kw>public class</kw> <cls>SafePaymentEngine</cls> <kw>implements</kw> <cls>PaymentEngine</cls> { }
+
+<ann>@Service</ann>
+<kw>public class</kw> <cls>PaymentService</cls> {
+    <ann>@Autowired</ann>
+    <ann>@Qualifier("safeEngine")</ann>
+    <kw>private</kw> <cls>PaymentEngine</cls> engine;
+}
+</pre>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="icon">⭐</span> @Primary</div>
+    <p>Marks a bean as the <strong>default choice</strong> when multiple beans of the same type exist and no <code>@Qualifier</code> is specified.</p>
+<pre>
+<ann>@Primary</ann>  <cmt>// This will be injected by default</cmt>
+<ann>@Component</ann>
+<kw>public class</kw> <cls>MySQLDatabase</cls> <kw>implements</kw> <cls>Database</cls> { }
+
+<ann>@Component</ann>
+<kw>public class</kw> <cls>MongoDatabase</cls> <kw>implements</kw> <cls>Database</cls> { }
+
+<cmt>// Without @Qualifier, MySQLDatabase is injected (it's @Primary)</cmt>
+<ann>@Autowired</ann>
+<kw>private</kw> <cls>Database</cls> database;
+</pre>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title"><span class="icon">🏷️</span> @Value</div>
+    <p>Injects values from <code>application.properties</code> or environment variables directly into fields.</p>
+<pre>
+<cmt># application.properties</cmt>
+app.name=MySpringApp
+app.timeout=30
+server.port=8080
+
+<cmt>// In your component</cmt>
+<ann>@Component</ann>
+<kw>public class</kw> <cls>AppConfig</cls> {
+    <ann>@Value("${app.name}")</ann>
+    <kw>private</kw> <cls>String</cls> appName;
+
+    <ann>@Value("${app.timeout:60}")</ann>  <cmt>// 60 is the DEFAULT value</cmt>
+    <kw>private int</kw> timeout;
+
+    <ann>@Value("${server.port}")</ann>
+    <kw>private int</kw> serverPort;
+}
+</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🔄</span> @Lazy</div>
+    <p>Bean is <strong>not created at startup</strong> — only when it's first requested. Useful for expensive beans.</p>
+<pre>
+<ann>@Component</ann>
+<ann>@Lazy</ann>
+<kw>public class</kw> <cls>HeavyReportGenerator</cls> {
+    <cmt>// Created only when someone first uses this bean, not at startup</cmt>
+}
+</pre>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="icon">🔧</span> @Profile</div>
+    <p>Bean is only created when a <strong>specific profile is active</strong>. Great for environment-specific configs.</p>
+<pre>
+<ann>@Component</ann>
+<ann>@Profile("dev")</ann>
+<kw>public class</kw> <cls>MockEmailSender</cls> <kw>implements</kw> <cls>EmailSender</cls> {
+    <cmt>// Only active in dev — just logs, doesn't send real emails</cmt>
+}
+
+<ann>@Component</ann>
+<ann>@Profile("prod")</ann>
+<kw>public class</kw> <cls>RealEmailSender</cls> <kw>implements</kw> <cls>EmailSender</cls> {
+    <cmt>// Only active in production</cmt>
+}
+<cmt># In application.properties:</cmt>
+<cmt># spring.profiles.active=dev</cmt>
+</pre>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="icon">⚙️</span> @Scope</div>
+<pre>
+<ann>@Component</ann>
+<ann>@Scope("prototype")</ann>
+<kw>public class</kw> <cls>RequestHandler</cls> {
+    <cmt>// New instance created every time this bean is requested</cmt>
+}
+</pre>
+  </div>
+
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq">
+      <div class="iq-q">Q1. What is the difference between @Primary and @Qualifier?</div>
+      <div class="iq-a"><code>@Primary</code> marks a bean as the <strong>default fallback</strong> when Spring can't decide between multiple beans — it's a global preference. <code>@Qualifier</code> is used at the <strong>injection point</strong> to explicitly name which bean you want. <code>@Qualifier</code> overrides <code>@Primary</code> — it's more specific.</div>
+    </div>
+    <div class="iq">
+      <div class="iq-q">Q2. What does @Value do? What happens if the property is missing?</div>
+      <div class="iq-a"><code>@Value</code> injects property values from <code>application.properties</code> or environment. If the key is missing and no default is provided — Spring throws <code>IllegalArgumentException</code> at startup. Prevent this by providing a default: <code>@Value("${key:defaultValue}")</code>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 7. Stereotype Annotations ===== -->
+<div id="stereo" class="section">
+  <div class="section-title">🏷️ Stereotype Annotations</div>
+  <div class="section-subtitle">@Component and its specialized children — used to mark Spring-managed beans</div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💡</span> What are Stereotypes?</div>
+    <p>Stereotype annotations mark a class as a <strong>Spring-managed bean</strong>. Spring scans for these during component scanning and registers them in the container.</p>
+    <div class="analogy">
+      <strong>🎭 Role Analogy:</strong> In a company, everyone is an "employee" (@Component). But they have roles: Developer (@Service), Database Admin (@Repository), Receptionist (@Controller). All are employees, but their roles tell you what they do.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🧱</span> @Component — The Base</div>
+    <p>The most generic stereotype. Use when your class doesn't fit Service, Repository, or Controller. All others are specializations of this.</p>
+<pre>
+<ann>@Component</ann>
+<kw>public class</kw> <cls>DateFormatter</cls> {
+    <kw>public</kw> <cls>String</cls> <met>format</met>(<cls>LocalDate</cls> date) {
+        <kw>return</kw> date.<met>toString</met>();
+    }
+}
+</pre>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="icon">⚙️</span> @Service — Business Logic Layer</div>
+    <p>Marks a class as belonging to the <strong>service/business layer</strong>. Functionally same as @Component but conveys intent.</p>
+<pre>
+<ann>@Service</ann>
+<kw>public class</kw> <cls>OrderService</cls> {
+    <kw>private final</kw> <cls>OrderRepository</cls> orderRepo;
+
+    <kw>public</kw> <cls>OrderService</cls>(<cls>OrderRepository</cls> orderRepo) {
+        <kw>this</kw>.orderRepo = orderRepo;
+    }
+
+    <kw>public</kw> <cls>Order</cls> <met>placeOrder</met>(<cls>OrderRequest</cls> req) {
+        <cmt>// Business logic here</cmt>
+        <kw>return</kw> orderRepo.<met>save</met>(<kw>new</kw> <cls>Order</cls>(req));
+    }
+}
+</pre>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="icon">🗄️</span> @Repository — Data Access Layer</div>
+    <p>Marks a class as a <strong>DAO (Data Access Object)</strong>. Extra benefit: Spring automatically translates database exceptions into Spring's <code>DataAccessException</code>.</p>
+<pre>
+<ann>@Repository</ann>
+<kw>public class</kw> <cls>UserDao</cls> {
+    <cmt>// Spring translates SQL/DB exceptions to DataAccessException</cmt>
+    <kw>public</kw> <cls>User</cls> <met>findById</met>(<cls>Long</cls> id) {
+        <cmt>// DB query here</cmt>
+    }
+}
+<cmt>// With Spring Data MongoDB/JPA — just extend the interface:</cmt>
+<ann>@Repository</ann>
+<kw>public interface</kw> <cls>UserRepository</cls> <kw>extends</kw> <cls>MongoRepository</cls>&lt;<cls>User</cls>, <cls>String</cls>&gt; { }
+</pre>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title"><span class="icon">🌐</span> @Controller & @RestController — Web Layer</div>
+<pre>
+<cmt>// @Controller — for MVC (returns view names)</cmt>
+<ann>@Controller</ann>
+<kw>public class</kw> <cls>HomeController</cls> {
+    <ann>@GetMapping("/")</ann>
+    <kw>public</kw> <cls>String</cls> <met>home</met>() {
+        <kw>return</kw> <str>"home"</str>; <cmt>// returns view template name</cmt>
+    }
+}
+
+<cmt>// @RestController = @Controller + @ResponseBody</cmt>
+<cmt>// Returns data (JSON/XML) directly, not a view</cmt>
+<ann>@RestController</ann>
+<ann>@RequestMapping("/api/users")</ann>
+<kw>public class</kw> <cls>UserController</cls> {
+
+    <ann>@GetMapping("/{id}")</ann>
+    <kw>public</kw> <cls>ResponseEntity</cls>&lt;<cls>User</cls>&gt; <met>getUser</met>(<ann>@PathVariable</ann> <cls>String</cls> id) {
+        <kw>return</kw> <cls>ResponseEntity</cls>.<met>ok</met>(userService.<met>findById</met>(id));
+    }
+
+    <ann>@PostMapping</ann>
+    <kw>public</kw> <cls>ResponseEntity</cls>&lt;<cls>User</cls>&gt; <met>createUser</met>(<ann>@RequestBody</ann> <cls>User</cls> user) {
+        <kw>return</kw> <cls>ResponseEntity</cls>.<met>status</met>(<val>201</val>).<met>body</met>(userService.<met>save</met>(user));
+    }
+
+    <ann>@DeleteMapping("/{id}")</ann>
+    <kw>public</kw> <cls>ResponseEntity</cls>&lt;<cls>Void</cls>&gt; <met>deleteUser</met>(<ann>@PathVariable</ann> <cls>String</cls> id) {
+        userService.<met>delete</met>(id);
+        <kw>return</kw> <cls>ResponseEntity</cls>.<met>noContent</met>().<met>build</met>();
+    }
+}
+</pre>
+  </div>
+
+  <h3>Quick Comparison Table</h3>
+  <table>
+    <tr><th>Annotation</th><th>Layer</th><th>Special Behavior</th></tr>
+    <tr><td><span class="tag">@Component</span></td><td>Any layer</td><td>Generic bean — no extra behavior</td></tr>
+    <tr><td><span class="tag green">@Service</span></td><td>Business/Service</td><td>No extra behavior — just intent clarity</td></tr>
+    <tr><td><span class="tag">@Repository</span></td><td>Data Access (DAO)</td><td>Auto exception translation to DataAccessException</td></tr>
+    <tr><td><span class="tag blue">@Controller</span></td><td>Web (MVC)</td><td>Returns view names (works with templates)</td></tr>
+    <tr><td><span class="tag purple">@RestController</span></td><td>Web (REST API)</td><td>= @Controller + @ResponseBody (returns JSON/XML)</td></tr>
+  </table>
+
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq">
+      <div class="iq-q">Q1. What is the difference between @Component, @Service, and @Repository?</div>
+      <div class="iq-a">All three register the class as a Spring bean via component scanning. Functionally, <strong>@Component</strong> is the generic form. <strong>@Service</strong> and <strong>@Repository</strong> are specializations that convey intent. The key difference: <strong>@Repository</strong> additionally enables <em>automatic exception translation</em> — database-specific exceptions are wrapped into Spring's <code>DataAccessException</code> hierarchy.</div>
+    </div>
+    <div class="iq">
+      <div class="iq-q">Q2. What is the difference between @Controller and @RestController?</div>
+      <div class="iq-a"><code>@Controller</code> is for Spring MVC — it returns <strong>view names</strong> (like JSP/Thymeleaf templates). <code>@RestController</code> = <code>@Controller + @ResponseBody</code> — every method automatically serializes the return value to <strong>JSON/XML</strong> and writes it directly to the HTTP response body. Use @RestController for REST APIs.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 8. Config & Boot ===== -->
+<div id="config" class="section">
+  <div class="section-title">⚙️ Configuration & Spring Boot</div>
+  <div class="section-subtitle">@Configuration, @Bean, @SpringBootApplication, and auto-configuration</div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🔧</span> @Configuration & @Bean</div>
+    <p><code>@Configuration</code> marks a class as a source of bean definitions. <code>@Bean</code> on a method means "the return value of this method is a Spring bean."</p>
+<pre>
+<ann>@Configuration</ann>
+<kw>public class</kw> <cls>AppConfig</cls> {
+
+    <ann>@Bean</ann>  <cmt>// This method's return value becomes a Spring bean</cmt>
+    <kw>public</kw> <cls>RestTemplate</cls> <met>restTemplate</met>() {
+        <kw>return new</kw> <cls>RestTemplate</cls>();
+    }
+
+    <ann>@Bean</ann>
+    <ann>@Primary</ann>
+    <kw>public</kw> <cls>ObjectMapper</cls> <met>objectMapper</met>() {
+        <cls>ObjectMapper</cls> mapper = <kw>new</kw> <cls>ObjectMapper</cls>();
+        mapper.<met>configure</met>(<cls>SerializationFeature</cls>.<val>WRITE_DATES_AS_TIMESTAMPS</val>, <kw>false</kw>);
+        <kw>return</kw> mapper;
+    }
+
+    <ann>@Bean</ann>
+    <kw>public</kw> <cls>PasswordEncoder</cls> <met>passwordEncoder</met>() {
+        <kw>return new</kw> <cls>BCryptPasswordEncoder</cls>();
+    }
+}
+</pre>
+    <div class="tip"><strong>Why @Bean vs @Component?</strong> Use <code>@Bean</code> inside <code>@Configuration</code> when you need to configure a <strong>third-party class</strong> (like RestTemplate) that you can't annotate directly. Use <code>@Component</code> for <strong>your own classes</strong>.</div>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="icon">🚀</span> @SpringBootApplication</div>
+    <p>This is actually <strong>3 annotations in one</strong>:</p>
+<pre>
+<cmt>// @SpringBootApplication =</cmt>
+<cmt>//   @Configuration + @EnableAutoConfiguration + @ComponentScan</cmt>
+
+<ann>@SpringBootApplication</ann>
+<kw>public class</kw> <cls>MyApp</cls> {
+    <kw>public static void</kw> <met>main</met>(<cls>String</cls>[] args) {
+        <cls>SpringApplication</cls>.<met>run</met>(<cls>MyApp</cls>.<kw>class</kw>, args);
+    }
+}
+</pre>
+    <table>
+      <tr><th>Annotation</th><th>What it does</th></tr>
+      <tr><td><code>@Configuration</code></td><td>This class is a source of bean definitions</td></tr>
+      <tr><td><code>@EnableAutoConfiguration</code></td><td>Spring Boot auto-configures beans based on classpath (e.g., if MongoDB jar is present, configure MongoDB)</td></tr>
+      <tr><td><code>@ComponentScan</code></td><td>Scan this package and subpackages for @Component, @Service, @Repository, @Controller beans</td></tr>
+    </table>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="icon">📡</span> Web MVC Annotations</div>
+<pre>
+<ann>@RestController</ann>
+<ann>@RequestMapping("/api/products")</ann>
+<kw>public class</kw> <cls>ProductController</cls> {
+
+    <ann>@GetMapping</ann>               <cmt>// GET /api/products</cmt>
+    <ann>@PostMapping</ann>              <cmt>// POST /api/products</cmt>
+    <ann>@PutMapping("/{id}")</ann>     <cmt>// PUT /api/products/{id}</cmt>
+    <ann>@DeleteMapping("/{id}")</ann>  <cmt>// DELETE /api/products/{id}</cmt>
+    <ann>@PatchMapping("/{id}")</ann>   <cmt>// PATCH /api/products/{id}</cmt>
+
+    <kw>public</kw> <cls>Product</cls> <met>getProduct</met>(
+        <ann>@PathVariable</ann> <cls>String</cls> id,         <cmt>// from URL: /api/products/123</cmt>
+        <ann>@RequestParam</ann> <cls>String</cls> category,    <cmt>// from URL: ?category=electronics</cmt>
+        <ann>@RequestBody</ann> <cls>ProductDto</cls> dto,      <cmt>// from HTTP request body (JSON)</cmt>
+        <ann>@RequestHeader</ann> <cls>String</cls> authToken   <cmt>// from HTTP header</cmt>
+    ) { ... }
+}
+</pre>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title"><span class="icon">⚡</span> @Transactional</div>
+    <p>Wraps a method in a <strong>database transaction</strong>. If anything fails, the transaction is rolled back automatically.</p>
+<pre>
+<ann>@Service</ann>
+<kw>public class</kw> <cls>TransferService</cls> {
+
+    <ann>@Transactional</ann>  <cmt>// All DB ops in this method are atomic</cmt>
+    <kw>public void</kw> <met>transferMoney</met>(<cls>String</cls> from, <cls>String</cls> to, <kw>double</kw> amount) {
+        accountRepo.<met>debit</met>(from, amount);    <cmt>// If this succeeds...</cmt>
+        accountRepo.<met>credit</met>(to, amount);    <cmt>// ...but this fails → both are rolled back</cmt>
+    }
+}
+</pre>
+    <div class="tip"><strong>Key point:</strong> By default, <code>@Transactional</code> rolls back on <strong>RuntimeException</strong> only. For checked exceptions, use <code>@Transactional(rollbackFor = Exception.class)</code>.</div>
+  </div>
+
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq">
+      <div class="iq-q">Q1. What does @SpringBootApplication do internally?</div>
+      <div class="iq-a">It combines three annotations: <strong>@Configuration</strong> (class is a bean source), <strong>@EnableAutoConfiguration</strong> (Spring Boot auto-configures beans based on classpath — e.g., if spring-data-mongodb is on classpath, MongoDB is auto-configured), and <strong>@ComponentScan</strong> (scans the current package and subpackages for Spring-managed components).</div>
+    </div>
+    <div class="iq">
+      <div class="iq-q">Q2. What is the difference between @Bean and @Component?</div>
+      <div class="iq-a">Both register beans, but differently. <code>@Component</code> is placed on <strong>your own class</strong> — Spring finds it via component scanning. <code>@Bean</code> is placed on a <strong>method inside @Configuration</strong> — you write the creation code. Use <code>@Bean</code> for <strong>third-party classes</strong> you can't modify (like RestTemplate, ObjectMapper, PasswordEncoder).</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 9. Spring Data MongoDB ===== -->
+<div id="mongo" class="section">
+  <div class="section-title">🍃 Spring Data MongoDB</div>
+  <div class="section-subtitle">Work with MongoDB using Spring — no boilerplate, just clean Java</div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💡</span> What is Spring Data MongoDB?</div>
+    <p>Spring Data MongoDB lets you interact with MongoDB using Java objects — no manual query writing for basic CRUD. It auto-generates queries from method names.</p>
+    <div class="analogy">
+      <strong>🔍 Analogy:</strong> Instead of writing MongoDB queries yourself (like a translator), Spring Data MongoDB reads your method name in plain English (like <code>findByNameAndAge</code>) and writes the MongoDB query for you. It's like having a personal translator.
+    </div>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="icon">📋</span> Setup & Dependencies</div>
+<pre>
+<cmt>&lt;!-- pom.xml --&gt;</cmt>
+<str>&lt;dependency&gt;</str>
+    <str>&lt;groupId&gt;</str>org.springframework.boot<str>&lt;/groupId&gt;</str>
+    <str>&lt;artifactId&gt;</str>spring-boot-starter-data-mongodb<str>&lt;/artifactId&gt;</str>
+<str>&lt;/dependency&gt;</str>
+
+<cmt># application.properties</cmt>
+spring.data.mongodb.uri=mongodb://localhost:27017/mydb
+<cmt># OR separately:</cmt>
+spring.data.mongodb.host=localhost
+spring.data.mongodb.port=<val>27017</val>
+spring.data.mongodb.database=mydb
+</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📄</span> Document (Entity) Class</div>
+<pre>
+<ann>@Document(collection = "users")</ann>  <cmt>// maps to MongoDB collection "users"</cmt>
+<kw>public class</kw> <cls>User</cls> {
+
+    <ann>@Id</ann>  <cmt>// maps to MongoDB's _id field</cmt>
+    <kw>private</kw> <cls>String</cls> id;
+
+    <ann>@Field("full_name")</ann>  <cmt>// stored as "full_name" in MongoDB</cmt>
+    <kw>private</kw> <cls>String</cls> name;
+
+    <ann>@Indexed</ann>  <cmt>// creates an index on this field</cmt>
+    <kw>private</kw> <cls>String</cls> email;
+
+    <ann>@Indexed(unique = true)</ann>
+    <kw>private</kw> <cls>String</cls> username;
+
+    <kw>private int</kw> age;
+    <kw>private</kw> <cls>String</cls> department;
+
+    <cmt>// getters, setters, constructors...</cmt>
+}
+</pre>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="icon">🗄️</span> MongoRepository — Auto-generated Queries</div>
+<pre>
+<ann>@Repository</ann>
+<kw>public interface</kw> <cls>UserRepository</cls> <kw>extends</kw> <cls>MongoRepository</cls>&lt;<cls>User</cls>, <cls>String</cls>&gt; {
+    <cmt>// Spring auto-generates queries from method names!</cmt>
+
+    <cls>List</cls>&lt;<cls>User</cls>&gt; <met>findByName</met>(<cls>String</cls> name);
+    <cls>List</cls>&lt;<cls>User</cls>&gt; <met>findByAgeGreaterThan</met>(<kw>int</kw> age);
+    <cls>List</cls>&lt;<cls>User</cls>&gt; <met>findByDepartmentAndAge</met>(<cls>String</cls> dept, <kw>int</kw> age);
+    <cls>Optional</cls>&lt;<cls>User</cls>&gt; <met>findByEmail</met>(<cls>String</cls> email);
+    <kw>boolean</kw> <met>existsByEmail</met>(<cls>String</cls> email);
+    <kw>long</kw> <met>countByDepartment</met>(<cls>String</cls> department);
+    <kw>void</kw> <met>deleteByEmail</met>(<cls>String</cls> email);
+    <cls>List</cls>&lt;<cls>User</cls>&gt; <met>findByNameContainingIgnoreCase</met>(<cls>String</cls> name);
+}
+<cmt>// MongoRepository already gives you (no code needed!):</cmt>
+<cmt>// save(), findById(), findAll(), deleteById(), count(), existsById()</cmt>
+</pre>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title"><span class="icon">🔍</span> @Query — Custom MongoDB Queries</div>
+<pre>
+<ann>@Repository</ann>
+<kw>public interface</kw> <cls>UserRepository</cls> <kw>extends</kw> <cls>MongoRepository</cls>&lt;<cls>User</cls>, <cls>String</cls>&gt; {
+
+    <cmt>// ?0 = first param, ?1 = second param</cmt>
+    <ann>@Query("{ 'department' : ?0, 'age' : { $gte: ?1 } }")</ann>
+    <cls>List</cls>&lt;<cls>User</cls>&gt; <met>findByDeptAndMinAge</met>(<cls>String</cls> dept, <kw>int</kw> minAge);
+
+    <cmt>// Projection — return only name and email fields</cmt>
+    <ann>@Query(value = "{ 'department' : ?0 }", fields = "{ 'name' : 1, 'email' : 1 }")</ann>
+    <cls>List</cls>&lt;<cls>User</cls>&gt; <met>findNameEmailByDept</met>(<cls>String</cls> dept);
+}
+</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">⚡</span> MongoTemplate — For Complex Queries</div>
+<pre>
+<ann>@Service</ann>
+<kw>public class</kw> <cls>UserService</cls> {
+
+    <ann>@Autowired</ann>
+    <kw>private</kw> <cls>MongoTemplate</cls> mongoTemplate;
+
+    <kw>public</kw> <cls>List</cls>&lt;<cls>User</cls>&gt; <met>searchUsers</met>(<cls>String</cls> dept, <kw>int</kw> minAge) {
+        <cls>Query</cls> query = <kw>new</kw> <cls>Query</cls>();
+        query.<met>addCriteria</met>(
+            <cls>Criteria</cls>.<met>where</met>(<str>"department"</str>).<met>is</met>(dept)
+                   .<met>and</met>(<str>"age"</str>).<met>gte</met>(minAge)
+        );
+        query.<met>with</met>(<cls>Sort</cls>.<met>by</met>(<cls>Sort</cls>.<cls>Direction</cls>.ASC, <str>"name"</str>));
+        query.<met>limit</met>(<val>10</val>);
+        <kw>return</kw> mongoTemplate.<met>find</met>(query, <cls>User</cls>.<kw>class</kw>);
+    }
+
+    <kw>public void</kw> <met>updateDepartment</met>(<cls>String</cls> userId, <cls>String</cls> newDept) {
+        <cls>Query</cls> query = <cls>Query</cls>.<met>query</met>(<cls>Criteria</cls>.<met>where</met>(<str>"id"</str>).<met>is</met>(userId));
+        <cls>Update</cls> update = <kw>new</kw> <cls>Update</cls>().<met>set</met>(<str>"department"</str>, newDept);
+        mongoTemplate.<met>updateFirst</met>(query, update, <cls>User</cls>.<kw>class</kw>);
+    }
+}
+</pre>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="icon">📊</span> Aggregation Pipeline</div>
+<pre>
+<kw>public</kw> <cls>List</cls>&lt;<cls>Document</cls>&gt; <met>getAvgAgeByDept</met>() {
+    <cls>Aggregation</cls> agg = <cls>Aggregation</cls>.<met>newAggregation</met>(
+        <cls>Aggregation</cls>.<met>group</met>(<str>"department"</str>)
+            .<met>avg</met>(<str>"age"</str>).<met>as</met>(<str>"avgAge"</str>)
+            .<met>count</met>().<met>as</met>(<str>"totalUsers"</str>),
+        <cls>Aggregation</cls>.<met>sort</met>(<cls>Sort</cls>.<met>by</met>(<cls>Sort</cls>.<cls>Direction</cls>.DESC, <str>"avgAge"</str>))
+    );
+
+    <cls>AggregationResults</cls>&lt;<cls>Document</cls>&gt; result =
+        mongoTemplate.<met>aggregate</met>(agg, <str>"users"</str>, <cls>Document</cls>.<kw>class</kw>);
+    <kw>return</kw> result.<met>getMappedResults</met>();
+}
+</pre>
+  </div>
+
+  <h3>Key Annotations Summary</h3>
+  <table>
+    <tr><th>Annotation</th><th>Used On</th><th>Purpose</th></tr>
+    <tr><td><span class="tag green">@Document</span></td><td>Class</td><td>Maps class to a MongoDB collection</td></tr>
+    <tr><td><span class="tag">@Id</span></td><td>Field</td><td>Maps to MongoDB _id field</td></tr>
+    <tr><td><span class="tag blue">@Field</span></td><td>Field</td><td>Custom field name in MongoDB document</td></tr>
+    <tr><td><span class="tag purple">@Indexed</span></td><td>Field</td><td>Create a MongoDB index on this field</td></tr>
+    <tr><td><span class="tag">@Query</span></td><td>Method</td><td>Custom MongoDB query string</td></tr>
+    <tr><td><span class="tag green">@Transient</span></td><td>Field</td><td>Field not persisted to MongoDB</td></tr>
+    <tr><td><span class="tag blue">@DBRef</span></td><td>Field</td><td>Reference to another MongoDB document</td></tr>
+  </table>
+
+  <div class="iq-box">
+    <div class="iq-title">TOP INTERVIEW QUESTIONS</div>
+    <div class="iq">
+      <div class="iq-q">Q1. What is the difference between MongoRepository and MongoTemplate?</div>
+      <div class="iq-a"><strong>MongoRepository</strong> is high-level — you just define method names and Spring auto-generates queries. Great for simple CRUD and common queries. <strong>MongoTemplate</strong> is low-level — gives you full control using <code>Criteria</code>, <code>Query</code>, <code>Update</code> objects. Use MongoTemplate for <strong>complex queries, aggregations, bulk updates, and dynamic queries</strong> that MongoRepository can't express in a method name.</div>
+    </div>
+    <div class="iq">
+      <div class="iq-q">Q2. How does Spring Data MongoDB generate queries from method names?</div>
+      <div class="iq-a">Spring parses the method name at startup using keywords: <strong>findBy, countBy, deleteBy, existsBy</strong> as prefixes, followed by field names and conditions like <strong>And, Or, GreaterThan, LessThan, Like, Between, In, OrderBy</strong>. For example, <code>findByAgeGreaterThanAndDepartment(int age, String dept)</code> generates: <code>{"age": {"$gt": age}, "department": dept}</code>. If a method name can't express the query, use <code>@Query</code>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 10. Cheatsheet ===== -->
+<div id="cheatsheet" class="section">
+  <div class="section-title">📋 Quick Reference Cheatsheet</div>
+  <div class="section-subtitle">Everything at a glance — perfect for last-minute revision</div>
+
+  <h3>All Key Annotations</h3>
+  <table>
+    <tr><th>Annotation</th><th>Category</th><th>One-liner</th></tr>
+    <tr><td><span class="tag green">@Component</span></td><td>Stereotype</td><td>Generic Spring-managed bean</td></tr>
+    <tr><td><span class="tag green">@Service</span></td><td>Stereotype</td><td>Business logic bean</td></tr>
+    <tr><td><span class="tag green">@Repository</span></td><td>Stereotype</td><td>DAO bean + exception translation</td></tr>
+    <tr><td><span class="tag green">@Controller</span></td><td>Stereotype</td><td>MVC controller — returns views</td></tr>
+    <tr><td><span class="tag green">@RestController</span></td><td>Stereotype</td><td>REST API — returns JSON/XML</td></tr>
+    <tr><td><span class="tag blue">@Autowired</span></td><td>DI</td><td>Auto-inject dependency</td></tr>
+    <tr><td><span class="tag blue">@Qualifier</span></td><td>DI</td><td>Specify which bean to inject by name</td></tr>
+    <tr><td><span class="tag blue">@Primary</span></td><td>DI</td><td>Default bean when multiple exist</td></tr>
+    <tr><td><span class="tag blue">@Value</span></td><td>Config</td><td>Inject value from properties file</td></tr>
+    <tr><td><span class="tag">@Configuration</span></td><td>Config</td><td>Class is a source of bean definitions</td></tr>
+    <tr><td><span class="tag">@Bean</span></td><td>Config</td><td>Method returns a Spring bean</td></tr>
+    <tr><td><span class="tag">@Scope</span></td><td>Config</td><td>Set bean scope (singleton/prototype)</td></tr>
+    <tr><td><span class="tag">@Lazy</span></td><td>Config</td><td>Initialize bean on first use, not at startup</td></tr>
+    <tr><td><span class="tag">@Profile</span></td><td>Config</td><td>Active only on specific environment profiles</td></tr>
+    <tr><td><span class="tag purple">@PostConstruct</span></td><td>Lifecycle</td><td>Runs after DI completes (init logic)</td></tr>
+    <tr><td><span class="tag purple">@PreDestroy</span></td><td>Lifecycle</td><td>Runs before bean is destroyed (cleanup)</td></tr>
+    <tr><td><span class="tag">@SpringBootApplication</span></td><td>Boot</td><td>= @Configuration + @EnableAutoConfig + @ComponentScan</td></tr>
+    <tr><td><span class="tag">@Transactional</span></td><td>Data</td><td>Wrap method in DB transaction</td></tr>
+    <tr><td><span class="tag">@RequestMapping</span></td><td>Web</td><td>Map URL to controller class/method</td></tr>
+    <tr><td><span class="tag">@GetMapping</span></td><td>Web</td><td>Handle GET requests</td></tr>
+    <tr><td><span class="tag">@PostMapping</span></td><td>Web</td><td>Handle POST requests</td></tr>
+    <tr><td><span class="tag">@PathVariable</span></td><td>Web</td><td>Extract value from URL path</td></tr>
+    <tr><td><span class="tag">@RequestParam</span></td><td>Web</td><td>Extract query parameter from URL</td></tr>
+    <tr><td><span class="tag">@RequestBody</span></td><td>Web</td><td>Deserialize request body (JSON → Object)</td></tr>
+    <tr><td><span class="tag green">@Document</span></td><td>MongoDB</td><td>Map class to MongoDB collection</td></tr>
+    <tr><td><span class="tag green">@Id</span></td><td>MongoDB</td><td>Map field to MongoDB _id</td></tr>
+    <tr><td><span class="tag green">@Field</span></td><td>MongoDB</td><td>Custom MongoDB field name</td></tr>
+    <tr><td><span class="tag green">@Indexed</span></td><td>MongoDB</td><td>Create MongoDB index</td></tr>
+    <tr><td><span class="tag green">@Query</span></td><td>MongoDB</td><td>Custom MongoDB query on repository method</td></tr>
+  </table>
+
+  <h3>Bean Lifecycle — 30 Second Summary</h3>
+  <div class="flow" style="flex-direction:column;align-items:flex-start;gap:6px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="flow-step green" style="min-width:160px">1. Load Definition</div>
+      <span style="color:var(--text-muted);font-size:12px">Scan @Component, @Bean etc.</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="flow-step green" style="min-width:160px">2. Instantiate</div>
+      <span style="color:var(--text-muted);font-size:12px">Constructor called</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="flow-step blue" style="min-width:160px">3. Inject Dependencies</div>
+      <span style="color:var(--text-muted);font-size:12px">@Autowired fields/constructors set</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="flow-step orange" style="min-width:160px">4. @PostConstruct</div>
+      <span style="color:var(--text-muted);font-size:12px">Your init logic runs here</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="flow-step" style="min-width:160px">5. Bean In Use ✅</div>
+      <span style="color:var(--text-muted);font-size:12px">Application running</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="flow-step" style="border-color:var(--red);color:var(--red);background:#2a1010;min-width:160px">6. @PreDestroy</div>
+      <span style="color:var(--text-muted);font-size:12px">Your cleanup logic runs here</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="flow-step" style="border-color:var(--red);color:var(--red);background:#2a1010;min-width:160px">7. Destroyed</div>
+      <span style="color:var(--text-muted);font-size:12px">Context closed, bean removed</span>
+    </div>
+  </div>
+
+  <h3>IoC & DI — One-Line Differences</h3>
+  <table>
+    <tr><th>Concept</th><th>Simple Definition</th></tr>
+    <tr><td><strong>IoC</strong></td><td>"Don't create objects yourself — let Spring do it"</td></tr>
+    <tr><td><strong>DI</strong></td><td>"Spring gives (injects) the objects your class needs"</td></tr>
+    <tr><td><strong>IoC Container</strong></td><td>The Spring engine that manages all beans</td></tr>
+    <tr><td><strong>ApplicationContext</strong></td><td>The smart IoC container with extra features</td></tr>
+    <tr><td><strong>Bean</strong></td><td>Any Java object managed by the Spring container</td></tr>
+    <tr><td><strong>@Autowired</strong></td><td>Ask Spring to inject a dependency here</td></tr>
+    <tr><td><strong>Singleton</strong></td><td>One shared instance for the whole app (default)</td></tr>
+    <tr><td><strong>Prototype</strong></td><td>New instance every time you ask</td></tr>
+  </table>
+
+  <div class="card" style="margin-top:24px">
+    <div class="card-title"><span class="icon">🎯</span> Top 5 Things Interviewers Always Ask</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+      <div style="padding:10px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--green);font-size:13px">
+        <strong style="color:var(--green)">1.</strong> What is IoC? How is DI related to IoC? <span style="color:var(--text-muted)">(DI is how IoC is implemented)</span>
+      </div>
+      <div style="padding:10px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--blue);font-size:13px">
+        <strong style="color:var(--blue)">2.</strong> Types of DI and which you prefer? <span style="color:var(--text-muted)">(Constructor injection — always say why)</span>
+      </div>
+      <div style="padding:10px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--orange);font-size:13px">
+        <strong style="color:var(--orange)">3.</strong> Bean Lifecycle — especially @PostConstruct vs constructor <span style="color:var(--text-muted)">(DI runs before @PostConstruct)</span>
+      </div>
+      <div style="padding:10px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--purple);font-size:13px">
+        <strong style="color:var(--purple)">4.</strong> @Component vs @Service vs @Repository <span style="color:var(--text-muted)">(@Repository adds exception translation)</span>
+      </div>
+      <div style="padding:10px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--red);font-size:13px">
+        <strong style="color:var(--red)">5.</strong> Singleton scope — is it thread-safe? <span style="color:var(--text-muted)">(NO — keep beans stateless!)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

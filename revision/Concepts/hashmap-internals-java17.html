@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HashMap Internals — Java 17</title>
+<style>
+:root {
+  --bg:#1e1e1e; --panel-bg:#252526; --border:#3e3e42;
+  --text:#d4d4d4; --dim:#858585;
+  --accent:#007acc; --active-line:#37373d;
+  --green:#4ec9b0; --yellow:#dcdcaa; --orange:#ce9178;
+  --purple:#c586c0; --blue:#569cd6; --lt-blue:#9cdcfe;
+  --red:#f44747; --ptr2:#50fa7b;
+  --mono:'Consolas','Monaco','Courier New',monospace;
+  --ui:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--ui);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:13px}
+
+/* HEADER */
+header{padding:8px 14px;background:var(--panel-bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap;z-index:10;flex-shrink:0}
+.title{font-weight:700;font-size:1rem;color:var(--yellow);white-space:nowrap}
+.badge{background:var(--accent);color:#fff;font-size:0.68rem;padding:2px 7px;border-radius:10px;font-weight:700;flex-shrink:0}
+.op-wrap{display:flex;gap:5px;align-items:center;flex-wrap:wrap;flex:1;min-width:0}
+.op-label{font-size:0.75rem;color:var(--dim);white-space:nowrap}
+.op-btn{background:var(--border);color:var(--dim);font-size:0.72rem;padding:3px 8px;border-radius:3px;cursor:pointer;border:1px solid transparent;font-family:var(--mono);white-space:nowrap;transition:all .2s}
+.op-btn:hover{color:var(--text)}
+.op-btn.active{border-color:var(--accent);color:var(--lt-blue);background:rgba(0,122,204,.18)}
+.op-btn.done{color:var(--green);border-color:rgba(78,201,176,.4);background:rgba(78,201,176,.08)}
+.controls{display:flex;gap:6px;align-items:center;margin-left:auto;flex-shrink:0}
+button{background:var(--accent);color:#fff;border:none;padding:5px 13px;border-radius:4px;cursor:pointer;font-weight:600;font-size:0.8rem;transition:filter .15s;white-space:nowrap}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.speed-wrap{display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--dim)}
+input[type=range]{cursor:pointer;width:70px;accent-color:var(--accent)}
+.step-ctr{font-size:0.75rem;color:var(--dim);min-width:70px;text-align:right;white-space:nowrap}
+
+/* MAIN LAYOUT */
+main{flex:1;display:grid;grid-template-columns:390px 1fr 255px;overflow:hidden;min-height:0}
+
+/* CODE PANEL */
+.code-panel{display:flex;flex-direction:column;border-right:1px solid var(--border);overflow:hidden}
+.panel-hdr{padding:7px 12px;background:var(--panel-bg);border-bottom:1px solid var(--border);font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--dim);flex-shrink:0}
+.code-scroll{overflow-y:auto;flex:1;min-height:0}
+.code-line{display:flex;align-items:stretch;font-family:var(--mono);font-size:12.5px;line-height:1.65;border-left:3px solid transparent;min-width:max-content}
+.code-line.active{background:var(--active-line);border-left-color:var(--accent)}
+.gutter{width:30px;text-align:right;padding-right:8px;color:var(--dim);user-select:none;font-size:11px;padding-top:1px;flex-shrink:0;line-height:1.65}
+.code-text{padding-left:10px;padding-right:16px;white-space:pre;color:var(--text)}
+.kw{color:var(--blue)} .tp{color:var(--green)} .vr{color:var(--lt-blue)}
+.nm{color:#b5cea8} .cm{color:#6a9955;font-style:italic}
+.ct{color:var(--purple)} .fn{color:var(--yellow)} .st{color:var(--orange)}
+
+/* VIZ PANEL */
+.viz-panel{display:flex;flex-direction:column;overflow:hidden}
+.status-bar{padding:9px 14px;background:#1a1a1a;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:0.8rem;color:var(--green);min-height:42px;display:flex;align-items:center;flex-shrink:0}
+.viz-body{flex:1;overflow-y:auto;padding:14px;display:flex;gap:14px;min-height:0}
+
+/* Hash panel */
+.hash-panel{background:var(--panel-bg);border:1px solid var(--border);border-radius:6px;padding:12px;min-width:200px;flex-shrink:0;align-self:flex-start}
+.hash-panel h4{color:var(--yellow);font-size:0.72rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;font-family:var(--mono)}
+.hrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;font-family:var(--mono);font-size:11.5px}
+.hlabel{color:var(--dim)}
+.hval{color:var(--lt-blue);font-weight:700;background:rgba(0,0,0,.3);padding:1px 6px;border-radius:3px;min-width:42px;text-align:right}
+.hval.hl{color:var(--orange)}
+.hval.ok{color:var(--green)}
+.hval.idle{color:var(--dim)}
+.hdivider{border:none;border-top:1px solid var(--border);margin:7px 0}
+.hval-big{font-size:1.1rem;color:var(--ptr2);background:rgba(80,250,123,.1);border:1px solid rgba(80,250,123,.3);padding:3px 8px;border-radius:4px;text-align:center;width:100%;display:block;font-family:var(--mono);font-weight:700;margin-top:4px}
+
+/* Bucket table */
+.bucket-area{flex:1;min-width:0}
+.bucket-area h4{color:var(--yellow);font-size:0.72rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;font-family:var(--mono)}
+.bucket-row{display:flex;align-items:center;gap:0;margin-bottom:2px;border-radius:4px;transition:background .3s;padding:1px 2px}
+.bucket-row.active-bucket{background:rgba(0,122,204,.1)}
+.bidx{width:34px;height:30px;background:#2a2a2a;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--dim);border-radius:3px 0 0 3px;flex-shrink:0;transition:all .3s}
+.bidx.active{border-color:var(--accent);color:var(--accent);background:rgba(0,122,204,.2)}
+.chain{display:flex;align-items:center;flex-wrap:nowrap;overflow:visible}
+.arr{color:var(--dim);font-family:var(--mono);font-size:0.85rem;padding:0 3px;flex-shrink:0}
+.null-lbl{color:var(--dim);font-family:var(--mono);font-size:11px;padding:0 4px;opacity:.6}
+.node-box{display:flex;height:30px;border:1.5px solid var(--accent);border-radius:3px;overflow:hidden;flex-shrink:0;transition:border-color .35s,background .35s}
+.node-box.nn{border-color:var(--ptr2);background:rgba(80,250,123,.14)}
+.node-box.an{border-color:var(--orange);background:rgba(206,145,120,.16)}
+.node-box.un{border-color:var(--yellow);background:rgba(220,220,170,.15)}
+.nkey{background:rgba(0,122,204,.18);padding:0 6px;display:flex;align-items:center;font-family:var(--mono);font-size:11px;color:var(--lt-blue);font-weight:700;border-right:1px solid var(--border);flex-shrink:0}
+.nval{padding:0 6px;display:flex;align-items:center;font-family:var(--mono);font-size:11px;color:var(--orange)}
+
+/* VARS PANEL */
+.vars-panel{display:flex;flex-direction:column;overflow-y:auto;padding:10px;gap:9px;border-left:1px solid var(--border)}
+.mem-sec{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:6px;padding:10px 11px;position:relative}
+.mem-lbl{position:absolute;top:-9px;left:8px;background:var(--bg);padding:0 5px;font-size:0.68rem;font-weight:700;color:var(--dim);letter-spacing:.4px;text-transform:uppercase}
+.vrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px}
+.vrow:last-child{margin-bottom:0}
+.vname{font-family:var(--mono);font-size:11px;color:var(--lt-blue)}
+.vval{font-family:var(--mono);font-size:11px;color:var(--orange);font-weight:700;background:rgba(0,0,0,.35);padding:1px 6px;border-radius:3px;min-width:48px;text-align:right}
+@keyframes flash{0%,100%{background:rgba(0,0,0,.35)}50%{background:rgba(0,122,204,.38)}}
+.vval.chg{animation:flash .45s ease}
+.const-box{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:6px;padding:9px 11px}
+.const-box h5{font-size:0.68rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px}
+.crow{display:flex;justify-content:space-between;margin-bottom:4px;font-family:var(--mono);font-size:10.5px}
+.crow:last-child{margin-bottom:0}
+.cname{color:var(--purple)}
+.cval{color:#b5cea8}
+.legend{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:6px;padding:9px 11px}
+.legend h5{font-size:0.68rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px}
+.lrow{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:11px}
+.lrow:last-child{margin-bottom:0}
+.lbox{width:14px;height:14px;border-radius:2px;flex-shrink:0;border:1.5px solid}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="title">HashMap&lt;K,V&gt;</span>
+  <span class="badge">Java 17</span>
+  <div class="op-wrap">
+    <span class="op-label">Operations:</span>
+    <div id="opBtns"></div>
+  </div>
+  <div class="controls">
+    <button id="btnPrev" onclick="prevStep()">◀ Prev</button>
+    <button id="btnPlay" onclick="togglePlay()">▶ Play</button>
+    <button id="btnNext" onclick="nextStep()">Next ▶</button>
+    <div class="speed-wrap">Speed <input type="range" id="speed" min="1" max="100" value="40"></div>
+  </div>
+  <span class="step-ctr" id="stepCtr">Step 1 / 1</span>
+</header>
+
+<main>
+  <!-- CODE PANEL -->
+  <div class="code-panel">
+    <div class="panel-hdr">HashMap.java — OpenJDK 17</div>
+    <div class="code-scroll" id="codeScroll"></div>
+  </div>
+
+  <!-- VIZ PANEL -->
+  <div class="viz-panel">
+    <div class="status-bar" id="statusBar">→ Select an operation or press Play</div>
+    <div class="viz-body">
+      <div class="hash-panel">
+        <h4>🔑 Hash Computation</h4>
+        <div class="hrow"><span class="hlabel">key</span><span class="hval idle" id="hKey">—</span></div>
+        <div class="hrow"><span class="hlabel">hashCode()</span><span class="hval idle" id="hCode">—</span></div>
+        <div class="hrow"><span class="hlabel">h &gt;&gt;&gt; 16</span><span class="hval idle" id="hShift">—</span></div>
+        <div class="hrow"><span class="hlabel">h ^ (h&gt;&gt;&gt;16)</span><span class="hval idle" id="hHash">—</span></div>
+        <hr class="hdivider">
+        <div class="hrow"><span class="hlabel">(n-1) &amp; hash</span><span class="hval idle" id="hIdx">—</span></div>
+        <span class="hval-big" id="hBucket" style="display:none"></span>
+      </div>
+      <div class="bucket-area">
+        <h4>📦 table[] — Bucket Array (capacity: <span id="capLabel">0</span>)</h4>
+        <div id="bucketTable"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARS PANEL -->
+  <div class="vars-panel">
+    <div class="panel-hdr" style="position:sticky;top:0;z-index:1">Variables</div>
+    <div class="mem-sec" style="margin-top:4px">
+      <div class="mem-lbl">Stack (putVal frame)</div>
+      <div class="vrow"><span class="vname">key</span><span class="vval" id="vKey">—</span></div>
+      <div class="vrow"><span class="vname">value</span><span class="vval" id="vValue">—</span></div>
+      <div class="vrow"><span class="vname">hash</span><span class="vval" id="vHash">—</span></div>
+      <div class="vrow"><span class="vname">i (index)</span><span class="vval" id="vIndex">—</span></div>
+      <div class="vrow"><span class="vname">n (capacity)</span><span class="vval" id="vN">—</span></div>
+      <div class="vrow"><span class="vname">binCount</span><span class="vval" id="vBin">—</span></div>
+    </div>
+    <div class="mem-sec">
+      <div class="mem-lbl">Heap (HashMap fields)</div>
+      <div class="vrow"><span class="vname">size</span><span class="vval" id="vSize">0</span></div>
+      <div class="vrow"><span class="vname">threshold</span><span class="vval" id="vThreshold">0</span></div>
+      <div class="vrow"><span class="vname">loadFactor</span><span class="vval">0.75</span></div>
+      <div class="vrow"><span class="vname">table</span><span class="vval" id="vTable">null</span></div>
+    </div>
+    <div class="const-box">
+      <h5>Constants</h5>
+      <div class="crow"><span class="cname">DEFAULT_CAPACITY</span><span class="cval">16</span></div>
+      <div class="crow"><span class="cname">LOAD_FACTOR</span><span class="cval">0.75f</span></div>
+      <div class="crow"><span class="cname">TREEIFY_THRESHOLD</span><span class="cval">8</span></div>
+      <div class="crow"><span class="cname">UNTREEIFY_THRESHOLD</span><span class="cval">6</span></div>
+      <div class="crow"><span class="cname">MIN_TREEIFY_CAPACITY</span><span class="cval">64</span></div>
+    </div>
+    <div class="legend">
+      <h5>Legend</h5>
+      <div class="lrow"><div class="lbox" style="background:rgba(80,250,123,.14);border-color:#50fa7b"></div><span style="color:#50fa7b">Newly inserted node</span></div>
+      <div class="lrow"><div class="lbox" style="background:rgba(206,145,120,.16);border-color:#ce9178"></div><span style="color:#ce9178">Node being checked</span></div>
+      <div class="lrow"><div class="lbox" style="background:rgba(220,220,170,.15);border-color:#dcdcaa"></div><span style="color:#dcdcaa">Updated node (key found)</span></div>
+      <div class="lrow"><div class="lbox" style="background:rgba(0,122,204,.2);border-color:#007acc"></div><span style="color:#9cdcfe">Normal node</span></div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  CODE LINES (OpenJDK 17 HashMap, simplified)
+// ═══════════════════════════════════════════════════
+const CODE_LINES = [
+  [1,  `<span class="cm">// ── hash() ─── XOR-fold to spread high bits ──────────────</span>`],
+  [2,  `<span class="kw">static</span> <span class="kw">final</span> <span class="tp">int</span> <span class="fn">hash</span>(<span class="tp">Object</span> <span class="vr">key</span>) {`],
+  [3,  `    <span class="tp">int</span> <span class="vr">h</span>;`],
+  [4,  `    <span class="kw">return</span> (<span class="vr">key</span> == <span class="kw">null</span>) ? <span class="nm">0</span> :`],
+  [5,  `        (<span class="vr">h</span> = <span class="vr">key</span>.<span class="fn">hashCode</span>()) ^ (<span class="vr">h</span> &gt;&gt;&gt; <span class="nm">16</span>);`],
+  [6,  `}`],
+  [7,  ``],
+  [8,  `<span class="cm">// ── putVal() ─ called by put(key, value) ─────────────────</span>`],
+  [9,  `<span class="kw">final</span> <span class="tp">V</span> <span class="fn">putVal</span>(<span class="tp">int</span> <span class="vr">hash</span>, <span class="tp">K</span> <span class="vr">key</span>, <span class="tp">V</span> <span class="vr">value</span>, ...) {`],
+  [10, `    <span class="tp">Node&lt;K,V&gt;</span>[] <span class="vr">tab</span>; <span class="tp">Node&lt;K,V&gt;</span> <span class="vr">p</span>; <span class="tp">int</span> <span class="vr">n</span>, <span class="vr">i</span>;`],
+  [11, `    <span class="cm">// ① First put ever? Table is null → resize() now</span>`],
+  [12, `    <span class="ct">if</span> ((<span class="vr">tab</span> = <span class="vr">table</span>) == <span class="kw">null</span> || (<span class="vr">n</span> = <span class="vr">tab</span>.<span class="fn">length</span>) == <span class="nm">0</span>)`],
+  [13, `        <span class="vr">n</span> = (<span class="vr">tab</span> = <span class="fn">resize</span>()).<span class="fn">length</span>;  <span class="cm">// → cap=16, threshold=12</span>`],
+  [14, `    <span class="cm">// ② Compute bucket index: (n-1) &amp; hash</span>`],
+  [15, `    <span class="ct">if</span> ((<span class="vr">p</span> = <span class="vr">tab</span>[<span class="vr">i</span> = (<span class="vr">n</span>-<span class="nm">1</span>) &amp; <span class="vr">hash</span>]) == <span class="kw">null</span>)`],
+  [16, `        <span class="vr">tab</span>[<span class="vr">i</span>] = <span class="fn">newNode</span>(<span class="vr">hash</span>, <span class="vr">key</span>, <span class="vr">value</span>, <span class="kw">null</span>);  <span class="cm">// no collision</span>`],
+  [17, `    <span class="ct">else</span> {`],
+  [18, `        <span class="tp">Node&lt;K,V&gt;</span> <span class="vr">e</span>; <span class="tp">K</span> <span class="vr">k</span>;`],
+  [19, `        <span class="cm">// ③ Does first node in bucket match our key?</span>`],
+  [20, `        <span class="ct">if</span> (<span class="vr">p</span>.<span class="vr">hash</span> == <span class="vr">hash</span> &&`],
+  [21, `            ((<span class="vr">k</span> = <span class="vr">p</span>.<span class="vr">key</span>) == <span class="vr">key</span> || <span class="vr">key</span>.<span class="fn">equals</span>(<span class="vr">k</span>)))`],
+  [22, `            <span class="vr">e</span> = <span class="vr">p</span>;  <span class="cm">// same key → will update value</span>`],
+  [23, `        <span class="cm">// ④ Bucket is a Red-Black Tree? (≥8 nodes before)</span>`],
+  [24, `        <span class="ct">else if</span> (<span class="vr">p</span> <span class="kw">instanceof</span> <span class="tp">TreeNode</span>)`],
+  [25, `            <span class="vr">e</span> = ((<span class="tp">TreeNode&lt;K,V&gt;</span>)<span class="vr">p</span>).<span class="fn">putTreeVal</span>(...);`],
+  [26, `        <span class="ct">else</span> {`],
+  [27, `            <span class="cm">// ⑤ Walk the linked-list chain</span>`],
+  [28, `            <span class="ct">for</span> (<span class="tp">int</span> <span class="vr">binCount</span> = <span class="nm">0</span>; ; <span class="vr">binCount</span>++) {`],
+  [29, `                <span class="ct">if</span> ((<span class="vr">e</span> = <span class="vr">p</span>.<span class="vr">next</span>) == <span class="kw">null</span>) {`],
+  [30, `                    <span class="vr">p</span>.<span class="vr">next</span> = <span class="fn">newNode</span>(<span class="vr">hash</span>, <span class="vr">key</span>, <span class="vr">value</span>, <span class="kw">null</span>);`],
+  [31, `                    <span class="ct">if</span> (<span class="vr">binCount</span> &gt;= <span class="nm">TREEIFY_THRESHOLD</span> - <span class="nm">1</span>)`],
+  [32, `                        <span class="fn">treeifyBin</span>(<span class="vr">tab</span>, <span class="vr">hash</span>);  <span class="cm">// convert to tree</span>`],
+  [33, `                    <span class="kw">break</span>;`],
+  [34, `                }`],
+  [35, `                <span class="ct">if</span> (<span class="vr">e</span>.<span class="vr">hash</span> == <span class="vr">hash</span> &&`],
+  [36, `                    ((<span class="vr">k</span> = <span class="vr">e</span>.<span class="vr">key</span>) == <span class="vr">key</span> || <span class="vr">key</span>.<span class="fn">equals</span>(<span class="vr">k</span>)))`],
+  [37, `                    <span class="kw">break</span>;  <span class="cm">// found key in chain</span>`],
+  [38, `                <span class="vr">p</span> = <span class="vr">e</span>;  <span class="cm">// advance pointer along chain</span>`],
+  [39, `            }`],
+  [40, `        }`],
+  [41, `        <span class="cm">// ⑥ Key already existed → just update the value</span>`],
+  [42, `        <span class="ct">if</span> (<span class="vr">e</span> != <span class="kw">null</span>) {`],
+  [43, `            <span class="tp">V</span> <span class="vr">oldValue</span> = <span class="vr">e</span>.<span class="vr">value</span>;`],
+  [44, `            <span class="vr">e</span>.<span class="vr">value</span> = <span class="vr">value</span>;  <span class="cm">// overwrite</span>`],
+  [45, `            <span class="kw">return</span> <span class="vr">oldValue</span>;`],
+  [46, `        }`],
+  [47, `    }`],
+  [48, `    <span class="cm">// ⑦ New key added — increment size, maybe resize</span>`],
+  [49, `    <span class="ct">if</span> (++<span class="vr">size</span> &gt; <span class="vr">threshold</span>)`],
+  [50, `        <span class="fn">resize</span>();  <span class="cm">// doubles capacity, rehashes all entries</span>`],
+  [51, `    <span class="kw">return</span> <span class="kw">null</span>;  <span class="cm">// no previous mapping</span>`],
+  [52, `}`],
+];
+
+// ═══════════════════════════════════════════════════
+//  OPERATIONS TO SIMULATE
+// ═══════════════════════════════════════════════════
+const OPERATIONS = [
+  { label: 'new HashMap<>()', type: 'init' },
+  { label: 'put(1, "one")',           type: 'put', key: 1,  val: 'one' },
+  { label: 'put(17, "svn")',          type: 'put', key: 17, val: 'svn' },
+  { label: 'put(5, "five")',          type: 'put', key: 5,  val: 'five' },
+  { label: 'put(33, "trt")',          type: 'put', key: 33, val: 'trt' },
+  { label: 'put(2, "two")',           type: 'put', key: 2,  val: 'two' },
+  { label: 'put(1, "ONE") ← update', type: 'put', key: 1,  val: 'ONE' },
+];
+
+// ═══════════════════════════════════════════════════
+//  SIMULATOR — generates steps
+// ═══════════════════════════════════════════════════
+function simHash(key) {
+  // Integer.hashCode(k) == k; h ^ (h >>> 16) stays same for small ints
+  const hc = typeof key === 'number' ? key : strHash(key);
+  return (hc ^ (hc >>> 16)) >>> 0;  // unsigned
+}
+function strHash(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
+  return h >>> 0;
+}
+
+function cloneBuckets(table) {
+  if (!table) return null;
+  return table.map(chain => chain ? chain.map(n => ({...n})) : []);
+}
+
+function generateAllSteps() {
+  let table = null;   // null[] initially
+  let capacity = 0;
+  let size = 0;
+  let threshold = 0;
+  const LOAD = 0.75;
+  const TREEIFY = 8;
+  const allSteps = [];
+  const opRanges = [];   // {start, end} index in allSteps per operation
+
+  function snap(line, desc, extra = {}) {
+    allSteps.push({
+      line, desc,
+      capacity, size, threshold,
+      tableReady: table !== null,
+      buckets: cloneBuckets(table || Array(Math.max(capacity,16)).fill(null).map(()=>[])),
+      hashCode: null, hash: null, index: null, binCount: null,
+      activeBucket: null, newNodeKey: null, updatedKey: null, activeNodeIdx: null,
+      key: null, val: null,
+      ...extra
+    });
+  }
+
+  function doResize() {
+    const oldCap = capacity;
+    const newCap = oldCap === 0 ? 16 : oldCap << 1;
+    capacity = newCap;
+    threshold = Math.floor(newCap * LOAD);
+    const newTable = Array(newCap).fill(null).map(() => []);
+    if (table) {
+      for (const chain of table) {
+        if (chain) for (const node of chain) {
+          const idx = (newCap - 1) & node.hash;
+          newTable[idx].push({...node});
+        }
+      }
+    }
+    table = newTable;
+  }
+
+  // ── OPERATION: init ─────────────────────────────
+  opRanges.push({ start: allSteps.length });
+  snap(9, '→ new HashMap<>(): table = null (lazy init). No memory allocated yet. capacity=0, loadFactor=0.75');
+  snap(12, '→ HashMap uses LAZY initialisation — table[] is only created on the FIRST put() call, not in the constructor.');
+  opRanges[0].end = allSteps.length - 1;
+
+  // ── HELPER: doPut ───────────────────────────────
+  function doPut(key, val) {
+    const opIdx = opRanges.length;
+    opRanges.push({ start: allSteps.length });
+
+    const hc = typeof key === 'number' ? key : strHash(key);
+    const h  = (hc ^ (hc >>> 16)) >>> 0;
+    const base = { key, val, hashCode: hc, hash: h };
+
+    // Step 1: compute hash
+    snap(5, `→ hash(${key}): hashCode = ${hc}. Spread: ${hc} ^ (${hc} >>> 16) = ${hc} ^ ${hc >>> 16} = ${h}`,
+      { ...base, activeBucket: null });
+
+    // Step 2: check table
+    if (!table || capacity === 0) {
+      snap(12, `→ table is null → first put() triggers resize() now.`,
+        { ...base, activeBucket: null });
+      doResize();
+      snap(13, `→ resize(): capacity 0 → 16, threshold = 16 × 0.75 = 12. table[16] created.`,
+        { ...base, activeBucket: null });
+    } else {
+      snap(12, `→ table already exists (capacity=${capacity}). Skip resize.`,
+        { ...base, activeBucket: null });
+    }
+
+    const n = capacity;
+    const i = (n - 1) & h;
+
+    // Step 3: compute index
+    snap(15, `→ Bucket index = (n-1) & hash = ${n-1} & ${h} = ${i}. Checking bucket[${i}]...`,
+      { ...base, index: i, activeBucket: i });
+
+    const chain = table[i];
+
+    if (chain.length === 0) {
+      // No collision
+      snap(15, `→ bucket[${i}] is null → no collision! Will insert directly.`,
+        { ...base, index: i, activeBucket: i });
+      chain.push({ key, value: val, hash: h });
+      size++;
+      snap(16, `→ newNode(hash=${h}, key=${key}, value="${val}") created and placed at table[${i}]. Size = ${size}.`,
+        { ...base, index: i, activeBucket: i, newNodeKey: key });
+    } else {
+      // Collision
+      snap(17, `→ bucket[${i}] has ${chain.length} node(s) → COLLISION! Multiple keys hash to same bucket.`,
+        { ...base, index: i, activeBucket: i });
+
+      // Check first node
+      const first = chain[0];
+      snap(20, `→ Check head node: head.hash=${first.hash}==${h}? ${first.hash===h}. head.key=${first.key}==${key}? ${first.key===key}.`,
+        { ...base, index: i, activeBucket: i, activeNodeIdx: 0 });
+
+      if (first.hash === h && first.key === key) {
+        // Key found at head
+        snap(22, `→ ✓ Same key found at head of chain! e = p. Will update value.`,
+          { ...base, index: i, activeBucket: i, activeNodeIdx: 0 });
+        const old = first.value;
+        first.value = val;
+        snap(44, `→ e.value = "${val}" (was "${old}"). Return oldValue="${old}". size stays ${size} (no new node added).`,
+          { ...base, index: i, activeBucket: i, updatedKey: key });
+        opRanges[opIdx].end = allSteps.length - 1;
+        return old;
+      }
+
+      // Not TreeNode, walk chain
+      snap(24, `→ head.key ≠ ${key}. Check if TreeNode: chain.length=${chain.length} < TREEIFY_THRESHOLD=8 → it's a LinkedList. Walk chain.`,
+        { ...base, index: i, activeBucket: i, activeNodeIdx: 0 });
+
+      let found = false;
+      for (let binCount = 0; binCount < chain.length; binCount++) {
+        const node = chain[binCount];
+
+        if (binCount > 0) {
+          snap(35, `→ binCount=${binCount}: Check chain[${binCount}].key=${node.key} vs ${key}: ${node.key===key ? 'MATCH!' : 'no match, advance.'}`,
+            { ...base, index: i, activeBucket: i, activeNodeIdx: binCount, binCount });
+          if (node.hash === h && node.key === key) {
+            const old = node.value;
+            node.value = val;
+            snap(44, `→ Key ${key} found at chain[${binCount}]. Update value "${old}" → "${val}". Return "${old}".`,
+              { ...base, index: i, activeBucket: i, updatedKey: key, binCount });
+            found = true;
+            break;
+          }
+          snap(38, `→ Not a match. p = e (advance pointer). binCount now ${binCount+1}.`,
+            { ...base, index: i, activeBucket: i, activeNodeIdx: binCount, binCount });
+        }
+
+        // Check next pointer
+        if (binCount === chain.length - 1) {
+          snap(29, `→ p.next is null → end of chain. Will append new node here. binCount=${binCount}.`,
+            { ...base, index: i, activeBucket: i, activeNodeIdx: binCount, binCount });
+          chain.push({ key, value: val, hash: h });
+          size++;
+          const willTree = chain.length >= TREEIFY;
+          snap(30, `→ newNode(key=${key}, val="${val}") appended. Chain now ${chain.length} nodes. binCount=${binCount}. ${willTree ? '≥ TREEIFY_THRESHOLD-1 → treeifyBin()!' : '< TREEIFY_THRESHOLD-1 → stays LinkedList.'}`,
+            { ...base, index: i, activeBucket: i, newNodeKey: key, binCount });
+          found = true;
+          break;
+        }
+      }
+    }
+
+    // Size check
+    snap(49, `→ ++size = ${size}. threshold = ${threshold}. ${size > threshold ? `OVER threshold! resize() → cap doubles to ${capacity*2}` : 'Under threshold → no resize needed.'}`,
+      { ...base, index: i, activeBucket: i });
+
+    opRanges[opIdx].end = allSteps.length - 1;
+    return null;
+  }
+
+  // Run all operations
+  for (const op of OPERATIONS) {
+    if (op.type === 'put') doPut(op.key, op.val);
+  }
+
+  return { allSteps, opRanges };
+}
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+const { allSteps: STEPS, opRanges: OP_RANGES } = generateAllSteps();
+let currentStep = 0;
+let isPlaying = false;
+let timer = null;
+let currentOpIdx = 0;
+
+// ═══════════════════════════════════════════════════
+//  BUILD CODE PANEL
+// ═══════════════════════════════════════════════════
+function buildCode() {
+  const scroll = document.getElementById('codeScroll');
+  CODE_LINES.forEach(([n, html]) => {
+    const div = document.createElement('div');
+    div.className = 'code-line';
+    div.id = `line-${n}`;
+    if (!html) {
+      div.style.height = '10px';
+    } else {
+      div.innerHTML = `<span class="gutter">${n}</span><span class="code-text">${html}</span>`;
+    }
+    scroll.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  BUILD BUCKET TABLE (16 rows)
+// ═══════════════════════════════════════════════════
+function buildBucketRows() {
+  const container = document.getElementById('bucketTable');
+  container.innerHTML = '';
+  for (let i = 0; i < 16; i++) {
+    const row = document.createElement('div');
+    row.className = 'bucket-row';
+    row.id = `br-${i}`;
+    row.innerHTML = `
+      <div class="bidx" id="bidx-${i}">${i}</div>
+      <div class="chain" id="chain-${i}">
+        <span class="arr">→</span>
+        <span class="null-lbl">null</span>
+      </div>`;
+    container.appendChild(row);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  RENDER A STEP
+// ═══════════════════════════════════════════════════
+function applyStep(s) {
+  // 1. Code highlight
+  document.querySelectorAll('.code-line').forEach(el => el.classList.remove('active'));
+  const ln = document.getElementById(`line-${s.line}`);
+  if (ln) {
+    ln.classList.add('active');
+    ln.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // 2. Status
+  document.getElementById('statusBar').textContent = s.desc;
+
+  // 3. Hash panel
+  const show = (id, val, cls='') => {
+    const el = document.getElementById(id);
+    el.textContent = val === null || val === undefined ? '—' : val;
+    el.className = 'hval ' + (val === null ? 'idle' : cls);
+  };
+  show('hKey',   s.key,      'hl');
+  show('hCode',  s.hashCode, s.hashCode !== null ? 'hl' : 'idle');
+  show('hShift', s.hashCode !== null ? (s.hashCode >>> 16) : null, '');
+  show('hHash',  s.hash,     s.hash !== null ? 'ok' : 'idle');
+  if (s.index !== null) {
+    show('hIdx', s.index, 'ok');
+    const bel = document.getElementById('hBucket');
+    bel.textContent = `bucket[${s.index}]`;
+    bel.style.display = 'block';
+  } else {
+    show('hIdx', null, 'idle');
+    document.getElementById('hBucket').style.display = 'none';
+  }
+
+  // 4. Bucket rows
+  const buckets = s.buckets || [];
+  document.getElementById('capLabel').textContent = s.capacity || 0;
+  for (let i = 0; i < 16; i++) {
+    const row = document.getElementById(`br-${i}`);
+    const idxEl = document.getElementById(`bidx-${i}`);
+    const chainEl = document.getElementById(`chain-${i}`);
+    if (!row) continue;
+
+    const isActive = i === s.activeBucket;
+    row.classList.toggle('active-bucket', isActive);
+    idxEl.classList.toggle('active', isActive);
+
+    const chain = (buckets[i] || []);
+    if (chain.length === 0) {
+      chainEl.innerHTML = `<span class="arr">→</span><span class="null-lbl">null</span>`;
+    } else {
+      let html = '';
+      chain.forEach((node, j) => {
+        let cls = '';
+        if (s.newNodeKey !== null && node.key === s.newNodeKey && i === s.activeBucket) cls = 'nn';
+        else if (s.updatedKey !== null && node.key === s.updatedKey && i === s.activeBucket) cls = 'un';
+        else if (s.activeNodeIdx === j && i === s.activeBucket) cls = 'an';
+        html += `<span class="arr">→</span><div class="node-box ${cls}"><div class="nkey">${node.key}</div><div class="nval">"${node.value}"</div></div>`;
+      });
+      html += `<span class="arr">→</span><span class="null-lbl">⊘</span>`;
+      chainEl.innerHTML = html;
+    }
+
+    // Scroll active bucket into view
+    if (isActive) {
+      row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  // 5. Variables panel
+  setVar('vKey',       s.key);
+  setVar('vValue',     s.val !== undefined ? `"${s.val}"` : null);
+  setVar('vHash',      s.hash);
+  setVar('vIndex',     s.index);
+  setVar('vN',         s.capacity || null);
+  setVar('vBin',       s.binCount);
+  setVar('vSize',      s.size);
+  setVar('vThreshold', s.threshold);
+  setVar('vTable',     s.tableReady ? `Node[${s.capacity}]` : 'null');
+
+  // 6. Step counter & op highlight
+  document.getElementById('stepCtr').textContent = `Step ${currentStep + 1} / ${STEPS.length}`;
+  updateOpButtons();
+  updateBtns();
+}
+
+function setVar(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const newText = (val === null || val === undefined) ? '—' : String(val);
+  if (el.textContent !== newText) {
+    el.textContent = newText;
+    el.classList.remove('chg');
+    void el.offsetWidth;
+    el.classList.add('chg');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  OPERATION BUTTONS
+// ═══════════════════════════════════════════════════
+function buildOpButtons() {
+  const container = document.getElementById('opBtns');
+  container.style.display = 'flex';
+  container.style.gap = '5px';
+  container.style.flexWrap = 'wrap';
+  OPERATIONS.forEach((op, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'op-btn';
+    btn.id = `op-${idx}`;
+    btn.textContent = op.label;
+    btn.onclick = () => jumpToOp(idx);
+    container.appendChild(btn);
+  });
+}
+
+function jumpToOp(idx) {
+  stopPlay();
+  currentStep = OP_RANGES[idx].start;
+  applyStep(STEPS[currentStep]);
+}
+
+function updateOpButtons() {
+  // Find which op the current step belongs to
+  let opIdx = 0;
+  for (let i = 0; i < OP_RANGES.length; i++) {
+    if (currentStep >= OP_RANGES[i].start && currentStep <= OP_RANGES[i].end) {
+      opIdx = i;
+      break;
+    }
+  }
+  OPERATIONS.forEach((_, i) => {
+    const btn = document.getElementById(`op-${i}`);
+    if (!btn) return;
+    btn.className = 'op-btn';
+    if (i < opIdx) btn.classList.add('done');
+    else if (i === opIdx) btn.classList.add('active');
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  PLAYBACK CONTROLS
+// ═══════════════════════════════════════════════════
+function nextStep() {
+  if (currentStep < STEPS.length - 1) {
+    currentStep++;
+    applyStep(STEPS[currentStep]);
+  } else stopPlay();
+}
+function prevStep() {
+  if (currentStep > 0) {
+    currentStep--;
+    applyStep(STEPS[currentStep]);
+  }
+}
+function togglePlay() {
+  isPlaying ? stopPlay() : startPlay();
+}
+function startPlay() {
+  if (currentStep === STEPS.length - 1) currentStep = 0;
+  isPlaying = true;
+  document.getElementById('btnPlay').textContent = '⏸ Pause';
+  tick();
+}
+function stopPlay() {
+  isPlaying = false;
+  clearTimeout(timer);
+  document.getElementById('btnPlay').textContent = '▶ Play';
+}
+function tick() {
+  if (!isPlaying) return;
+  if (currentStep < STEPS.length - 1) {
+    nextStep();
+    const delay = 2100 - parseInt(document.getElementById('speed').value) * 20;
+    timer = setTimeout(tick, delay);
+  } else stopPlay();
+}
+function updateBtns() {
+  document.getElementById('btnPrev').disabled = currentStep === 0;
+  document.getElementById('btnNext').disabled = currentStep === STEPS.length - 1;
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  buildCode();
+  buildBucketRows();
+  buildOpButtons();
+  applyStep(STEPS[0]);
+});
+</script>
+</body>
+</html>

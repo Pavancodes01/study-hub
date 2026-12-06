@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Streams — Interview Cheat Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --card: #161f2e;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #f43f5e;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0d1117;
+    --keyword: #ff79c6;
+    --type: #8be9fd;
+    --string: #f1fa8c;
+    --method: #50fa7b;
+    --comment: #6272a4;
+    --number: #bd93f9;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0a0e17 0%, #0f1a2e 50%, #0a0e17 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,212,255,0.07), transparent);
+    pointer-events: none;
+  }
+  .hero-grid {
+    display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+    max-width: 1400px; margin: 0 auto;
+  }
+  .hero-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; flex-shrink: 0;
+    box-shadow: 0 0 32px rgba(0,212,255,0.3);
+  }
+  .hero h1 {
+    font-size: clamp(24px, 4vw, 42px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-sub { color: var(--muted); font-size: 14px; margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge {
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px;
+  }
+  .badge-cyan { background: rgba(0,212,255,0.12); color: var(--accent); border: 1px solid rgba(0,212,255,0.25); }
+  .badge-purple { background: rgba(124,58,237,0.12); color: #a78bfa; border: 1px solid rgba(124,58,237,0.25); }
+  .badge-green { background: rgba(16,185,129,0.12); color: var(--accent3); border: 1px solid rgba(16,185,129,0.25); }
+
+  /* LAYOUT */
+  .container { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
+
+  /* TOC */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    display: flex; flex-wrap: wrap; gap: 8px 24px;
+  }
+  .toc-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; width: 100%; margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; }
+  .toc a {
+    color: var(--muted); text-decoration: none; font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    transition: color 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .toc a:hover { color: var(--accent); }
+  .toc a::before { content: '#'; color: var(--accent2); font-size: 10px; }
+
+  /* SECTION */
+  .section { margin-bottom: 40px; }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0;
+  }
+  .section h2 {
+    font-size: 20px; font-weight: 800; letter-spacing: -0.3px;
+    color: #fff;
+  }
+
+  /* CARDS GRID */
+  .grid { display: grid; gap: 14px; }
+  .grid-2 { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .card-accent-left { border-left: 3px solid var(--accent); }
+  .card-accent-purple { border-left: 3px solid var(--accent2); }
+  .card-accent-green { border-left: 3px solid var(--accent3); }
+  .card-accent-yellow { border-left: 3px solid var(--accent4); }
+  .card-accent-red { border-left: 3px solid var(--accent5); }
+
+  .card h3 {
+    font-size: 13px; font-weight: 700; color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .card.card-accent-purple h3 { color: #a78bfa; }
+  .card.card-accent-green h3 { color: var(--accent3); }
+  .card.card-accent-yellow h3 { color: var(--accent4); }
+  .card.card-accent-red h3 { color: var(--accent5); }
+
+  .card p { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+  .card ul { list-style: none; }
+  .card ul li {
+    font-size: 13px; color: #94a3b8; padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .card ul li:last-child { border-bottom: none; }
+  .card ul li::before { content: '→'; color: var(--accent); font-size: 11px; margin-top: 1px; flex-shrink: 0; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid #1e2a3a;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 10px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .kw { color: var(--keyword); }
+  .ty { color: var(--type); }
+  .st { color: var(--string); }
+  .mt { color: var(--method); }
+  .cm { color: var(--comment); }
+  .nm { color: var(--number); }
+  .tx { color: #f8f8f2; }
+
+  /* Q&A STYLE */
+  .qa-block { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+  .qa-q {
+    background: rgba(0,212,255,0.06);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    font-size: 13px; font-weight: 700; color: var(--accent);
+    display: flex; gap: 10px; align-items: flex-start;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .qa-q-label { background: var(--accent); color: #000; border-radius: 4px; padding: 1px 6px; font-size: 10px; flex-shrink: 0; margin-top: 2px; }
+  .qa-a { padding: 12px 16px; font-size: 13px; color: #94a3b8; line-height: 1.7; }
+  .qa-a strong { color: var(--text); }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+  .data-table th {
+    background: rgba(0,212,255,0.08); color: var(--accent);
+    padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border);
+    font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .data-table td { padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); color: #94a3b8; vertical-align: top; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); color: var(--text); }
+  .data-table td:first-child { color: var(--method); font-weight: 600; }
+
+  /* TAG */
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+  .tag-int { background: rgba(16,185,129,0.15); color: var(--accent3); }
+  .tag-term { background: rgba(244,63,94,0.15); color: var(--accent5); }
+  .tag-st { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .tag-warn { background: rgba(245,158,11,0.15); color: var(--accent4); }
+
+  /* HIGHLIGHT BOX */
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(0,212,255,0.06), rgba(124,58,237,0.06));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+  }
+  .highlight-box h4 { color: var(--accent); font-size: 12px; font-family: 'JetBrains Mono', monospace; margin-bottom: 8px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .highlight-box p { font-size: 13px; color: #94a3b8; }
+
+  /* WARN BOX */
+  .warn-box {
+    background: rgba(245,158,11,0.07);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 13px; color: #fcd34d; margin-top: 10px;
+  }
+  .warn-box span { font-size: 16px; flex-shrink: 0; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 12px; font-family: 'JetBrains Mono', monospace;
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 28px 16px; }
+    .container { padding: 20px 12px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid">
+    <div class="hero-icon">☕</div>
+    <div>
+      <h1>Java Streams — Interview Cheat Sheet</h1>
+      <div class="hero-sub">// Complete reference · Java 8+ · Stream API deep dive</div>
+      <div class="badges">
+        <span class="badge badge-cyan">Stream API</span>
+        <span class="badge badge-purple">Functional Programming</span>
+        <span class="badge badge-green">Java 8+</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-label">Table of Contents</div>
+    <a href="#s1">What is a Stream?</a>
+    <a href="#s2">Creating Streams</a>
+    <a href="#s3">Intermediate Ops</a>
+    <a href="#s4">Terminal Ops</a>
+    <a href="#s5">Collectors</a>
+    <a href="#s6">Optional</a>
+    <a href="#s7">Parallel Streams</a>
+    <a href="#s8">Reduction</a>
+    <a href="#s9">FlatMap vs Map</a>
+    <a href="#s10">Common Interview Q&amp;A</a>
+    <a href="#s11">Pitfalls &amp; Gotchas</a>
+    <a href="#s12">Cheat Snippets</a>
+  </div>
+
+
+  <!-- SECTION 1 -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <h2>What is a Stream?</h2>
+    </div>
+
+    <div class="highlight-box">
+      <h4>Core Definition</h4>
+      <p>A <strong>Stream</strong> is a sequence of elements from a source that supports aggregate operations. It is NOT a data structure — it does not store data. Streams are lazy (intermediate ops execute only on terminal call), can be traversed only <strong>once</strong>, and can be sequential or parallel.</p>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="card card-accent-left">
+        <h3>Key Traits</h3>
+        <ul>
+          <li>Not a data structure — no storage</li>
+          <li>Functional in nature (no side effects)</li>
+          <li>Lazy — computed on demand</li>
+          <li>Possibly unbounded (infinite)</li>
+          <li>Consumed once — cannot be reused</li>
+          <li>Supports sequential & parallel</li>
+        </ul>
+      </div>
+      <div class="card card-accent-purple">
+        <h3>Stream vs Collection</h3>
+        <ul>
+          <li>Collection stores; Stream processes</li>
+          <li>Collection is eager; Stream is lazy</li>
+          <li>Collection can be iterated multiple times</li>
+          <li>Stream single-use only</li>
+          <li>Collection is in-memory; Stream can be infinite</li>
+        </ul>
+      </div>
+      <div class="card card-accent-green">
+        <h3>Operation Types</h3>
+        <ul>
+          <li><strong>Intermediate</strong> — lazy, return Stream</li>
+          <li><strong>Terminal</strong> — eager, trigger processing</li>
+          <li>filter, map, sorted → Intermediate</li>
+          <li>collect, forEach, count → Terminal</li>
+          <li>Short-circuit ops stop early</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="code-block">
+<span class="cm">// Stream Pipeline anatomy</span>
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; result = <span class="ty">List</span>.<span class="mt">of</span>(<span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"cherry"</span>, <span class="st">"avocado"</span>)
+    .<span class="mt">stream</span>()                              <span class="cm">// Source</span>
+    .<span class="mt">filter</span>(s -> s.<span class="mt">startsWith</span>(<span class="st">"a"</span>))        <span class="cm">// Intermediate (lazy)</span>
+    .<span class="mt">map</span>(<span class="ty">String</span>::<span class="mt">toUpperCase</span>)              <span class="cm">// Intermediate (lazy)</span>
+    .<span class="mt">sorted</span>()                              <span class="cm">// Intermediate (lazy)</span>
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>());        <span class="cm">// Terminal (triggers all)</span>
+<span class="cm">// Result: ["APPLE", "AVOCADO"]</span>
+    </div>
+  </div>
+
+
+  <!-- SECTION 2 -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <h2>Creating Streams</h2>
+    </div>
+
+    <div class="card">
+      <div class="code-block">
+<span class="cm">// 1. From Collection</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; list = <span class="ty">List</span>.<span class="mt">of</span>(<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>);
+<span class="ty">Stream</span>&lt;<span class="ty">Integer</span>&gt; s1 = list.<span class="mt">stream</span>();
+
+<span class="cm">// 2. Stream.of()</span>
+<span class="ty">Stream</span>&lt;<span class="ty">String</span>&gt; s2 = <span class="ty">Stream</span>.<span class="mt">of</span>(<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>);
+
+<span class="cm">// 3. Stream.builder()</span>
+<span class="ty">Stream</span>&lt;<span class="ty">String</span>&gt; s3 = <span class="ty">Stream</span>.&lt;<span class="ty">String</span>&gt;<span class="mt">builder</span>().<span class="mt">add</span>(<span class="st">"x"</span>).<span class="mt">build</span>();
+
+<span class="cm">// 4. Stream.iterate() — infinite, lazy</span>
+<span class="ty">Stream</span>&lt;<span class="ty">Integer</span>&gt; evens = <span class="ty">Stream</span>.<span class="mt">iterate</span>(<span class="nm">0</span>, n -> n + <span class="nm">2</span>).<span class="mt">limit</span>(<span class="nm">5</span>);
+<span class="cm">// Java 9+: Stream.iterate(0, n -> n < 10, n -> n + 2)</span>
+
+<span class="cm">// 5. Stream.generate() — infinite, lazy</span>
+<span class="ty">Stream</span>&lt;<span class="ty">Double</span>&gt; randoms = <span class="ty">Stream</span>.<span class="mt">generate</span>(<span class="ty">Math</span>::<span class="mt">random</span>).<span class="mt">limit</span>(<span class="nm">3</span>);
+
+<span class="cm">// 6. IntStream / LongStream / DoubleStream</span>
+<span class="ty">IntStream</span> range = <span class="ty">IntStream</span>.<span class="mt">range</span>(<span class="nm">1</span>, <span class="nm">6</span>);       <span class="cm">// 1,2,3,4,5</span>
+<span class="ty">IntStream</span> rangeClosed = <span class="ty">IntStream</span>.<span class="mt">rangeClosed</span>(<span class="nm">1</span>, <span class="nm">5</span>); <span class="cm">// 1,2,3,4,5</span>
+<span class="ty">IntStream</span> chars = <span class="st">"hello"</span>.<span class="mt">chars</span>();
+
+<span class="cm">// 7. Arrays.stream()</span>
+<span class="kw">int</span>[] arr = {<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>};
+<span class="ty">IntStream</span> s4 = <span class="ty">Arrays</span>.<span class="mt">stream</span>(arr);
+
+<span class="cm">// 8. Files.lines() — file as stream</span>
+<span class="ty">Stream</span>&lt;<span class="ty">String</span>&gt; lines = <span class="ty">Files</span>.<span class="mt">lines</span>(<span class="ty">Path</span>.<span class="mt">of</span>(<span class="st">"file.txt"</span>));
+
+<span class="cm">// 9. Stream.empty()</span>
+<span class="ty">Stream</span>&lt;<span class="ty">Object</span>&gt; empty = <span class="ty">Stream</span>.<span class="mt">empty</span>();
+
+<span class="cm">// 10. Stream.concat()</span>
+<span class="ty">Stream</span>&lt;<span class="ty">String</span>&gt; merged = <span class="ty">Stream</span>.<span class="mt">concat</span>(s2, <span class="ty">Stream</span>.<span class="mt">of</span>(<span class="st">"d"</span>));
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 3 -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <h2>Intermediate Operations</h2>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <table class="data-table">
+        <thead><tr><th>Method</th><th>Type</th><th>Signature</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>filter()</td><td><span class="tag tag-int">Stateless</span></td><td>Predicate&lt;T&gt;</td><td>Keep elements matching condition</td></tr>
+          <tr><td>map()</td><td><span class="tag tag-int">Stateless</span></td><td>Function&lt;T,R&gt;</td><td>Transform each element</td></tr>
+          <tr><td>mapToInt/Long/Double()</td><td><span class="tag tag-int">Stateless</span></td><td>ToIntFunction&lt;T&gt;</td><td>Map to primitive stream</td></tr>
+          <tr><td>flatMap()</td><td><span class="tag tag-int">Stateless</span></td><td>Function&lt;T,Stream&lt;R&gt;&gt;</td><td>Map then flatten one level</td></tr>
+          <tr><td>flatMapToInt()</td><td><span class="tag tag-int">Stateless</span></td><td>Function&lt;T,IntStream&gt;</td><td>FlatMap to IntStream</td></tr>
+          <tr><td>distinct()</td><td><span class="tag tag-st">Stateful</span></td><td>—</td><td>Remove duplicates (uses equals/hashCode)</td></tr>
+          <tr><td>sorted()</td><td><span class="tag tag-st">Stateful</span></td><td>Comparator&lt;T&gt; (optional)</td><td>Sort elements; buffered</td></tr>
+          <tr><td>peek()</td><td><span class="tag tag-int">Stateless</span></td><td>Consumer&lt;T&gt;</td><td>Debug without modifying; side-effect op</td></tr>
+          <tr><td>limit(n)</td><td><span class="tag tag-term">Short-circuit</span></td><td>long</td><td>Truncate to first n elements</td></tr>
+          <tr><td>skip(n)</td><td><span class="tag tag-st">Stateful</span></td><td>long</td><td>Skip first n elements</td></tr>
+          <tr><td>takeWhile()</td><td><span class="tag tag-term">Short-circuit</span></td><td>Predicate&lt;T&gt; (Java 9+)</td><td>Take while condition is true</td></tr>
+          <tr><td>dropWhile()</td><td><span class="tag tag-st">Stateful</span></td><td>Predicate&lt;T&gt; (Java 9+)</td><td>Drop while condition is true</td></tr>
+          <tr><td>mapMulti()</td><td><span class="tag tag-int">Stateless</span></td><td>BiConsumer (Java 16+)</td><td>More flexible flatMap alternative</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-block">
+<span class="cm">// filter + map</span>
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; names = employees.<span class="mt">stream</span>()
+    .<span class="mt">filter</span>(e -> e.<span class="mt">getSalary</span>() > <span class="nm">50000</span>)
+    .<span class="mt">map</span>(<span class="ty">Employee</span>::<span class="mt">getName</span>)
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>());
+
+<span class="cm">// distinct + sorted + limit</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; top3Unique = nums.<span class="mt">stream</span>()
+    .<span class="mt">distinct</span>()
+    .<span class="mt">sorted</span>(<span class="ty">Comparator</span>.<span class="mt">reverseOrder</span>())
+    .<span class="mt">limit</span>(<span class="nm">3</span>)
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>());
+
+<span class="cm">// peek — debug only, don't rely on for logic</span>
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; result = list.<span class="mt">stream</span>()
+    .<span class="mt">peek</span>(s -> <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"Before: "</span> + s))
+    .<span class="mt">map</span>(<span class="ty">String</span>::<span class="mt">toUpperCase</span>)
+    .<span class="mt">peek</span>(s -> <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"After: "</span> + s))
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>());
+
+<span class="cm">// takeWhile / dropWhile (Java 9+)</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; taken = <span class="ty">Stream</span>.<span class="mt">of</span>(<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>,<span class="nm">5</span>)
+    .<span class="mt">takeWhile</span>(n -> n &lt; <span class="nm">4</span>)  <span class="cm">// [1, 2, 3]</span>
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>());
+    </div>
+  </div>
+
+
+  <!-- SECTION 4 -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <h2>Terminal Operations</h2>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <table class="data-table">
+        <thead><tr><th>Method</th><th>Returns</th><th>Short-circuit</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>collect()</td><td>R</td><td>No</td><td>Mutable reduction using Collector</td></tr>
+          <tr><td>forEach()</td><td>void</td><td>No</td><td>Side effect; order not guaranteed in parallel</td></tr>
+          <tr><td>forEachOrdered()</td><td>void</td><td>No</td><td>Ordered even in parallel streams</td></tr>
+          <tr><td>count()</td><td>long</td><td>No</td><td>Count of elements</td></tr>
+          <tr><td>reduce()</td><td>Optional&lt;T&gt; / T</td><td>No</td><td>Fold elements using BinaryOperator</td></tr>
+          <tr><td>findFirst()</td><td>Optional&lt;T&gt;</td><td>Yes</td><td>First element in encounter order</td></tr>
+          <tr><td>findAny()</td><td>Optional&lt;T&gt;</td><td>Yes</td><td>Any element; faster in parallel</td></tr>
+          <tr><td>anyMatch()</td><td>boolean</td><td>Yes</td><td>True if any matches predicate</td></tr>
+          <tr><td>allMatch()</td><td>boolean</td><td>Yes</td><td>True if all match predicate</td></tr>
+          <tr><td>noneMatch()</td><td>boolean</td><td>Yes</td><td>True if none match predicate</td></tr>
+          <tr><td>min() / max()</td><td>Optional&lt;T&gt;</td><td>No</td><td>Needs Comparator</td></tr>
+          <tr><td>toArray()</td><td>Object[]</td><td>No</td><td>Collect to array</td></tr>
+          <tr><td>toList()</td><td>List&lt;T&gt;</td><td>No</td><td>Java 16+; unmodifiable list</td></tr>
+          <tr><td>sum/average/stats</td><td>int/OptionalDouble</td><td>No</td><td>IntStream / LongStream / DoubleStream only</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-block">
+<span class="cm">// reduce — sum of integers</span>
+<span class="kw">int</span> sum = <span class="ty">Stream</span>.<span class="mt">of</span>(<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>).<span class="mt">reduce</span>(<span class="nm">0</span>, <span class="ty">Integer</span>::<span class="mt">sum</span>);  <span class="cm">// 10</span>
+
+<span class="cm">// anyMatch / allMatch / noneMatch</span>
+<span class="kw">boolean</span> hasNeg = list.<span class="mt">stream</span>().<span class="mt">anyMatch</span>(n -> n &lt; <span class="nm">0</span>);
+<span class="kw">boolean</span> allPos = list.<span class="mt">stream</span>().<span class="mt">allMatch</span>(n -> n > <span class="nm">0</span>);
+
+<span class="cm">// min / max</span>
+<span class="ty">Optional</span>&lt;<span class="ty">Employee</span>&gt; highest = employees.<span class="mt">stream</span>()
+    .<span class="mt">max</span>(<span class="ty">Comparator</span>.<span class="mt">comparingDouble</span>(<span class="ty">Employee</span>::<span class="mt">getSalary</span>));
+
+<span class="cm">// IntStream statistics</span>
+<span class="ty">IntSummaryStatistics</span> stats = <span class="ty">IntStream</span>.<span class="mt">rangeClosed</span>(<span class="nm">1</span>, <span class="nm">10</span>).<span class="mt">summaryStatistics</span>();
+stats.<span class="mt">getSum</span>();     <span class="cm">// 55</span>
+stats.<span class="mt">getAverage</span>(); <span class="cm">// 5.5</span>
+stats.<span class="mt">getMax</span>();     <span class="cm">// 10</span>
+    </div>
+  </div>
+
+
+  <!-- SECTION 5 -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <h2>Collectors</h2>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:14px;">
+      <div class="card card-accent-left">
+        <h3>Collecting to Collections</h3>
+        <div class="code-block">
+<span class="cm">// toList (mutable)</span>
+.<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>())
+<span class="cm">// toUnmodifiableList</span>
+.<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toUnmodifiableList</span>())
+<span class="cm">// toSet</span>
+.<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toSet</span>())
+<span class="cm">// toCollection</span>
+.<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toCollection</span>(<span class="ty">LinkedList</span>::<span class="kw">new</span>))
+<span class="cm">// Java 16+</span>
+.<span class="mt">toList</span>()  <span class="cm">// unmodifiable</span>
+        </div>
+      </div>
+      <div class="card card-accent-purple">
+        <h3>Joining Strings</h3>
+        <div class="code-block">
+<span class="cm">// Simple join</span>
+.<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">joining</span>())
+<span class="cm">// With delimiter</span>
+.<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">joining</span>(<span class="st">", "</span>))
+<span class="cm">// With delimiter, prefix, suffix</span>
+.<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">joining</span>(<span class="st">", "</span>, <span class="st">"["</span>, <span class="st">"]"</span>))
+<span class="cm">// Example: [Alice, Bob, Charlie]</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:14px;">
+      <div class="card card-accent-green">
+        <h3>groupingBy</h3>
+        <div class="code-block">
+<span class="cm">// Group by department</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">List</span>&lt;<span class="ty">Employee</span>&gt;&gt; byDept =
+  employees.<span class="mt">stream</span>()
+  .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">groupingBy</span>(
+      <span class="ty">Employee</span>::<span class="mt">getDepartment</span>));
+
+<span class="cm">// groupingBy + downstream counting</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Long</span>&gt; countByDept =
+  employees.<span class="mt">stream</span>()
+  .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">groupingBy</span>(
+      <span class="ty">Employee</span>::<span class="mt">getDepartment</span>,
+      <span class="ty">Collectors</span>.<span class="mt">counting</span>()));
+
+<span class="cm">// groupingBy + mapping downstream</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">List</span>&lt;<span class="ty">String</span>&gt;&gt; namesByDept =
+  employees.<span class="mt">stream</span>()
+  .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">groupingBy</span>(
+      <span class="ty">Employee</span>::<span class="mt">getDepartment</span>,
+      <span class="ty">Collectors</span>.<span class="mt">mapping</span>(<span class="ty">Employee</span>::<span class="mt">getName</span>,
+          <span class="ty">Collectors</span>.<span class="mt">toList</span>())));
+        </div>
+      </div>
+      <div class="card card-accent-yellow">
+        <h3>partitioningBy &amp; toMap</h3>
+        <div class="code-block">
+<span class="cm">// partitioningBy — splits into true/false</span>
+<span class="ty">Map</span>&lt;<span class="ty">Boolean</span>, <span class="ty">List</span>&lt;<span class="ty">Employee</span>&gt;&gt; part =
+  employees.<span class="mt">stream</span>()
+  .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">partitioningBy</span>(
+      e -> e.<span class="mt">getSalary</span>() > <span class="nm">60000</span>));
+
+<span class="cm">// toMap — key/value extractor</span>
+<span class="ty">Map</span>&lt;<span class="ty">Integer</span>, <span class="ty">String</span>&gt; idToName =
+  employees.<span class="mt">stream</span>()
+  .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toMap</span>(
+      <span class="ty">Employee</span>::<span class="mt">getId</span>,
+      <span class="ty">Employee</span>::<span class="mt">getName</span>,
+      (a, b) -> a));  <span class="cm">// merge fn for dups</span>
+
+<span class="cm">// counting / summingInt / averagingInt</span>
+<span class="ty">Collectors</span>.<span class="mt">counting</span>()
+<span class="ty">Collectors</span>.<span class="mt">summingInt</span>(<span class="ty">Employee</span>::<span class="mt">getAge</span>)
+<span class="ty">Collectors</span>.<span class="mt">averagingDouble</span>(<span class="ty">Employee</span>::<span class="mt">getSalary</span>)
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-accent-red">
+        <h3>teeing (Java 12+)</h3>
+        <div class="code-block">
+<span class="cm">// Collect into TWO collectors simultaneously</span>
+<span class="ty">Map</span>.<span class="ty">Entry</span>&lt;<span class="ty">Long</span>, <span class="ty">Double</span>&gt; result =
+  employees.<span class="mt">stream</span>()
+  .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">teeing</span>(
+      <span class="ty">Collectors</span>.<span class="mt">counting</span>(),
+      <span class="ty">Collectors</span>.<span class="mt">averagingDouble</span>(<span class="ty">Employee</span>::<span class="mt">getSalary</span>),
+      <span class="ty">Map</span>::<span class="mt">entry</span>));
+<span class="cm">// count and average in one pass!</span>
+        </div>
+      </div>
+      <div class="card card-accent-left">
+        <h3>Custom Collector</h3>
+        <div class="code-block">
+<span class="cm">// Collector.of() factory</span>
+<span class="ty">Collector</span>&lt;<span class="ty">String</span>, <span class="ty">StringBuilder</span>, <span class="ty">String</span>&gt; collector =
+  <span class="ty">Collector</span>.<span class="mt">of</span>(
+      <span class="ty">StringBuilder</span>::<span class="kw">new</span>,    <span class="cm">// supplier</span>
+      <span class="ty">StringBuilder</span>::<span class="mt">append</span>, <span class="cm">// accumulator</span>
+      <span class="ty">StringBuilder</span>::<span class="mt">append</span>, <span class="cm">// combiner</span>
+      <span class="ty">StringBuilder</span>::<span class="mt">toString</span> <span class="cm">// finisher</span>
+  );
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 6 -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <h2>Optional</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-accent-left">
+        <h3>Creating Optional</h3>
+        <div class="code-block">
+<span class="ty">Optional</span>&lt;<span class="ty">String</span>&gt; o1 = <span class="ty">Optional</span>.<span class="mt">of</span>(<span class="st">"hello"</span>);    <span class="cm">// NPE if null</span>
+<span class="ty">Optional</span>&lt;<span class="ty">String</span>&gt; o2 = <span class="ty">Optional</span>.<span class="mt">ofNullable</span>(value); <span class="cm">// safe</span>
+<span class="ty">Optional</span>&lt;<span class="ty">String</span>&gt; o3 = <span class="ty">Optional</span>.<span class="mt">empty</span>();
+        </div>
+      </div>
+      <div class="card card-accent-purple">
+        <h3>Using Optional</h3>
+        <div class="code-block">
+opt.<span class="mt">isPresent</span>()          <span class="cm">// check if value exists</span>
+opt.<span class="mt">isEmpty</span>()            <span class="cm">// Java 11+ negation</span>
+opt.<span class="mt">get</span>()               <span class="cm">// throws if empty!</span>
+opt.<span class="mt">orElse</span>(<span class="st">"default"</span>)   <span class="cm">// value or default</span>
+opt.<span class="mt">orElseGet</span>(() -> compute()) <span class="cm">// lazy default</span>
+opt.<span class="mt">orElseThrow</span>()       <span class="cm">// throw NoSuchElement</span>
+opt.<span class="mt">map</span>(<span class="ty">String</span>::<span class="mt">length</span>) <span class="cm">// transform if present</span>
+opt.<span class="mt">filter</span>(s -> s.<span class="mt">length</span>() > <span class="nm">3</span>) <span class="cm">// filter</span>
+opt.<span class="mt">flatMap</span>(this::find)  <span class="cm">// avoid Optional&lt;Optional&gt;</span>
+opt.<span class="mt">ifPresent</span>(<span class="ty">System</span>.out::println)
+opt.<span class="mt">ifPresentOrElse</span>(fn, runnable) <span class="cm">// Java 9+</span>
+opt.<span class="mt">or</span>(() -> fallback)   <span class="cm">// Java 9+</span>
+opt.<span class="mt">stream</span>()             <span class="cm">// Java 9+</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn-box" style="margin-top:14px;">
+      <span>⚠️</span>
+      <div><strong>Interview tip:</strong> Never use <code>Optional.get()</code> without checking <code>isPresent()</code> first. Prefer <code>orElse</code>, <code>orElseGet</code>, or <code>orElseThrow</code>. Don't use Optional as a method parameter or field — use it only as a return type for potentially-absent values.</div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 7 -->
+  <div class="section" id="s7">
+    <div class="section-header">
+      <div class="section-num">07</div>
+      <h2>Parallel Streams</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-accent-green">
+        <h3>Creating Parallel Streams</h3>
+        <div class="code-block">
+<span class="cm">// Method 1</span>
+list.<span class="mt">parallelStream</span>()
+
+<span class="cm">// Method 2</span>
+list.<span class="mt">stream</span>().<span class="mt">parallel</span>()
+
+<span class="cm">// Convert back to sequential</span>
+parallelStream.<span class="mt">sequential</span>()
+
+<span class="cm">// Check if parallel</span>
+stream.<span class="mt">isParallel</span>()  <span class="cm">// boolean</span>
+        </div>
+      </div>
+      <div class="card card-accent-yellow">
+        <h3>When to Use / Avoid</h3>
+        <ul>
+          <li>✅ Large datasets (100k+ elements)</li>
+          <li>✅ CPU-intensive, independent operations</li>
+          <li>✅ No shared mutable state</li>
+          <li>❌ Small collections (overhead > gain)</li>
+          <li>❌ I/O-bound tasks</li>
+          <li>❌ Operations with side effects</li>
+          <li>❌ Ordered sensitive operations</li>
+          <li>❌ findFirst() (use findAny() instead)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="code-block" style="margin-top:14px;">
+<span class="cm">// Parallel stream — ForkJoinPool.commonPool() by default</span>
+<span class="kw">long</span> sum = <span class="ty">LongStream</span>.<span class="mt">rangeClosed</span>(<span class="nm">1L</span>, <span class="nm">1_000_000L</span>)
+    .<span class="mt">parallel</span>()
+    .<span class="mt">sum</span>();
+
+<span class="cm">// Custom thread pool for parallel stream</span>
+<span class="ty">ForkJoinPool</span> customPool = <span class="kw">new</span> <span class="ty">ForkJoinPool</span>(<span class="nm">4</span>);
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; result = customPool.<span class="mt">submit</span>(() ->
+    list.<span class="mt">parallelStream</span>().<span class="mt">filter</span>(n -> n % <span class="nm">2</span> == <span class="nm">0</span>).<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>())
+).<span class="mt">get</span>();
+
+<span class="cm">// WRONG — shared mutable state in parallel</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; shared = <span class="kw">new</span> <span class="ty">ArrayList</span>&lt;&gt;();
+list.<span class="mt">parallelStream</span>().<span class="mt">forEach</span>(shared::add);  <span class="cm">// RACE CONDITION!</span>
+
+<span class="cm">// CORRECT — use collect()</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; safe = list.<span class="mt">parallelStream</span>().<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>());
+    </div>
+  </div>
+
+
+  <!-- SECTION 8 -->
+  <div class="section" id="s8">
+    <div class="section-header">
+      <div class="section-num">08</div>
+      <h2>Reduction Operations</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-accent-left">
+        <h3>reduce() Variants</h3>
+        <div class="code-block">
+<span class="cm">// 1. reduce(identity, accumulator)</span>
+<span class="kw">int</span> product = <span class="ty">Stream</span>.<span class="mt">of</span>(<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>)
+    .<span class="mt">reduce</span>(<span class="nm">1</span>, (a, b) -> a * b); <span class="cm">// 24</span>
+
+<span class="cm">// 2. reduce(accumulator) — returns Optional</span>
+<span class="ty">Optional</span>&lt;<span class="ty">Integer</span>&gt; max = <span class="ty">Stream</span>.<span class="mt">of</span>(<span class="nm">3</span>,<span class="nm">1</span>,<span class="nm">4</span>)
+    .<span class="mt">reduce</span>(<span class="ty">Integer</span>::<span class="mt">max</span>);
+
+<span class="cm">// 3. reduce(identity, accumulator, combiner)</span>
+<span class="cm">// Used in parallel streams</span>
+<span class="kw">int</span> sum = list.<span class="mt">parallelStream</span>()
+    .<span class="mt">reduce</span>(<span class="nm">0</span>,
+        (<span class="ty">Integer</span> a, <span class="ty">Integer</span> b) -> a + b,
+        <span class="ty">Integer</span>::<span class="mt">sum</span>);  <span class="cm">// combiner merges sub-results</span>
+        </div>
+      </div>
+      <div class="card card-accent-purple">
+        <h3>collect() vs reduce()</h3>
+        <ul>
+          <li><strong>reduce()</strong> — immutable reduction, produces single value</li>
+          <li><strong>collect()</strong> — mutable reduction, builds container</li>
+          <li>reduce creates new intermediate objects</li>
+          <li>collect mutates container — more efficient for building collections</li>
+          <li>Use reduce for numbers/strings, collect for collections</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 9 -->
+  <div class="section" id="s9">
+    <div class="section-header">
+      <div class="section-num">09</div>
+      <h2>flatMap vs map</h2>
+    </div>
+
+    <div class="highlight-box">
+      <h4>Key Distinction</h4>
+      <p><strong>map()</strong> transforms each element 1-to-1. <strong>flatMap()</strong> transforms each element into a Stream, then flattens all those streams into a single stream — handling 1-to-many relationships.</p>
+    </div>
+
+    <div class="card">
+      <div class="code-block">
+<span class="ty">List</span>&lt;<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt;&gt; nested = <span class="ty">List</span>.<span class="mt">of</span>(
+    <span class="ty">List</span>.<span class="mt">of</span>(<span class="nm">1</span>, <span class="nm">2</span>), <span class="ty">List</span>.<span class="mt">of</span>(<span class="nm">3</span>, <span class="nm">4</span>), <span class="ty">List</span>.<span class="mt">of</span>(<span class="nm">5</span>, <span class="nm">6</span>)
+);
+
+<span class="cm">// map — produces Stream&lt;List&lt;Integer&gt;&gt; (nested)</span>
+<span class="ty">Stream</span>&lt;<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt;&gt; withMap = nested.<span class="mt">stream</span>().<span class="mt">map</span>(<span class="ty">Collection</span>::<span class="mt">stream</span>);
+
+<span class="cm">// flatMap — produces Stream&lt;Integer&gt; (flat)</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; flat = nested.<span class="mt">stream</span>()
+    .<span class="mt">flatMap</span>(<span class="ty">Collection</span>::<span class="mt">stream</span>)
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>()); <span class="cm">// [1,2,3,4,5,6]</span>
+
+<span class="cm">// Real use case: split sentences into words</span>
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; words = <span class="ty">List</span>.<span class="mt">of</span>(<span class="st">"Hello World"</span>, <span class="st">"Java Streams"</span>)
+    .<span class="mt">stream</span>()
+    .<span class="mt">flatMap</span>(s -> <span class="ty">Arrays</span>.<span class="mt">stream</span>(s.<span class="mt">split</span>(<span class="st">" "</span>)))
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>()); <span class="cm">// ["Hello","World","Java","Streams"]</span>
+
+<span class="cm">// flatMap with Optional (avoid Optional&lt;Optional&lt;T&gt;&gt;)</span>
+<span class="ty">Optional</span>&lt;<span class="ty">String</span>&gt; result = optional.<span class="mt">flatMap</span>(user -> user.<span class="mt">getAddress</span>());
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 10 -->
+  <div class="section" id="s10">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2>Common Interview Q&amp;A</h2>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is the difference between intermediate and terminal operations?</div>
+      <div class="qa-a"><strong>Intermediate ops</strong> are lazy — they return a new Stream and don't execute until a terminal op is called. <strong>Terminal ops</strong> are eager — they trigger the pipeline execution and produce a result (or side effect). Examples: filter/map/sorted are intermediate; collect/forEach/count are terminal.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>Can a stream be reused after a terminal operation?</div>
+      <div class="qa-a"><strong>No.</strong> A stream can only be consumed once. Calling a terminal op closes the stream. Any subsequent attempt to use it throws <code>IllegalStateException: stream has already been operated upon or closed</code>. Always create a new stream from the source.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is lazy evaluation in streams?</div>
+      <div class="qa-a">Intermediate operations are not executed when they are called — they are recorded as a pipeline. Execution only happens when a terminal operation is invoked. This enables <strong>short-circuiting</strong> (e.g., <code>findFirst()</code> stops at the first match) and <strong>loop fusion</strong> (filter + map happen in a single pass), which improves performance.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is the difference between findFirst() and findAny()?</div>
+      <div class="qa-a"><code>findFirst()</code> returns the first element in encounter order (deterministic). <code>findAny()</code> may return any element and is non-deterministic — in a parallel stream it returns whichever thread finishes first. <strong>Use findAny() in parallel streams for better performance</strong> when order doesn't matter.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is the difference between map() and flatMap()?</div>
+      <div class="qa-a"><code>map()</code> applies a function to each element and returns a Stream of the same cardinality. <code>flatMap()</code> applies a function that returns a Stream for each element, then flattens all those streams into a single stream. Use flatMap when you have nested collections or optional chaining.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is the difference between forEach() and forEachOrdered()?</div>
+      <div class="qa-a"><code>forEach()</code> does not guarantee order in parallel streams — elements are processed as they become available. <code>forEachOrdered()</code> maintains encounter order even in parallel, but is slower because it requires synchronization. Use <code>forEachOrdered()</code> when ordering matters in parallel processing.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is a stateful vs stateless intermediate operation?</div>
+      <div class="qa-a"><strong>Stateless</strong> ops (filter, map, peek) process each element independently with no knowledge of other elements — safe and efficient. <strong>Stateful</strong> ops (distinct, sorted, limit, skip) must process all (or many) elements before producing output. They require buffering and are problematic in parallel or infinite streams.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is the difference between reduce() and collect()?</div>
+      <div class="qa-a"><code>reduce()</code> performs an <strong>immutable</strong> reduction — each step creates a new value from the accumulated result. <code>collect()</code> performs a <strong>mutable</strong> reduction — it mutates a container (like ArrayList). For building collections, <code>collect()</code> is preferred because it avoids creating many intermediate objects.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>How does groupingBy differ from partitioningBy?</div>
+      <div class="qa-a"><code>groupingBy()</code> takes a classification function and creates a <code>Map&lt;K, List&lt;T&gt;&gt;</code> with any number of groups. <code>partitioningBy()</code> takes a predicate and always creates a <code>Map&lt;Boolean, List&lt;T&gt;&gt;</code> with exactly two groups (true and false). Use partitioningBy when the grouping is binary.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>When should you NOT use parallel streams?</div>
+      <div class="qa-a">Avoid parallel streams when: data source is too small (overhead outweighs benefit), operations have side effects or shared mutable state, the task is I/O-bound, operations are inherently ordered (like LinkedList traversal), or when using forEachOrdered. Always benchmark before using parallel streams.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What thread pool does parallel streams use?</div>
+      <div class="qa-a">By default, parallel streams use the <strong>ForkJoinPool.commonPool()</strong>, which is shared across the entire JVM. The pool size is <code>Runtime.getRuntime().availableProcessors() - 1</code>. To use a custom pool, submit the stream operation as a task to your own <code>ForkJoinPool</code>.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-q"><span class="qa-q-label">Q</span>What is boxing/unboxing overhead in streams?</div>
+      <div class="qa-a">Stream&lt;Integer&gt; boxes primitives as objects — costly for large numeric datasets. Use <strong>primitive specializations</strong>: <code>IntStream</code>, <code>LongStream</code>, <code>DoubleStream</code> to avoid boxing overhead. Convert with <code>mapToInt()</code>, <code>mapToObj()</code>, etc. These also have specialized methods like <code>sum()</code>, <code>average()</code>, <code>summaryStatistics()</code>.</div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 11 -->
+  <div class="section" id="s11">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <h2>Pitfalls &amp; Gotchas</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-accent-red">
+        <h3>❌ Reusing Streams</h3>
+        <div class="code-block">
+<span class="ty">Stream</span>&lt;<span class="ty">String</span>&gt; s = list.<span class="mt">stream</span>();
+s.<span class="mt">filter</span>(x -> x.<span class="mt">length</span>() > <span class="nm">3</span>).<span class="mt">count</span>();
+s.<span class="mt">forEach</span>(...); <span class="cm">// IllegalStateException!</span>
+<span class="cm">// Always create a fresh stream</span>
+        </div>
+      </div>
+      <div class="card card-accent-red">
+        <h3>❌ Side Effects in parallel</h3>
+        <div class="code-block">
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; result = <span class="kw">new</span> <span class="ty">ArrayList</span>&lt;&gt;();
+list.<span class="mt">parallelStream</span>()
+    .<span class="mt">forEach</span>(result::add); <span class="cm">// RACE CONDITION!</span>
+<span class="cm">// Use collect() instead</span>
+        </div>
+      </div>
+      <div class="card card-accent-yellow">
+        <h3>⚠️ peek() in production</h3>
+        <div class="code-block">
+<span class="cm">// peek may not execute if terminal</span>
+<span class="cm">// op doesn't need to process all elements</span>
+stream.<span class="mt">peek</span>(log::info) <span class="cm">// unreliable!</span>
+     .<span class="mt">findFirst</span>();   <span class="cm">// only peeks 1st!</span>
+<span class="cm">// Use only for debugging</span>
+        </div>
+      </div>
+      <div class="card card-accent-yellow">
+        <h3>⚠️ Infinite Streams</h3>
+        <div class="code-block">
+<span class="cm">// Always use limit() or short-circuit op</span>
+<span class="ty">Stream</span>.<span class="mt">iterate</span>(<span class="nm">0</span>, n -> n+<span class="nm">1</span>)
+     .<span class="mt">collect</span>(...);  <span class="cm">// HANGS FOREVER!</span>
+
+<span class="ty">Stream</span>.<span class="mt">iterate</span>(<span class="nm">0</span>, n -> n+<span class="nm">1</span>)
+     .<span class="mt">limit</span>(<span class="nm">10</span>)       <span class="cm">// ✅ Safe</span>
+     .<span class="mt">collect</span>(...);
+        </div>
+      </div>
+      <div class="card card-accent-red">
+        <h3>❌ toMap duplicate keys</h3>
+        <div class="code-block">
+<span class="cm">// Throws IllegalStateException on duplicate key</span>
+<span class="ty">Collectors</span>.<span class="mt">toMap</span>(
+    <span class="ty">Employee</span>::<span class="mt">getDept</span>,  <span class="cm">// duplicate keys!</span>
+    <span class="ty">Employee</span>::<span class="mt">getName</span>); <span class="cm">// BOOM!</span>
+
+<span class="cm">// Fix: provide merge function</span>
+<span class="ty">Collectors</span>.<span class="mt">toMap</span>(
+    <span class="ty">Employee</span>::<span class="mt">getDept</span>,
+    <span class="ty">Employee</span>::<span class="mt">getName</span>,
+    (a, b) -> a + <span class="st">","</span> + b); <span class="cm">// ✅</span>
+        </div>
+      </div>
+      <div class="card card-accent-yellow">
+        <h3>⚠️ sorted() on parallel</h3>
+        <div class="code-block">
+<span class="cm">// sorted() is stateful — buffers everything</span>
+<span class="cm">// Kills parallelism benefit</span>
+list.<span class="mt">parallelStream</span>()
+    .<span class="mt">sorted</span>()   <span class="cm">// Forces sequential sort</span>
+    .<span class="mt">collect</span>(...);
+<span class="cm">// Sort collection beforehand if possible</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 12 -->
+  <div class="section" id="s12">
+    <div class="section-header">
+      <div class="section-num">12</div>
+      <h2>Cheat Snippets — Real Interview Scenarios</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-accent-left">
+        <h3>Find 2nd Largest</h3>
+        <div class="code-block">
+<span class="ty">Optional</span>&lt;<span class="ty">Integer</span>&gt; second = nums.<span class="mt">stream</span>()
+    .<span class="mt">distinct</span>()
+    .<span class="mt">sorted</span>(<span class="ty">Comparator</span>.<span class="mt">reverseOrder</span>())
+    .<span class="mt">skip</span>(<span class="nm">1</span>)
+    .<span class="mt">findFirst</span>();
+        </div>
+      </div>
+      <div class="card card-accent-purple">
+        <h3>Count Occurrences</h3>
+        <div class="code-block">
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Long</span>&gt; freq = words.<span class="mt">stream</span>()
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">groupingBy</span>(
+        w -> w,
+        <span class="ty">Collectors</span>.<span class="mt">counting</span>()));
+        </div>
+      </div>
+      <div class="card card-accent-green">
+        <h3>Remove Duplicates (maintain order)</h3>
+        <div class="code-block">
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; unique = nums.<span class="mt">stream</span>()
+    .<span class="mt">distinct</span>()
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>());
+<span class="cm">// distinct() uses equals()+hashCode()</span>
+        </div>
+      </div>
+      <div class="card card-accent-yellow">
+        <h3>Anagram Check</h3>
+        <div class="code-block">
+<span class="kw">boolean</span> isAnagram = s1.<span class="mt">chars</span>().<span class="mt">sorted</span>()
+    .<span class="mt">boxed</span>()
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>())
+    .<span class="mt">equals</span>(s2.<span class="mt">chars</span>().<span class="mt">sorted</span>()
+        .<span class="mt">boxed</span>()
+        .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toList</span>()));
+        </div>
+      </div>
+      <div class="card card-accent-left">
+        <h3>Max Salary per Department</h3>
+        <div class="code-block">
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Optional</span>&lt;<span class="ty">Employee</span>&gt;&gt; topByDept =
+  employees.<span class="mt">stream</span>()
+  .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">groupingBy</span>(
+      <span class="ty">Employee</span>::<span class="mt">getDept</span>,
+      <span class="ty">Collectors</span>.<span class="mt">maxBy</span>(
+          <span class="ty">Comparator</span>.<span class="mt">comparingDouble</span>(
+              <span class="ty">Employee</span>::<span class="mt">getSalary</span>))));
+        </div>
+      </div>
+      <div class="card card-accent-purple">
+        <h3>Flatten &amp; Deduplicate</h3>
+        <div class="code-block">
+<span class="ty">Set</span>&lt;<span class="ty">String</span>&gt; flat = nested.<span class="mt">stream</span>()
+    .<span class="mt">flatMap</span>(<span class="ty">Collection</span>::<span class="mt">stream</span>)
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">toSet</span>());
+        </div>
+      </div>
+      <div class="card card-accent-green">
+        <h3>Reverse a String</h3>
+        <div class="code-block">
+<span class="ty">String</span> rev = <span class="st">"hello"</span>.<span class="mt">chars</span>()
+    .<span class="mt">mapToObj</span>(c -> <span class="ty">String</span>.<span class="mt">valueOf</span>((<span class="kw">char</span>) c))
+    .<span class="mt">reduce</span>(<span class="st">""</span>, (a, b) -> b + a);
+<span class="cm">// Result: "olleh"</span>
+        </div>
+      </div>
+      <div class="card card-accent-red">
+        <h3>Find First Non-Repeating Char</h3>
+        <div class="code-block">
+<span class="ty">Optional</span>&lt;<span class="ty">Character</span>&gt; first = s.<span class="mt">chars</span>()
+    .<span class="mt">mapToObj</span>(c -> (<span class="kw">char</span>) c)
+    .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">groupingBy</span>(
+        c -> c, <span class="ty">LinkedHashMap</span>::<span class="kw">new</span>,
+        <span class="ty">Collectors</span>.<span class="mt">counting</span>()))
+    .<span class="mt">entrySet</span>().<span class="mt">stream</span>()
+    .<span class="mt">filter</span>(e -> e.<span class="mt">getValue</span>() == <span class="nm">1</span>)
+    .<span class="mt">map</span>(<span class="ty">Map</span>.<span class="ty">Entry</span>::<span class="mt">getKey</span>)
+    .<span class="mt">findFirst</span>();
+        </div>
+      </div>
+      <div class="card card-accent-yellow">
+        <h3>Sum of Digits</h3>
+        <div class="code-block">
+<span class="kw">int</span> sumOfDigits = <span class="ty">String</span>.<span class="mt">valueOf</span>(<span class="nm">12345</span>)
+    .<span class="mt">chars</span>()
+    .<span class="mt">map</span>(<span class="ty">Character</span>::<span class="mt">getNumericValue</span>)
+    .<span class="mt">sum</span>(); <span class="cm">// 15</span>
+        </div>
+      </div>
+      <div class="card card-accent-left">
+        <h3>Partition Even &amp; Odd</h3>
+        <div class="code-block">
+<span class="ty">Map</span>&lt;<span class="ty">Boolean</span>, <span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt;&gt; parts =
+  nums.<span class="mt">stream</span>()
+  .<span class="mt">collect</span>(<span class="ty">Collectors</span>.<span class="mt">partitioningBy</span>(
+      n -> n % <span class="nm">2</span> == <span class="nm">0</span>));
+<span class="cm">// parts.get(true) → evens</span>
+<span class="cm">// parts.get(false) → odds</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px; border-color: rgba(0,212,255,0.3);">
+      <h3 style="color: var(--accent);">Functional Interfaces Quick Reference</h3>
+      <table class="data-table">
+        <thead><tr><th>Interface</th><th>Method</th><th>Used In</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Predicate&lt;T&gt;</td><td>test(T) → boolean</td><td>filter, anyMatch, allMatch</td><td>s -> s.length() > 3</td></tr>
+          <tr><td>Function&lt;T,R&gt;</td><td>apply(T) → R</td><td>map, flatMap</td><td>String::toUpperCase</td></tr>
+          <tr><td>Consumer&lt;T&gt;</td><td>accept(T) → void</td><td>forEach, peek</td><td>System.out::println</td></tr>
+          <tr><td>Supplier&lt;T&gt;</td><td>get() → T</td><td>Stream.generate</td><td>Math::random</td></tr>
+          <tr><td>BinaryOperator&lt;T&gt;</td><td>apply(T,T) → T</td><td>reduce</td><td>Integer::sum</td></tr>
+          <tr><td>UnaryOperator&lt;T&gt;</td><td>apply(T) → T</td><td>Stream.iterate, replaceAll</td><td>n -> n * 2</td></tr>
+          <tr><td>Comparator&lt;T&gt;</td><td>compare(T,T) → int</td><td>sorted, min, max</td><td>Comparator.naturalOrder()</td></tr>
+          <tr><td>BiFunction&lt;T,U,R&gt;</td><td>apply(T,U) → R</td><td>toMap merge</td><td>(a, b) -> a + b</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  ☕ Java Streams Interview Cheat Sheet &nbsp;·&nbsp; Java 8+ &nbsp;·&nbsp; Stream API &nbsp;·&nbsp; Good luck! 🚀
+</footer>
+
+</body>
+</html>
