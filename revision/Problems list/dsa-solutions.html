@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSA Solutions — every problem, Java, dry run, notes</title>
+<style>
+:root{
+  --pine:#0D1B1E;
+  --pine-2:#132A2E;
+  --surface:#163035;
+  --code:#0A1517;
+  --mint:#7FD1C1;
+  --coral:#FF6B4A;
+  --sun:#FFD166;
+  --sky:#5AB6FF;
+  --lilac:#C6A8FF;
+  --sand:#E9EDE9;
+  --muted:#8FA8A5;
+  --line:rgba(127,209,193,.18);
+  --radius:4px;
+  --display:"Avenir Next","Segoe UI Variable Display",Inter,system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{
+  margin:0;background:var(--pine);color:var(--sand);
+  font-family:var(--body);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+code{font-family:var(--mono);font-size:.88em;background:rgba(127,209,193,.1);padding:1px 5px;border-radius:3px;color:var(--mint)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+
+/* ---------- header ---------- */
+header{
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(127,209,193,.05),transparent 70%),var(--pine);
+  padding:48px 0 28px;
+}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mint);margin:0 0 14px}
+.eyebrow a{text-decoration:none}
+.eyebrow a:hover{text-decoration:underline}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6vw,64px);line-height:.98;letter-spacing:-.03em;margin:0 0 14px}
+h1 em{font-style:normal;color:var(--coral)}
+.lede{max-width:64ch;color:var(--muted);margin:0 0 26px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.search{position:relative;flex:1 1 280px;min-width:0}
+.search input{
+  width:100%;padding:12px 16px 12px 42px;
+  background:var(--pine-2);border:1px solid var(--line);border-radius:var(--radius);
+  color:var(--sand);font-family:var(--body);font-size:15px;
+}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:transparent}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.6}
+kbd{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:2px 6px;position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  font-family:var(--mono);font-size:12px;letter-spacing:.05em;background:transparent;color:var(--muted);
+  border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;transition:.15s;
+}
+.chip:hover{color:var(--sand);border-color:var(--mint)}
+.chip[aria-pressed="true"]{background:var(--mint);color:#08161a;border-color:var(--mint);font-weight:500}
+.chip:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.meter{margin-top:22px;display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.meter .track{flex:1;height:3px;background:var(--pine-2);border-radius:99px;overflow:hidden}
+.meter .fill{height:100%;width:0;background:var(--coral);transition:width .4s ease}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:36px;padding:32px 0 90px}
+.rail{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-right:6px}
+.rail h2{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail a{
+  display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:var(--radius);
+  text-decoration:none;font-size:13.5px;color:var(--sand);border-left:2px solid transparent;
+}
+.rail a:hover{background:var(--pine-2)}
+.rail a.on{border-left-color:var(--coral);background:var(--pine-2)}
+.rail a span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rail a.empty{opacity:.35}
+.rail-select{display:none}
+
+/* ---------- pattern section ---------- */
+.pattern{margin-bottom:56px}
+.pattern-head{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:22px}
+.pattern-head .num{font-family:var(--mono);font-size:12px;color:var(--coral);letter-spacing:.1em}
+.pattern-head h2{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.02em;margin:2px 0 6px}
+.pattern-head p{margin:0;color:var(--muted);font-size:14px;max-width:80ch}
+.pattern-head .kw{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:6px;opacity:.8}
+
+/* ---------- problem card ---------- */
+.prob{
+  background:var(--pine-2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 24px 24px;margin-bottom:22px;position:relative;
+}
+.prob.solved{border-color:rgba(127,209,193,.4)}
+.prob-top{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.prob-no{font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:5px;min-width:42px}
+.prob-title{flex:1 1 320px;min-width:0}
+.prob-title h3{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.01em;margin:0 0 6px;line-height:1.2}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.E{color:var(--mint);border-color:rgba(127,209,193,.45)}
+.badge.M{color:var(--sun);border-color:rgba(255,209,102,.45)}
+.badge.H{color:var(--coral);border-color:rgba(255,107,74,.45)}
+.badge.pat{color:var(--lilac);border-color:rgba(198,168,255,.4)}
+.badge.cx{color:var(--sky);border-color:rgba(90,182,255,.35)}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:7px;height:7px;border-radius:2px;background:rgba(143,168,165,.2)}
+.dots i.on{background:var(--coral)}
+.prob-actions{display:flex;gap:8px;align-items:center}
+.ext{font-family:var(--mono);font-size:12px;color:var(--sky);text-decoration:none;border:1px solid rgba(90,182,255,.35);padding:5px 10px;border-radius:var(--radius)}
+.ext:hover{background:rgba(90,182,255,.1)}
+.tick{
+  display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  padding:5px 10px;border-radius:var(--radius);cursor:pointer;transition:.15s;
+}
+.tick:hover{border-color:var(--mint);color:var(--mint)}
+.prob.solved .tick{background:var(--mint);border-color:var(--mint);color:#08161a}
+
+.idea{margin:16px 0 0;max-width:90ch}
+.idea p{margin:0 0 8px}
+h4{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px;font-weight:500;display:flex;align-items:center;gap:10px}
+h4::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* code */
+.codebox{position:relative}
+pre{
+  margin:0;background:var(--code);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.6;color:#d6e2e0;tab-size:4;
+}
+.copy{
+  position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:11px;
+  background:var(--pine-2);color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:4px 9px;cursor:pointer;
+}
+.copy:hover{color:var(--sand);border-color:var(--mint)}
+.k{color:#ff8f70}.t{color:#7FD1C1}.s{color:#FFD166}.n{color:#C6A8FF}.c{color:#6c8784;font-style:italic}.m{color:#5AB6FF}
+
+/* dry run */
+.dry-in,.dry-out{font-family:var(--mono);font-size:13px;margin:0 0 8px;color:var(--sand)}
+.dry-in b,.dry-out b{color:var(--muted);font-weight:500;margin-right:6px}
+.dry-out{margin:8px 0 0}
+.dry-out span{color:var(--mint);font-weight:600}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;background:rgba(127,209,193,.05)}
+.dry td{font-family:var(--mono);white-space:nowrap}
+.dry td:last-child{white-space:normal;font-family:var(--body);color:var(--muted)}
+.dry tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+
+/* notes */
+.notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px}
+.remember{
+  background:rgba(255,107,74,.06);border:1px solid rgba(255,107,74,.28);border-left:4px solid var(--coral);
+  border-radius:var(--radius);padding:4px 16px 14px;
+}
+.remember h4,.jnotes h4{margin-top:12px}
+.remember ul{margin:0;padding-left:18px}
+.remember li{margin-bottom:5px}
+.remember .patline{margin:10px 0 0;font-size:13px;color:var(--lilac)}
+.remember .patline b{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-right:6px}
+.jnotes td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--mint);white-space:nowrap}
+.jnotes td:last-child{color:var(--muted)}
+.coming{color:var(--muted);font-style:italic;margin:14px 0 0}
+
+.empty-msg{font-family:var(--mono);font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center}
+.totop{
+  position:fixed;right:20px;bottom:20px;font-family:var(--mono);font-size:12px;text-decoration:none;
+  background:var(--surface);border:1px solid var(--line);padding:8px 12px;border-radius:var(--radius);color:var(--muted);
+}
+.totop:hover{color:var(--sand)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+footer button{background:none;border:none;color:var(--coral);font:inherit;cursor:pointer;text-decoration:underline}
+
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr;gap:16px}
+  .rail{display:none}
+  .rail-select{
+    display:block;width:100%;position:sticky;top:0;z-index:5;
+    background:var(--pine-2);color:var(--sand);border:1px solid var(--line);border-radius:var(--radius);
+    padding:11px 12px;font-family:var(--body);font-size:14px;
+  }
+  .notes{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  .prob{padding:18px 14px 20px}
+  pre{font-size:12px;padding:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+  html{scroll-behavior:auto}
+}
+@media print{
+  header .controls,.meter,.rail,.rail-select,.copy,.tick,.totop,footer{display:none!important}
+  body{background:#fff;color:#000}
+  .prob{break-inside:avoid;background:#fff;border-color:#ccc}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap">
+    <p class="eyebrow"><a href="../index.html">← Revision shelf</a> · <a href="DSA_Interview_Frequency.html">Frequency list</a> · <span id="eyeCount">DSA solutions</span></p>
+    <h1>Every problem,<br><em>solved</em> and explained.</h1>
+    <p class="lede">All problems from the DSA frequency list, grouped by pattern. Each one has a Java solution, a dry run on a small input, a note on how to remember it, and the Java methods it uses.</p>
+    <div class="controls">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search by name or number — try “anagram” or “42”" aria-label="Search problems">
+        <kbd>/</kbd>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter problems"></div>
+    </div>
+    <div class="meter">
+      <span id="count">0 solved</span>
+      <span class="track"><span class="fill" id="fill"></span></span>
+      <span id="pct">0%</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="rail" aria-label="Patterns">
+    <h2>Patterns</h2>
+    <ol id="rail"></ol>
+  </nav>
+  <select class="rail-select" id="railSelect" aria-label="Jump to pattern"></select>
+  <main id="main"></main>
+</div>
+
+<a class="totop" href="#top">↑ Top</a>
+
+<footer class="wrap">
+  Solved ticks are saved in this browser only. <button id="reset">Clear ticks</button>
+</footer>
+
+<script src="problems-data.js"></script>
+<script>
+// Each solutions/<id>.js file calls addSolutions(patternId, {intro, problems:{lc: {...}}})
+window.SOL = {};
+function addSolutions(id, data) { window.SOL[id] = data; }
+</script>
+<script src="solutions/sw.js"></script>
+<script src="solutions/tp.js"></script>
+<script src="solutions/bs.js"></script>
+<script src="solutions/hash.js"></script>
+<script src="solutions/ms.js"></script>
+<script src="solutions/heap.js"></script>
+<script src="solutions/intv.js"></script>
+<script src="solutions/bfs.js"></script>
+<script src="solutions/dfs.js"></script>
+<script src="solutions/tree.js"></script>
+<script src="solutions/ll.js"></script>
+<script src="solutions/uf.js"></script>
+<script src="solutions/top.js"></script>
+<script src="solutions/trie.js"></script>
+<script src="solutions/grd.js"></script>
+<script src="solutions/dp.js"></script>
+<script src="solutions/graph.js"></script>
+<script src="solutions/stk.js"></script>
+<script src="solutions/str.js"></script>
+<script>
+(function () {
+  // Problems already accepted on LeetCode (from my submission history). Used only to seed ticks once.
+  const MY_SOLVED = ['1','3','11','14','15','20','26','49','75','88','121','125','128','141','167','205','206','217','242','283','344','347','2239'];
+  const KEY = 'dsa-solutions-solved-v1';
+  let solved;
+  try {
+    const raw = localStorage.getItem(KEY);
+    solved = new Set(raw ? JSON.parse(raw) : MY_SOLVED);
+    if (!raw) localStorage.setItem(KEY, JSON.stringify([...solved]));
+  } catch (e) { solved = new Set(MY_SOLVED); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...solved])); } catch (e) {} };
+
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // tiny inline markdown: `code` and **bold**
+  const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+
+  // ---- minimal Java highlighter ----
+  const KW = new Set('abstract boolean break byte case catch char class continue default do double else enum extends final finally float for if implements import instanceof int interface long new null package private protected public return short static super switch this throw throws try var void while true false record'.split(' '));
+  const TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])+')|(\b\d[\d_]*(?:\.\d+)?[lLfFdD]?\b)|([A-Za-z_$][\w$]*)(\s*\()?|([\s\S])/g;
+  function highlight(src) {
+    let out = '', m;
+    TOKEN.lastIndex = 0;
+    while ((m = TOKEN.exec(src))) {
+      if (m[1]) out += `<span class="c">${esc(m[1])}</span>`;
+      else if (m[2]) out += `<span class="s">${esc(m[2])}</span>`;
+      else if (m[3]) out += `<span class="n">${esc(m[3])}</span>`;
+      else if (m[4]) {
+        const w = m[4];
+        if (KW.has(w)) out += `<span class="k">${w}</span>`;
+        else if (/^[A-Z]/.test(w)) out += `<span class="t">${w}</span>`;
+        else if (m[5]) out += `<span class="m">${w}</span>`;
+        else out += w;
+        if (m[5]) out += esc(m[5]);
+      } else out += esc(m[6]);
+    }
+    return out;
+  }
+
+  const DIFF = { E: 'Easy', M: 'Medium', H: 'Hard' };
+  const linkFor = (p, s) => {
+    if (p.lc === 'GfG') return { href: 'https://www.geeksforgeeks.org/problems/first-negative-integer-in-every-window-of-size-k3345/1', label: 'GfG ↗' };
+    if (s && s.slug) return { href: `https://leetcode.com/problems/${s.slug}/`, label: 'LeetCode ↗' };
+    return null;
+  };
+
+  function card(p, s) {
+    const id = String(p.lc);
+    const dots = [1, 2, 3, 4, 5].map(i => `<i class="${i <= p.freq ? 'on' : ''}"></i>`).join('');
+    const link = linkFor(p, s);
+    const head = `
+      <div class="prob-top">
+        <div class="prob-no">${p.lc === 'GfG' ? 'GfG' : '#' + esc(p.lc)}</div>
+        <div class="prob-title">
+          <h3>${esc(s && s.title ? s.title : p.name)}</h3>
+          <div class="meta-row">
+            <span class="badge ${p.diff}">${DIFF[p.diff]}</span>
+            <span class="dots" title="Interview frequency ${p.freq}/5">${dots}</span>
+            ${s ? `<span class="badge pat">${esc(s.pattern)}</span><span class="badge cx">Time ${esc(s.time)}</span><span class="badge cx">Space ${esc(s.space)}</span>` : ''}
+          </div>
+        </div>
+        <div class="prob-actions">
+          ${link ? `<a class="ext" href="${link.href}" target="_blank" rel="noopener">${link.label}</a>` : ''}
+          <button class="tick" data-id="${esc(id)}" aria-pressed="${solved.has(id)}">✓ <span>${solved.has(id) ? 'Solved' : 'Mark solved'}</span></button>
+        </div>
+      </div>`;
+    if (!s) return head + `<p class="coming">Solution coming.</p>`;
+
+    const idea = `<div class="idea">${[].concat(s.idea).map(t => `<p>${md(t)}</p>`).join('')}</div>`;
+    const code = `
+      <h4>Java solution</h4>
+      <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>${highlight(s.code.trim())}</code></pre></div>`;
+    const d = s.dry;
+    const dry = `
+      <h4>Dry run</h4>
+      <p class="dry-in"><b>Input</b>${esc(d.input)}</p>
+      <div class="tablewrap"><table class="dry">
+        <thead><tr>${d.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${d.rows.map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>
+      <p class="dry-out"><b>Output</b><span>${esc(d.out)}</span></p>`;
+    const notes = `
+      <div class="notes">
+        <div class="remember">
+          <h4>Remember</h4>
+          <ul>${s.remember.map(r => `<li>${md(r)}</li>`).join('')}</ul>
+          <p class="patline"><b>Pattern</b>${md(s.pattern)}</p>
+        </div>
+        <div class="jnotes">
+          <h4>Java methods used</h4>
+          <div class="tablewrap"><table><tbody>
+            ${s.java.map(([m, n]) => `<tr><td>${esc(m)}</td><td>${md(n)}</td></tr>`).join('')}
+          </tbody></table></div>
+        </div>
+      </div>`;
+    return head + idea + code + dry + notes;
+  }
+
+  const main = document.getElementById('main');
+  const rail = document.getElementById('rail');
+  const railSelect = document.getElementById('railSelect');
+  const total = PATTERNS.reduce((a, p) => a + p.problems.length, 0);
+  document.getElementById('eyeCount').textContent = `${total} solutions · ${PATTERNS.length} patterns`;
+
+  main.innerHTML = PATTERNS.map(pat => {
+    const data = window.SOL[pat.id] || { problems: {} };
+    return `
+      <section class="pattern" id="pat-${pat.id}" data-pat="${pat.id}">
+        <div class="pattern-head">
+          <div class="num">${pat.num} · ${pat.problems.length} problems</div>
+          <h2>${pat.icon} ${esc(pat.title)}</h2>
+          ${data.intro ? `<p>${md(data.intro)}</p>` : ''}
+          <div class="kw">Clues: ${esc(pat.keywords)}</div>
+        </div>
+        ${pat.problems.map(p => {
+          const s = data.problems[p.lc];
+          return `<article class="prob${solved.has(String(p.lc)) ? ' solved' : ''}" id="p-${p.lc}"
+            data-diff="${p.diff}" data-search="${esc((p.lc + ' ' + p.name + ' ' + (s && s.title || '') + ' ' + pat.title).toLowerCase())}">${card(p, s)}</article>`;
+        }).join('')}
+      </section>`;
+  }).join('') + `<p class="empty-msg" id="empty" hidden>Nothing matches. Try a shorter word or another filter.</p>`;
+
+  rail.innerHTML = PATTERNS.map(p => `<li><a href="#pat-${p.id}" data-pat="${p.id}">${esc(p.title)} <span data-n>${p.problems.length}</span></a></li>`).join('');
+  railSelect.innerHTML = PATTERNS.map(p => `<option value="pat-${p.id}">${esc(p.title)} (${p.problems.length})</option>`).join('');
+  railSelect.onchange = () => document.getElementById(railSelect.value).scrollIntoView();
+
+  // ---- ticks + meter ----
+  function meter() {
+    const n = PATTERNS.reduce((a, p) => a + p.problems.filter(x => solved.has(String(x.lc))).length, 0);
+    const pc = Math.round(n / total * 100);
+    document.getElementById('count').textContent = `${n} of ${total} solved`;
+    document.getElementById('pct').textContent = pc + '%';
+    document.getElementById('fill').style.width = pc + '%';
+  }
+  main.addEventListener('click', e => {
+    const t = e.target.closest('.tick');
+    if (t) {
+      const id = t.dataset.id;
+      solved.has(id) ? solved.delete(id) : solved.add(id);
+      save();
+      const on = solved.has(id);
+      t.setAttribute('aria-pressed', on);
+      t.querySelector('span').textContent = on ? 'Solved' : 'Mark solved';
+      t.closest('.prob').classList.toggle('solved', on);
+      meter();
+      return;
+    }
+    const c = e.target.closest('.copy');
+    if (c) {
+      const text = c.parentElement.querySelector('pre').innerText;
+      const done = () => { c.textContent = 'Copied'; setTimeout(() => (c.textContent = 'Copy'), 1200); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
+    }
+  });
+  document.getElementById('reset').onclick = () => {
+    solved.clear(); save();
+    document.querySelectorAll('.prob').forEach(a => {
+      a.classList.remove('solved');
+      const t = a.querySelector('.tick');
+      t.setAttribute('aria-pressed', 'false');
+      t.querySelector('span').textContent = 'Mark solved';
+    });
+    meter();
+  };
+
+  // ---- search + filters ----
+  const FILTERS = [['All', 'all'], ['Easy', 'E'], ['Medium', 'M'], ['Hard', 'H'], ['Not solved', 'todo'], ['Solved', 'done']];
+  let filter = 'all', query = '';
+  const filtersEl = document.getElementById('filters');
+  FILTERS.forEach(([label, val]) => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', val === 'all');
+    b.onclick = () => { filter = val; [...filtersEl.children].forEach(x => x.setAttribute('aria-pressed', x === b)); apply(); };
+    filtersEl.append(b);
+  });
+  function apply() {
+    const q = query.trim().toLowerCase();
+    let shownAll = 0;
+    document.querySelectorAll('.pattern').forEach(sec => {
+      let shown = 0;
+      sec.querySelectorAll('.prob').forEach(a => {
+        const id = a.id.slice(2);
+        let ok = !q || a.dataset.search.includes(q);
+        if (filter === 'E' || filter === 'M' || filter === 'H') ok = ok && a.dataset.diff === filter;
+        if (filter === 'todo') ok = ok && !solved.has(id);
+        if (filter === 'done') ok = ok && solved.has(id);
+        a.hidden = !ok;
+        if (ok) shown++;
+      });
+      sec.hidden = !shown;
+      shownAll += shown;
+      const link = rail.querySelector(`a[data-pat="${sec.dataset.pat}"]`);
+      link.querySelector('[data-n]').textContent = shown;
+      link.classList.toggle('empty', !shown);
+    });
+    document.getElementById('empty').hidden = shownAll > 0;
+  }
+  const qEl = document.getElementById('q');
+  qEl.addEventListener('input', e => { query = e.target.value; apply(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== qEl) { e.preventDefault(); qEl.focus(); }
+    if (e.key === 'Escape' && document.activeElement === qEl) { qEl.value = ''; query = ''; apply(); }
+  });
+
+  // ---- highlight current pattern in the rail ----
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        rail.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.pat === en.target.dataset.pat));
+        railSelect.value = en.target.id;
+      });
+    }, { rootMargin: '-10% 0px -80% 0px' });
+    document.querySelectorAll('.pattern').forEach(s => io.observe(s));
+  }
+
+  meter();
+  // jump to #p-<lc> after render (content was not there when the browser first tried)
+  if (location.hash) {
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el) requestAnimationFrame(() => el.scrollIntoView());
+  }
+})();
+</script>
+</body>
+</html>
