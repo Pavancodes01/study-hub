@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java DSA Code Templates — common blocks by data structure and pattern</title>
+<style>
+:root{
+  --pine:#0D1B1E;
+  --pine-2:#132A2E;
+  --surface:#163035;
+  --code:#0A1517;
+  --mint:#7FD1C1;
+  --coral:#FF6B4A;
+  --sun:#FFD166;
+  --sky:#5AB6FF;
+  --lilac:#C6A8FF;
+  --sand:#E9EDE9;
+  --muted:#8FA8A5;
+  --line:rgba(127,209,193,.18);
+  --radius:4px;
+  --display:"Avenir Next","Segoe UI Variable Display",Inter,system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{
+  margin:0;background:var(--pine);color:var(--sand);
+  font-family:var(--body);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+code{font-family:var(--mono);font-size:.88em;background:rgba(127,209,193,.1);padding:1px 5px;border-radius:3px;color:var(--mint)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+
+/* ---------- header ---------- */
+header{
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(127,209,193,.05),transparent 70%),var(--pine);
+  padding:48px 0 28px;
+}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mint);margin:0 0 14px}
+.eyebrow a{text-decoration:none}
+.eyebrow a:hover{text-decoration:underline}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6vw,64px);line-height:.98;letter-spacing:-.03em;margin:0 0 14px}
+h1 em{font-style:normal;color:var(--coral)}
+.lede{max-width:64ch;color:var(--muted);margin:0 0 26px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.search{position:relative;flex:1 1 280px;min-width:0}
+.search input{
+  width:100%;padding:12px 16px 12px 42px;
+  background:var(--pine-2);border:1px solid var(--line);border-radius:var(--radius);
+  color:var(--sand);font-family:var(--body);font-size:15px;
+}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{outline:2px solid var(--mint);outline-offset:1px;border-color:transparent}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.6}
+kbd{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:2px 6px;position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  font-family:var(--mono);font-size:12px;letter-spacing:.05em;background:transparent;color:var(--muted);
+  border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;transition:.15s;
+}
+.chip:hover{color:var(--sand);border-color:var(--mint)}
+.chip[aria-pressed="true"]{background:var(--mint);color:#08161a;border-color:var(--mint);font-weight:500}
+.chip:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.meter{margin-top:22px;display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.meter .track{flex:1;height:3px;background:var(--pine-2);border-radius:99px;overflow:hidden}
+.meter .fill{height:100%;width:0;background:var(--coral);transition:width .4s ease}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:36px;padding:32px 0 90px}
+.rail{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-right:6px}
+.rail h2{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail a{
+  display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:var(--radius);
+  text-decoration:none;font-size:13.5px;color:var(--sand);border-left:2px solid transparent;
+}
+.rail a:hover{background:var(--pine-2)}
+.rail a.on{border-left-color:var(--coral);background:var(--pine-2)}
+.rail a span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rail a.empty{opacity:.35}
+.rail-select{display:none}
+
+/* ---------- pattern section ---------- */
+.pattern{margin-bottom:56px}
+.pattern-head{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:22px}
+.pattern-head .num{font-family:var(--mono);font-size:12px;color:var(--coral);letter-spacing:.1em}
+.pattern-head h2{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.02em;margin:2px 0 6px}
+.pattern-head p{margin:0;color:var(--muted);font-size:14px;max-width:80ch}
+.pattern-head .kw{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:6px;opacity:.8}
+
+/* code */
+.codebox{position:relative}
+pre{
+  margin:0;background:var(--code);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.6;color:#d6e2e0;tab-size:4;
+}
+pre code{background:none;padding:0;border-radius:0;color:inherit;font-size:inherit}
+.copy{
+  position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:11px;
+  background:var(--pine-2);color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:4px 9px;cursor:pointer;
+}
+.copy:hover{color:var(--sand);border-color:var(--mint)}
+.k{color:#ff8f70}.t{color:#7FD1C1}.s{color:#FFD166}.n{color:#C6A8FF}.c{color:#6c8784;font-style:italic}.m{color:#5AB6FF}
+
+.empty-msg{font-family:var(--mono);font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center}
+.totop{
+  position:fixed;right:20px;bottom:20px;font-family:var(--mono);font-size:12px;text-decoration:none;
+  background:var(--surface);border:1px solid var(--line);padding:8px 12px;border-radius:var(--radius);color:var(--muted);
+}
+.totop:hover{color:var(--sand)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+footer button{background:none;border:none;color:var(--coral);font:inherit;cursor:pointer;text-decoration:underline}
+
+
+/* ---------- templates ---------- */
+.steps{margin:-10px 0 26px;padding-left:20px;color:var(--sand);max-width:72ch}
+.steps li{margin-bottom:4px}
+.rail h2.g2{margin-top:20px}
+.blk{background:var(--pine-2);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px 16px;margin-bottom:16px}
+.blk:target{border-color:var(--coral);box-shadow:0 0 0 1px var(--coral)}
+.blk h3{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:-.01em;margin:0 0 4px;line-height:1.3}
+.blk h3 a{text-decoration:none;color:var(--muted);font-family:var(--mono);font-size:12px;margin-left:6px;opacity:0;transition:.15s}
+.blk:hover h3 a{opacity:1}
+.blk .note{margin:0 0 10px;color:var(--muted);font-size:14px;max-width:90ch}
+.blk .codebox{margin-top:10px}
+.used{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:12.5px}
+.used b{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-right:4px}
+.pc{font-family:var(--mono);font-size:11.5px;text-decoration:none;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--sand);white-space:nowrap}
+.pc:hover{background:rgba(127,209,193,.08)}
+.pc.E{border-color:rgba(127,209,193,.45)}.pc.E i{color:var(--mint)}
+.pc.M{border-color:rgba(255,209,102,.45)}.pc.M i{color:var(--sun)}
+.pc.H{border-color:rgba(255,107,74,.45)}.pc.H i{color:var(--coral)}
+.pc i{font-style:normal;margin-right:4px}
+.pc.alt{border-style:dashed}
+.none{color:var(--muted);font-style:italic}
+.tip{margin:4px 0 16px;padding:10px 14px;border-left:3px solid var(--sun);background:rgba(255,209,102,.06);border-radius:var(--radius);font-size:14px}
+.solink{margin-top:8px;font-family:var(--mono);font-size:12px}
+.solink a{color:var(--sky);text-decoration:none;margin-right:12px}
+.solink a:hover{text-decoration:underline}
+.qp td:first-child{color:var(--sand)}
+.qp td:nth-child(2) a{color:var(--mint);text-decoration:none;font-family:var(--mono);font-size:12.5px}
+.qp td:nth-child(2) a:hover{text-decoration:underline}
+.gotchas{background:rgba(255,107,74,.06);border:1px solid rgba(255,107,74,.28);border-left:4px solid var(--coral);border-radius:var(--radius);padding:12px 18px 12px 34px;margin:18px 0 0}
+.gotchas li{margin-bottom:6px}
+mark{background:rgba(255,209,102,.3);color:inherit;border-radius:2px}
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr;gap:16px}
+  .rail{display:none}
+  .rail-select{display:block;width:100%;position:sticky;top:0;z-index:5;background:var(--pine-2);color:var(--sand);border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px;font-family:var(--body);font-size:14px}
+}
+@media (max-width:560px){ .wrap{padding:0 14px} .blk{padding:14px 12px} pre{font-size:12px;padding:12px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} html{scroll-behavior:auto} }
+@media print{
+  header .controls,.rail,.rail-select,.copy,.totop{display:none!important}
+  body{background:#fff;color:#000}
+  .blk{break-inside:avoid;background:#fff;border-color:#ccc}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap">
+    <p class="eyebrow"><a href="../index.html">← Revision shelf</a> · <a href="DSA_Interview_Frequency.html">Frequency list</a> · <a href="dsa-solutions.html">Solutions</a> · <span id="eyeCount">Code templates</span></p>
+    <h1>Java DSA<br><em>code templates</em>.</h1>
+    <p class="lede" id="lede"></p>
+    <ol class="steps" id="steps"></ol>
+    <div class="controls">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search blocks, code or problems — try “heap” or “merge”" aria-label="Search templates">
+        <kbd>/</kbd>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter sections"></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="rail" aria-label="Sections" id="rail"></nav>
+  <select class="rail-select" id="railSelect" aria-label="Jump to section"></select>
+  <main id="main"></main>
+</div>
+
+<a class="totop" href="#top">↑ Top</a>
+
+<script src="problems-data.js"></script>
+<script src="code-view.js"></script>
+<script src="templates-data.js"></script>
+<script>
+(function () {
+  const { esc, md, highlight } = window.CodeView;
+  const PROB = {};
+  PATTERNS.forEach(p => p.problems.forEach(x => { PROB[String(x.lc)] = x; }));
+  const PAT = Object.fromEntries(PATTERNS.map(p => [p.id, p]));
+
+  const chip = (lc, alt) => {
+    const p = PROB[String(lc)];
+    const no = p.lc === 'GfG' ? 'GfG' : '#' + p.lc;
+    return `<a class="pc ${p.diff}${alt ? ' alt' : ''}" href="dsa-solutions.html#p-${esc(p.lc)}" title="${alt ? 'Alternative approach for' : 'Used in'} ${esc(p.name)}"><i>${no}</i>${esc(p.name)}</a>`;
+  };
+
+  function block(b) {
+    const used = (b.used || []).map(lc => chip(lc)).join('');
+    const alt = (b.alt || []).map(lc => chip(lc, true)).join('');
+    const names = [...(b.used || []), ...(b.alt || [])].map(lc => lc + ' ' + PROB[String(lc)].name).join(' ');
+    return `
+      <div class="blk" id="t-${b.id}" data-search="${esc((b.title + ' ' + (b.note || '') + ' ' + b.code + ' ' + names + ' ' + (b.none || '')).toLowerCase())}">
+        <h3>${md(b.title)}<a href="#t-${b.id}" aria-label="Link to this block">#</a></h3>
+        ${b.note ? `<p class="note">${md(b.note)}</p>` : ''}
+        <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>${highlight(b.code.trim())}</code></pre></div>
+        <div class="used">
+          ${used ? `<b>Used in</b>${used}` : ''}
+          ${alt ? `<b>${used ? 'Also fits' : 'Alternative for'}</b>${alt}` : ''}
+          ${b.none ? `<span class="none">${md(b.none)}</span>` : ''}
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('lede').innerHTML = md(TEMPLATE_INTRO.lede);
+  document.getElementById('steps').innerHTML = TEMPLATE_INTRO.steps.map(s => `<li>${md(s)}</li>`).join('');
+  const nBlocks = TEMPLATES.reduce((a, s) => a + s.blocks.length, 0);
+  document.getElementById('eyeCount').textContent = `${nBlocks} templates · ${TEMPLATES.length} sections`;
+
+  const main = document.getElementById('main');
+  main.innerHTML = TEMPLATES.map(sec => `
+    <section class="pattern" id="s-${sec.id}" data-sec="${sec.id}" data-group="${sec.group}">
+      <div class="pattern-head">
+        <div class="num">${String(sec.num).padStart(2, '0')} · ${esc(sec.group)} · <span data-n>${sec.blocks.length}</span> blocks</div>
+        <h2>${esc(sec.title)}</h2>
+        <p>${md(sec.intro)}</p>
+        ${sec.sol ? `<div class="solink">See it used in the solutions → ${sec.sol.map(id => `<a href="dsa-solutions.html#pat-${id}">${PAT[id].icon} ${esc(PAT[id].title)}</a>`).join('')}</div>` : ''}
+      </div>
+      ${sec.blocks.map(block).join('')}
+      ${sec.tip ? `<p class="tip">${md(sec.tip)}</p>` : ''}
+    </section>`).join('') + `
+    <section class="pattern" id="s-quick" data-sec="quick" data-group="Quick pick">
+      <div class="pattern-head">
+        <div class="num">${TEMPLATES.length + 1} · Quick pick and Java gotchas</div>
+        <h2>Which template do the words point to?</h2>
+        <p>Spot the phrase in the problem, jump to the block.</p>
+      </div>
+      <div class="tablewrap"><table class="qp">
+        <thead><tr><th>Problem says</th><th>Reach for</th></tr></thead>
+        <tbody>${QUICK_PICK.map(([say, use, id]) => `<tr><td>${md(say)}</td><td><a href="#t-${id}">${esc(use)}</a></td></tr>`).join('')}</tbody>
+      </table></div>
+      <h4>Gotchas that cost marks</h4>
+      <ul class="gotchas">${GOTCHAS.map(g => `<li>${md(g)}</li>`).join('')}</ul>
+    </section>
+    <p class="empty-msg" id="empty" hidden>Nothing matches. Try a shorter word or another filter.</p>`;
+
+  // ---- rail ----
+  const rail = document.getElementById('rail');
+  const railSelect = document.getElementById('railSelect');
+  const groups = ['Data structures', 'Patterns'];
+  rail.innerHTML = groups.map((g, gi) => `
+    <h2${gi ? ' class="g2"' : ''}>${g}</h2>
+    <ol>${TEMPLATES.filter(s => s.group === g).map(s => `<li><a href="#s-${s.id}" data-sec="${s.id}">${esc(s.title)} <span data-n>${s.blocks.length}</span></a></li>`).join('')}</ol>`).join('') +
+    `<h2 class="g2">Reference</h2><ol><li><a href="#s-quick" data-sec="quick">Quick pick &amp; gotchas <span></span></a></li></ol>`;
+  railSelect.innerHTML = TEMPLATES.map(s => `<option value="s-${s.id}">${s.num}. ${esc(s.title)}</option>`).join('') + `<option value="s-quick">Quick pick &amp; gotchas</option>`;
+  railSelect.onchange = () => document.getElementById(railSelect.value).scrollIntoView();
+
+  // ---- copy ----
+  main.addEventListener('click', e => {
+    const c = e.target.closest('.copy');
+    if (!c) return;
+    const text = c.parentElement.querySelector('pre').innerText;
+    const done = () => { c.textContent = 'Copied'; setTimeout(() => (c.textContent = 'Copy'), 1200); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
+  });
+
+  // ---- search + filters ----
+  const FILTERS = [['All', 'all'], ['Data structures', 'Data structures'], ['Patterns', 'Patterns']];
+  let filter = 'all', query = '';
+  const filtersEl = document.getElementById('filters');
+  FILTERS.forEach(([label, val]) => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', val === 'all');
+    b.onclick = () => { filter = val; [...filtersEl.children].forEach(x => x.setAttribute('aria-pressed', x === b)); apply(); };
+    filtersEl.append(b);
+  });
+  function apply() {
+    const q = query.trim().toLowerCase();
+    let shownAll = 0;
+    document.querySelectorAll('.pattern').forEach(sec => {
+      const id = sec.dataset.sec;
+      const link = rail.querySelector(`a[data-sec="${id}"]`);
+      const groupOk = filter === 'all' || sec.dataset.group === filter;
+      if (id === 'quick') {
+        const ok = groupOk && filter === 'all' && !q;
+        sec.hidden = !ok; link.classList.toggle('empty', !ok);
+        return;
+      }
+      let shown = 0;
+      sec.querySelectorAll('.blk').forEach(b => {
+        const ok = groupOk && (!q || b.dataset.search.includes(q));
+        b.hidden = !ok;
+        if (ok) shown++;
+      });
+      sec.hidden = !shown;
+      shownAll += shown;
+      sec.querySelector('.pattern-head [data-n]').textContent = shown;
+      link.querySelector('[data-n]').textContent = shown;
+      link.classList.toggle('empty', !shown);
+    });
+    document.getElementById('empty').hidden = shownAll > 0 || (!q && filter === 'all');
+  }
+  const qEl = document.getElementById('q');
+  qEl.addEventListener('input', e => { query = e.target.value; apply(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== qEl) { e.preventDefault(); qEl.focus(); }
+    if (e.key === 'Escape' && document.activeElement === qEl) { qEl.value = ''; query = ''; apply(); }
+  });
+
+  // ---- current section in the rail ----
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        rail.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.sec === en.target.dataset.sec));
+        railSelect.value = en.target.id;
+      });
+    }, { rootMargin: '-10% 0px -80% 0px' });
+    document.querySelectorAll('.pattern').forEach(s => io.observe(s));
+  }
+
+  // jump to #t-<id> / #s-<id> after render
+  if (location.hash) {
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el) requestAnimationFrame(() => el.scrollIntoView());
+  }
+})();
+</script>
+</body>
+</html>

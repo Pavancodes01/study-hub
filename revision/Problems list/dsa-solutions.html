@@ -134,6 +134,7 @@ pre{
   margin:0;background:var(--code);border:1px solid var(--line);border-radius:var(--radius);
   padding:16px 18px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.6;color:#d6e2e0;tab-size:4;
 }
+pre code{background:none;padding:0;border-radius:0;color:inherit;font-size:inherit}
 .copy{
   position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:11px;
   background:var(--pine-2);color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:4px 9px;cursor:pointer;
@@ -169,6 +170,11 @@ th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:up
 .jnotes td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--mint);white-space:nowrap}
 .jnotes td:last-child{color:var(--muted)}
 .coming{color:var(--muted);font-style:italic;margin:14px 0 0}
+.tpl-used{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 0}
+.tpl-used b{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-right:4px}
+.tpl-used a{font-family:var(--mono);font-size:11.5px;text-decoration:none;color:var(--mint);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+.tpl-used a:hover{background:rgba(127,209,193,.08)}
+.tpl-used a.alt{border-style:dashed;color:var(--muted)}
 
 .empty-msg{font-family:var(--mono);font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center}
 .totop{
@@ -209,7 +215,7 @@ footer button{background:none;border:none;color:var(--coral);font:inherit;cursor
 
 <header id="top">
   <div class="wrap">
-    <p class="eyebrow"><a href="../index.html">← Revision shelf</a> · <a href="DSA_Interview_Frequency.html">Frequency list</a> · <span id="eyeCount">DSA solutions</span></p>
+    <p class="eyebrow"><a href="../index.html">← Revision shelf</a> · <a href="DSA_Interview_Frequency.html">Frequency list</a> · <a href="dsa-templates.html">Code templates</a> · <span id="eyeCount">DSA solutions</span></p>
     <h1>Every problem,<br><em>solved</em> and explained.</h1>
     <p class="lede">All problems from the DSA frequency list, grouped by pattern. Each one has a Java solution, a dry run on a small input, a note on how to remember it, and the Java methods it uses.</p>
     <div class="controls">
@@ -244,6 +250,8 @@ footer button{background:none;border:none;color:var(--coral);font:inherit;cursor
 </footer>
 
 <script src="problems-data.js"></script>
+<script src="code-view.js"></script>
+<script src="templates-data.js"></script>
 <script>
 // Each solutions/<id>.js file calls addSolutions(patternId, {intro, problems:{lc: {...}}})
 window.SOL = {};
@@ -281,31 +289,21 @@ function addSolutions(id, data) { window.SOL[id] = data; }
   } catch (e) { solved = new Set(MY_SOLVED); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...solved])); } catch (e) {} };
 
-  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  // tiny inline markdown: `code` and **bold**
-  const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  const { esc, md, highlight } = window.CodeView;   // code-view.js
 
-  // ---- minimal Java highlighter ----
-  const KW = new Set('abstract boolean break byte case catch char class continue default do double else enum extends final finally float for if implements import instanceof int interface long new null package private protected public return short static super switch this throw throws try var void while true false record'.split(' '));
-  const TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])+')|(\b\d[\d_]*(?:\.\d+)?[lLfFdD]?\b)|([A-Za-z_$][\w$]*)(\s*\()?|([\s\S])/g;
-  function highlight(src) {
-    let out = '', m;
-    TOKEN.lastIndex = 0;
-    while ((m = TOKEN.exec(src))) {
-      if (m[1]) out += `<span class="c">${esc(m[1])}</span>`;
-      else if (m[2]) out += `<span class="s">${esc(m[2])}</span>`;
-      else if (m[3]) out += `<span class="n">${esc(m[3])}</span>`;
-      else if (m[4]) {
-        const w = m[4];
-        if (KW.has(w)) out += `<span class="k">${w}</span>`;
-        else if (/^[A-Z]/.test(w)) out += `<span class="t">${w}</span>`;
-        else if (m[5]) out += `<span class="m">${w}</span>`;
-        else out += w;
-        if (m[5]) out += esc(m[5]);
-      } else out += esc(m[6]);
-    }
-    return out;
-  }
+  // problem → template blocks that use it (templates-data.js)
+  const TPL = {};
+  (typeof TEMPLATES !== 'undefined' ? TEMPLATES : []).forEach(sec => sec.blocks.forEach(b => {
+    (b.used || []).forEach(lc => (TPL[lc] = TPL[lc] || []).push({ id: b.id, title: b.title }));
+    (b.alt || []).forEach(lc => (TPL[lc] = TPL[lc] || []).push({ id: b.id, title: b.title, alt: true }));
+  }));
+  const tplLine = lc => {
+    const list = TPL[lc];
+    if (!list) return '';
+    const short = t => t.replace(/\s*\(.*\)\s*$/, '');
+    return `<p class="tpl-used"><b>Templates used</b>${list.map(t =>
+      `<a class="${t.alt ? 'alt' : ''}" href="dsa-templates.html#t-${t.id}" title="${t.alt ? 'Alternative approach' : 'Code template'}">${esc(short(t.title))}${t.alt ? ' (alt)' : ''}</a>`).join('')}</p>`;
+  };
 
   const DIFF = { E: 'Easy', M: 'Medium', H: 'Hard' };
   const linkFor = (p, s) => {
@@ -363,7 +361,7 @@ function addSolutions(id, data) { window.SOL[id] = data; }
           </tbody></table></div>
         </div>
       </div>`;
-    return head + idea + code + dry + notes;
+    return head + idea + code + dry + notes + tplLine(id);
   }
 
   const main = document.getElementById('main');

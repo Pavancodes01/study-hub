@@ -111,7 +111,7 @@ class Solution {
     public int[] topKFrequent(int[] nums, int k) {
         Map<Integer, Integer> count = new HashMap<>();
         for (int x : nums) count.merge(x, 1, Integer::sum);
-        PriorityQueue<Integer> heap = new PriorityQueue<>((a, b) -> count.get(a) - count.get(b)); // by count
+        PriorityQueue<Integer> heap = new PriorityQueue<>((a, b) -> Integer.compare(count.get(a), count.get(b))); // by count
         for (int x : count.keySet()) {
             heap.offer(x);
             if (heap.size() > k) heap.poll();                 // drop the least frequent
@@ -135,7 +135,7 @@ class Solution {
       },
       remember: [
         '**Count → size-k min-heap by count**.',
-        'Comparator reads the map: `(a, b) -> count.get(a) - count.get(b)`.',
+        'Comparator reads the map: `(a, b) -> Integer.compare(count.get(a), count.get(b))`.',
         'O(n) alternative: bucket sort, index = frequency.'
       ],
       pattern: 'Heap · top K by frequency',
@@ -161,7 +161,7 @@ class Solution {
         int[] cnt = new int[26];
         for (char c : s.toCharArray()) cnt[c - 'a']++;
         // {letter, count}: most frequent first, ties by letter
-        PriorityQueue<int[]> pq = new PriorityQueue<>((x, y) -> x[1] != y[1] ? y[1] - x[1] : x[0] - y[0]);
+        PriorityQueue<int[]> pq = new PriorityQueue<>((x, y) -> x[1] != y[1] ? Integer.compare(y[1], x[1]) : Integer.compare(x[0], y[0]));
         for (int i = 0; i < 26; i++) if (cnt[i] > 0) pq.offer(new int[]{i, cnt[i]});
         StringBuilder sb = new StringBuilder();
         while (pq.size() >= 2) {
