@@ -155,7 +155,7 @@ footer button{background:none;border:none;color:var(--coral);font:inherit;cursor
 
 <header>
   <div class="wrap">
-    <p class="eyebrow"><a href="../index.html" style="color:inherit;text-decoration:none">← Home</a> · Study shelf · 19 notes</p>
+    <p class="eyebrow"><a href="../index.html" style="color:inherit;text-decoration:none">← Home</a> · Study shelf · 20 notes</p>
     <h1>Everything you<br>meant to <em>revise</em>.</h1>
     <p class="lede">Every cheat sheet, visual guide, and interactive demo in this folder, in one place. Search it, filter it, tick off what you've been through.</p>
 
@@ -208,10 +208,12 @@ const NOTES = [
   {t:"3D Logic Gates", d:"AND, OR, XOR and friends, wired up in three dimensions.", f:"Concepts/logic-gates-3d.html", g:"Interactive", c:"#5AB6FF"},
   {t:"“Hi” → ChatGPT", d:"A 3D journey following one message through a language model.", f:"Concepts/ChatGPT_Message_3D_Journey.html", g:"Interactive", c:"#5AB6FF"},
 
+  {t:"Top 80 DSA — most asked", d:"The 80 most repeated interview problems (20 easy, 53 medium, 7 hard) by pattern: one-line idea, example, short plain Java. Tick them off as you go.", f:"Problems list/top-80.html", g:"Top 80", c:"#FF6B4A"},
+
   {t:"Stick Cricket", d:"For when the revision has gone on long enough.", f:"stick-cricket.html", g:"Break", c:"#FF8FB1"}
 ];
 
-const GROUPS = ["Prep","Java","Spring","Frontend","DSA","Interactive","Break"];
+const GROUPS = ["Prep","Java","Spring","Frontend","DSA","Top 80","Interactive","Break"];
 const KEY = "revision-progress-v1";
 let done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
 let filter = "All", query = "";
