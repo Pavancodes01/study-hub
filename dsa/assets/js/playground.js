@@ -3,7 +3,7 @@
 //   title, hint, inputs:[{ph, type:'number'|'text', def}], varName,
 //   init() -> state (plain JSON),
 //   ops:[{ id, label, args:0|1|2, use:[input indexes, default 0..args-1], cost, run(state, a, b) -> {msg, java, ret, hl, err} }],
-//   view(state, hl) -> [Viz panels],
+//   view(state, hl) -> [panels, see viz.js],
 //   random(state) -> [[opId, a, b], ...]   (optional, for "Random fill")
 // }
 // run() changes state in place. Returning err leaves the state untouched (it is restored from a copy).
@@ -16,30 +16,30 @@
     var inputs = play.inputs || [{ ph: 'value', type: 'number' }];
     root.className = 'play';
     root.innerHTML =
-      '<div class="play-main"><div class="play-h"><h2>' + esc(play.title || 'Playground') + '</h2>' +
-      '<p class="sub">' + DSA.fmt(play.hint || 'Type a value, then press an operation.') + '</p></div>' +
+      '<h2>' + esc(play.title || 'Playground') + '</h2><p class="lead">' + DSA.fmt(play.hint || 'Type a value, then press an operation.') + '</p>' +
       '<div class="play-ctl"><div class="play-in">' + inputs.map(function(f, i){
         return '<input type="text" data-i="' + i + '" aria-label="' + esc(f.ph) + '" placeholder="' + esc(f.ph) + '" spellcheck="false" autocomplete="off" autocapitalize="off"' +
           (f.type === 'number' ? ' inputmode="numeric"' : '') + (f.def !== undefined ? ' value="' + esc(f.def) + '"' : '') + '>';
       }).join('') + '</div>' +
       '<div class="play-ops">' + play.ops.map(function(o){
-        return '<button class="btn sm op" type="button" data-op="' + esc(o.id) + '">' + esc(o.label) + (o.cost ? '<i>' + esc(o.cost) + '</i>' : '') + '</button>';
+        return '<button class="btn op" type="button" data-op="' + esc(o.id) + '">' + esc(o.label) + (o.cost ? '<i>' + esc(o.cost) + '</i>' : '') + '</button>';
       }).join('') + '</div>' +
-      '<div class="play-util"><button class="btn sm" type="button" data-a="undo">Undo</button>' +
-      '<button class="btn sm" type="button" data-a="rand">Random fill</button>' +
-      '<button class="btn sm" type="button" data-a="reset">Reset</button></div></div>' +
-      '<div class="stage"></div><div class="msg" aria-live="polite"></div></div>' +
-      '<div class="play-log"><div class="code"><button class="copy" type="button">Copy</button><div class="lg-h">Java you ran</div><pre><code></code></pre></div></div>';
+      '<div class="play-util"><button class="btn" type="button" data-a="undo">Undo</button>' +
+      '<button class="btn" type="button" data-a="rand">Random fill</button>' +
+      '<button class="btn" type="button" data-a="reset">Reset</button></div></div>' +
+      '<div class="play-grid"><div class="play-main"><div class="stage"></div><div class="msg" aria-live="polite"></div></div>' +
+      '<div class="play-log"><div class="code"><button class="copy" type="button">Copy</button><div class="lg-h">Java you ran</div><pre><code></code></pre></div></div></div>';
 
-    var stage = root.querySelector('.stage'), msg = root.querySelector('.msg');
+    var show = Viz.live(root.querySelector('.stage')), msg = root.querySelector('.msg');
     var logCode = root.querySelector('.play-log code');
     var ins = root.querySelectorAll('.play-in input');
     var undoBtn = root.querySelector('[data-a=undo]');
     var state, hist, log, hl;
 
     function draw(){
-      Viz.renderPanels(stage, play.view(state, hl || {}));
-      logCode.textContent = log.length ? log.join('\n') : '// operations you press show up here';
+      show(play.view(state, hl || {}));
+      logCode.innerHTML = Player.paint(log.length ? log.join('\n') : '// operations you press show up here');
+      var pre = logCode.parentNode; pre.scrollTop = pre.scrollHeight;
       undoBtn.disabled = !hist.length;
     }
     function reset(){
@@ -73,7 +73,7 @@
       if (r.java) log.push(r.java + (r.ret !== undefined ? '   // → ' + r.ret : ''));
       if (log.length > 40) log.splice(play.setup ? 1 : 0, 1);
       hl = r.hl || {};
-      if (!quiet){ msg.className = 'msg' + (r.ok ? ' found' : ''); msg.innerHTML = DSA.fmt(r.msg || ''); }
+      if (!quiet){ msg.className = 'msg' + (r.ok ? ' good' : ''); msg.innerHTML = DSA.fmt(r.msg || ''); }
       return true;
     }
     function press(id){

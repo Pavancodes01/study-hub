@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Compare Structures · DSA in Java</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="../revision/viz/toy.css">
+<link rel="stylesheet" href="../revision/viz/site.css">
+<link rel="stylesheet" href="../revision/viz/course.css">
+<link rel="stylesheet" href="assets/css/dsa.css">
+<script src="../revision/viz/site.js"></script>
 <script src="assets/js/store.js"></script>
 <script src="assets/js/core.js"></script>
 </head>
-<body>
-<header class="hero">
-  <p class="eyebrow">Side by side</p>
+<body class="dsa">
+<section class="band"><div class="title">
+  <p class="crumb">Side by side</p>
   <h1>Compare data structures</h1>
-  <p class="lede">Every structure is a trade: something gets fast because something else gets slow. Use the chooser when you know what you need, the table when you want the whole picture, and the duels when two Java classes look interchangeable.</p>
-</header>
+  <p class="one">Every structure is a trade: something gets fast because something else gets slow. Use the chooser when you know what you need, the table when you want the whole picture, and the duels when two Java classes look interchangeable.</p>
+</div></section>
 
-<div class="wrap">
   <nav class="toc" aria-label="Sections">
     <p>On this page</p>
     <ol>
@@ -27,29 +27,29 @@
       <li><a href="#duels">Java class duels</a></li>
     </ol>
   </nav>
-  <main>
-    <section class="sec" id="need">
+<main>
+    <section class="band paper sec" id="need"><div class="in">
       <h2>I need to…</h2>
-      <p class="intro">Pick what your problem does most often. The answer is the structure that makes <b>that</b> operation cheap.</p>
+      <p class="lead">Pick what your problem does most often. The answer is the structure that makes <b>that</b> operation cheap.</p>
       <div class="filters" id="needs" role="group" aria-label="Needs"></div>
       <div id="needOut" aria-live="polite"></div>
-    </section>
+    </div></section>
 
-    <section class="sec" id="table">
+    <section class="band sky sec" id="table"><div class="in">
       <h2>Big-O table</h2>
-      <p class="intro">Average cases. "avg" means hashing with a decent hash function; "amortized" means occasional slow steps averaged over many fast ones. Click a name to open its page.</p>
+      <p class="lead">Average cases. "avg" means hashing with a decent hash function; "amortized" means occasional slow steps averaged over many fast ones. Click a name to open its page.</p>
       <div class="legend-o"><span class="bo o-good">O(1)</span> instant <span class="bo o-good2">O(log n)</span> fast <span class="bo o-mid">O(n)</span> grows with size <span class="bo o-bad">O(n log n)</span> slow</div>
       <div id="bigTbl"></div>
-    </section>
+    </div></section>
 
-    <section class="sec" id="duels">
+    <section class="band paper sec" id="duels"><div class="in">
       <h2>Java class duels</h2>
-      <p class="intro">Pairs that compile in the same places but behave differently.</p>
+      <p class="lead">Pairs that compile in the same places but behave differently.</p>
       <div class="duel" id="duelBox"></div>
-    </section>
-  </main>
-</div>
+    </div></section>
+</main>
 <footer>All structures are linked from the <a href="structures.html">structures page</a>.</footer>
+<script src="../revision/viz/player.js"></script>
 <script src="assets/js/ds-render.js"></script>
 <script>
 DSA.topbar('ds');
@@ -78,11 +78,11 @@ DSA.boot('', DSA.dsFiles(''), function(){
   needs.innerHTML = NEEDS.map(function(n, i){ return '<button class="btn sm" type="button" data-i="' + i + '" aria-pressed="false">' + esc(n[0]) + '</button>'; }).join('');
   function choose(i){
     var n = NEEDS[i];
-    needs.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.i == i ? 'true' : 'false'); b.classList.toggle('primary', b.dataset.i == i); });
-    document.getElementById('needOut').innerHTML = '<div class="uses" style="margin-top:6px">' + n[1].map(function(r, k){
+    needs.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.i == i ? 'true' : 'false'); b.classList.toggle('pri', b.dataset.i == i); });
+    document.getElementById('needOut').innerHTML = '<div class="uses">' + n[1].map(function(r, k){
       var d = DSA.getDS(r[0]), c = (d && d.compare) || {};
-      return '<a class="use" href="structure.html?d=' + r[0] + '"><b>' + (k ? 'Also: ' : 'Use: ') + esc(d ? d.title : r[0]) + '</b><span>' + fmt(r[1]) + '</span><span>' + [c.access, c.search, c.insert, c.remove].filter(Boolean).map(DSA.bigO).join(' ') + '</span></a>';
-    }).join('') + '<div class="bug"><b>Avoid: ' + esc((DSA.getDS(n[2]) || {}).title || n[2]) + '</b><p>' + fmt(n[3]) + '</p></div></div>';
+      return '<a class="item use" href="structure.html?d=' + r[0] + '"><b>' + (k ? 'Also: ' : 'Use: ') + esc(d ? d.title : r[0]) + '</b><span>' + fmt(r[1]) + '</span><span>' + [c.access, c.search, c.insert, c.remove].filter(Boolean).map(DSA.bigO).join(' ') + '</span></a>';
+    }).join('') + '<div class="item avoid"><b>Avoid: ' + esc((DSA.getDS(n[2]) || {}).title || n[2]) + '</b><p>' + fmt(n[3]) + '</p></div></div>';
   }
   needs.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ choose(+b.dataset.i); }); });
   choose(0);
@@ -91,7 +91,7 @@ DSA.boot('', DSA.dsFiles(''), function(){
   document.getElementById('bigTbl').innerHTML = '<div class="tbl cmp"><table><thead><tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Order</th><th>Memory</th><th>Java</th></tr></thead><tbody>' +
     all.map(function(d){
       var c = d.compare || {};
-      return '<tr><td>' + link(d.slug) + (c.note ? '<br><span class="note">' + esc(c.note) + '</span>' : '') + '</td>' +
+      return '<tr><td>' + link(d.slug) + (c.note ? '<br><span class="small">' + esc(c.note) + '</span>' : '') + '</td>' +
         [c.access, c.search, c.insert, c.remove].map(function(x){ return '<td>' + (x ? DSA.bigO(x) : '') + '</td>'; }).join('') +
         '<td>' + esc(c.ordered || '') + '</td><td>' + esc(c.space || '') + '</td><td><code>' + esc(c.java || '') + '</code></td></tr>';
     }).join('') + '</tbody></table></div>';
@@ -106,9 +106,9 @@ DSA.boot('', DSA.dsFiles(''), function(){
     ['Fenwick vs segment tree', ['', 'Fenwick', 'Segment tree'], [['prefix / range sum', 'O(log n)', 'O(log n)'], ['range min / max', 'no', 'yes'], ['code', '~10 lines', '~30 lines'], ['memory', 'n + 1', '2n–4n']], 'Sums only: **Fenwick**. Min, max, or anything fancier: **segment tree**.', ['fenwick', 'segment-tree']]
   ];
   document.getElementById('duelBox').innerHTML = DUELS.map(function(d){
-    return '<div class="concept"><h3>' + esc(d[0]) + '</h3><div class="tbl" style="margin-bottom:10px"><table style="min-width:0"><thead><tr>' + d[1].map(function(h){ return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    return '<div class="concept"><h3>' + esc(d[0]) + '</h3><div class="tbl"><table><thead><tr>' + d[1].map(function(h){ return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       d[2].map(function(r){ return '<tr>' + r.map(function(c, i){ return '<td>' + (i ? (/^O\(/.test(c) ? DSA.bigO(c) : fmt(c)) : '<b>' + fmt(c) + '</b>') + '</td>'; }).join('') + '</tr>'; }).join('') +
-      '</tbody></table></div><p>' + fmt(d[3]) + '</p><p class="note" style="margin:0">' + d[4].map(link).join(' · ') + '</p></div>';
+      '</tbody></table></div><p>' + fmt(d[3]) + '</p><p class="from">' + d[4].map(link).join(' · ') + '</p></div>';
   }).join('');
   DSA.tocSpy();
 });

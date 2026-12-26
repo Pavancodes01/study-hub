@@ -7,14 +7,14 @@
   function norm(s){ return String(s).replace(/\s+/g, '').replace(/;+$/, ''); }
 
   function header(d, kind, done){
-    return '<div class="drill-h"><h3>' + esc(d.title) + '</h3><span class="tag">' + kind + '</span>' +
-      '<span class="state">' + (done ? 'Passed' : '') + '</span></div>' +
+    return '<div class="drill-h"><h4>' + esc(d.title) + '</h4><span class="k">' + kind + '</span>' +
+      '<span class="ok">' + (done ? 'Passed' : '') + '</span></div>' +
       (d.ask ? '<p class="ask">' + DSA.fmt(d.ask) + '</p>' : '');
   }
 
   function markPassed(box, slug, id){
     Store.setDrill(slug, id);
-    box.querySelector('.state').textContent = 'Passed';
+    box.querySelector('.ok').textContent = 'Passed';
     document.dispatchEvent(new CustomEvent('dsa:progress'));
   }
 
@@ -35,8 +35,8 @@
     });
     html += esc(code.slice(last));
     box.innerHTML = header(d, 'fill in the blanks', Store.drillDone(slug, d.id)) +
-      '<div class="fb"><pre>' + html + '</pre></div>' +
-      '<div class="row"><button class="btn primary sm" type="button" data-a="check">Check</button>' +
+      '<div class="fillcode"><pre>' + html + '</pre></div>' +
+      '<div class="row"><button class="btn pri sm" type="button" data-a="check">Check</button>' +
       '<button class="btn sm" type="button" data-a="hint">Hint</button>' +
       '<button class="btn sm" type="button" data-a="show">Show answers</button>' +
       '<button class="btn sm" type="button" data-a="clear">Clear</button><span class="res" aria-live="polite"></span></div>';
@@ -47,7 +47,7 @@
       var good = 0;
       inputs.forEach(function(inp, i){
         var ok = answers[i].some(function(a){ return norm(a) === norm(inp.value); });
-        inp.classList.toggle('ok', ok);
+        inp.classList.toggle('good', ok);
         inp.classList.toggle('bad', !ok);
         if (ok) good++;
       });
@@ -56,7 +56,7 @@
         res.className = 'res';
       } else if (good === inputs.length){
         res.textContent = 'All correct. Now type the whole thing from memory once.';
-        res.className = 'res ok';
+        res.className = 'res good';
         markPassed(box, slug, d.id);
       } else {
         res.textContent = good + ' of ' + inputs.length + ' correct. Red boxes need another look.';
@@ -74,7 +74,7 @@
           var n = 0;
           while (n < have.length && n < a.length && have[n] === a[n]) n++;
           inp.value = a.slice(0, Math.min(a.length, n + Math.max(1, Math.ceil(a.length / 4))));
-          inp.classList.remove('ok', 'bad');
+          inp.classList.remove('good', 'bad');
           inp.focus();
           res.textContent = 'Blank ' + (i + 1) + ': started it for you.';
           res.className = 'res';
@@ -85,13 +85,13 @@
     });
     box.querySelector('[data-a=show]').addEventListener('click', function(){
       revealed = true;
-      inputs.forEach(function(inp, i){ inp.value = answers[i][0]; inp.classList.remove('bad'); inp.classList.add('ok'); });
+      inputs.forEach(function(inp, i){ inp.value = answers[i][0]; inp.classList.remove('bad'); inp.classList.add('good'); });
       res.textContent = 'Answers shown. Clear and try again without looking.';
       res.className = 'res';
     });
     box.querySelector('[data-a=clear]').addEventListener('click', function(){
       revealed = false;
-      inputs.forEach(function(inp){ inp.value = ''; inp.classList.remove('ok', 'bad'); });
+      inputs.forEach(function(inp){ inp.value = ''; inp.classList.remove('good', 'bad'); });
       res.textContent = '';
       if (inputs[0]) inputs[0].focus();
     });
@@ -118,9 +118,9 @@
     box.innerHTML = header(d, 'idea to code' + (d.extra && d.extra.length ? ' · has wrong lines' : ''), Store.drillDone(slug, d.id)) +
       '<div class="ord"><div><p class="ord-sub">The idea, in plain English</p><ol class="idea-steps">' +
       d.ideaSteps.map(function(s){ return '<li>' + DSA.fmt(s) + '</li>'; }).join('') + '</ol></div>' +
-      '<div><p class="ord-sub">Your code (drag or use arrows to reorder)</p><ul class="lines ans"></ul>' +
-      '<div class="pool"><p class="ord-sub" style="margin-top:12px">Lines to use (click to add' + (d.extra && d.extra.length ? '; some lines are traps' : '') + ')</p><ul class="lines src"></ul></div></div></div>' +
-      '<div class="row"><button class="btn primary sm" type="button" data-a="check">Check</button>' +
+      '<div><p class="ord-sub">Your code (drag or use arrows to reorder)</p><ul class="olist lines ans"></ul>' +
+      '<div class="pool"><p class="ord-sub">Lines to use (click to add' + (d.extra && d.extra.length ? '; some lines are traps' : '') + ')</p><ul class="olist lines src"></ul></div></div></div>' +
+      '<div class="row"><button class="btn pri sm" type="button" data-a="check">Check</button>' +
       '<button class="btn sm" type="button" data-a="show">Show answer</button>' +
       '<button class="btn sm" type="button" data-a="reset">Start over</button><span class="res" aria-live="polite"></span></div>';
     var ansEl = box.querySelector('.ans'), srcEl = box.querySelector('.src'), res = box.querySelector('.res');
@@ -137,7 +137,7 @@
         li.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); move(x, true); } });
         srcEl.appendChild(li);
       });
-      if (!pool.length) srcEl.innerHTML = '<li style="background:transparent;color:var(--muted)">All lines placed.</li>';
+      if (!pool.length) srcEl.innerHTML = '<li class="empty">All lines placed.</li>';
       ansEl.innerHTML = '';
       ans.forEach(function(x, i){
         var li = document.createElement('li');
@@ -152,7 +152,7 @@
         dragify(li, i);
         ansEl.appendChild(li);
       });
-      if (!ans.length) ansEl.innerHTML = '<li style="background:transparent;color:#8D99B0">Click lines below to build your solution.</li>';
+      if (!ans.length) ansEl.innerHTML = '<li class="empty">Click lines below to build your solution.</li>';
     }
     function move(x, toAns){
       if (toAns){ pool = pool.filter(function(y){ return y !== x; }); ans.push(x); }
@@ -200,14 +200,14 @@
       ans.forEach(function(x, i){
         var ok = i < correct.length && x.text.trim() === correct[i].trim();
         if (ok) good++;
-        if (lis[i]){ lis[i].classList.toggle('ok', ok); lis[i].classList.toggle('bad', !ok); }
+        if (lis[i]){ lis[i].classList.toggle('good', ok); lis[i].classList.toggle('bad', !ok); }
       });
       if (good === correct.length && ans.length === correct.length && revealed){
         res.textContent = 'Matches, but the answer was shown. Press Start over and rebuild it to pass.';
         res.className = 'res';
       } else if (good === correct.length && ans.length === correct.length){
         res.textContent = 'Correct order. Read it once more and say what each line does.';
-        res.className = 'res ok';
+        res.className = 'res good';
         markPassed(box, slug, d.id);
       } else if (ans.length < correct.length){
         res.textContent = good + ' lines in the right place. ' + (correct.length - ans.length) + ' more line(s) needed.';

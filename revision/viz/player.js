@@ -16,6 +16,7 @@
   const all = new Set(); let used = null;
   const seen = p => { const q = p.host.getBoundingClientRect(); return Math.min(q.bottom, innerHeight) - Math.max(q.top, 0); };
   const active = () => { all.forEach(p => { if (!p.host.isConnected) p.close(); }); if (used && all.has(used) && seen(used) > 120) return used; return [...all].sort((a, b) => seen(b) - seen(a))[0]; };
+  const strip = () => { const t = document.querySelector('.toc'); return t ? t.offsetHeight : 0; }; // a contents strip that stays at the top
   // o.fill(step, index) can write its own side panel instead of code and variables.
   window.Player = function (host, o) {
     all.forEach(p => { if (p.host === host || !p.host.isConnected) p.close(); else p.stop(); }); host.innerHTML = HTML(o.side); const $ = i => host.querySelector('.vp-' + i), { steps } = o; let at = 0, timer = 0, rate = 1, view = null; const me = { stop, host, close() { clearTimeout(timer); timer = 0; all.delete(me); if (view && view.stage && view.stage.dispose) view.stage.dispose(); view = null; } }; all.add(me);
@@ -42,7 +43,7 @@
     function go(n, anim = true) { const from = at; at = n; ui(); if (view) view.show(at, from, anim && at > 0); }
     function stop() { clearTimeout(timer); timer = 0; if (all.has(me) && $('play')) ui(); }
     // on phones the first step brings the stage up, so that stage and code fit above the controls
-    let moved = false; const lift = () => { if (moved) return; moved = true; const m = $('main').getBoundingClientRect(), d = $('dock'); if (getComputedStyle(d).position === 'sticky' && m.top > 12 && m.bottom > d.getBoundingClientRect().top) scrollBy({ top: m.top - 8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+    let moved = false; const lift = () => { if (moved) return; moved = true; const m = $('main').getBoundingClientRect(), d = $('dock'); if (getComputedStyle(d).position === 'sticky' && m.top > 12 + strip() && m.bottom > d.getBoundingClientRect().top) scrollBy({ top: m.top - 8 - strip(), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
     const fwd = () => { lift(); go(at === steps.length - 1 ? 0 : at + 1); };
     const auto = () => { timer = setTimeout(() => { if (at === steps.length - 1) return stop(); fwd(); at === steps.length - 1 ? stop() : auto(); }, wait(steps[at])); };
     $('next').onclick = () => { if (at === steps.length - 1 && o.onEnd && o.onEnd()) return; stop(); fwd(); }; $('back').onclick = () => { stop(); if (at) go(at - 1, false); };
@@ -52,7 +53,7 @@
     if ($('copy')) $('copy').onclick = async () => { try { await navigator.clipboard.writeText(o.text); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select it'; } setTimeout(() => { if ($('copy')) $('copy').textContent = 'Copy'; }, 1800); };
     me.key = e => { if (e.key === 'ArrowRight') { stop(); fwd(); } else if (e.key === 'ArrowLeft') { stop(); if (at) go(at - 1, false); } else return; e.preventDefault(); };
     // on a wide screen the stage takes the height that is left, so stage and controls are visible together
-    const size = () => { const m = $('main'); if (!m) return; const wide = matchMedia('(min-width:1024px)').matches; m.style.setProperty('--h', wide ? Math.max(400, Math.min(700, innerHeight - (o.inline ? 84 : m.getBoundingClientRect().top + scrollY) - $('dock').offsetHeight - 26)) + 'px' : 'auto'); };
+    const size = () => { const m = $('main'); if (!m) return; const wide = matchMedia('(min-width:1024px)').matches; m.style.setProperty('--h', wide ? Math.max(400, Math.min(700, innerHeight - (o.inline ? 84 + strip() : m.getBoundingClientRect().top + scrollY) - $('dock').offsetHeight - 26)) + 'px' : 'auto'); };
     me.size = size; ui(); size();
     at = Math.min(o.start || 0, steps.length - 1);
     try { view = window.Mount && o.lazy ? Mount($('stage'), el => o.make(el, $('main'))) : o.make($('stage'), $('main')); if (view.simple) $('main').classList.add('simple'); view.show(at, at, false); }

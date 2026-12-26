@@ -9,7 +9,7 @@
 
   function tabsHtml(tabs){
     if (!tabs || !tabs.length) return '';
-    return '<div class="tabs"><div role="tablist">' + tabs.map(function(t, i){
+    return '<div class="codetabs"><div role="tablist" class="seg">' + tabs.map(function(t, i){
       return '<button role="tab" type="button" aria-selected="' + (i === 0) + '">' + esc(t.name) + '</button>';
     }).join('') + '</div>' + tabs.map(function(t, i){
       return '<div class="panel"' + (i ? ' hidden' : '') + '>' + DSA.codeBlock(t.code) + (t.note ? '<p class="note">' + fmt(t.note) + '</p>' : '') + '</div>';
@@ -24,7 +24,7 @@
   }
 
   function section(id, title, intro, body){
-    return '<section class="sec" id="' + id + '"><h2>' + esc(title) + '</h2>' + (intro ? '<p class="intro">' + fmt(intro) + '</p>' : '') + body + '</section>';
+    return { id: id, body: '<h2>' + esc(title) + '</h2>' + (intro ? '<p class="lead">' + fmt(intro) + '</p>' : '') + body };
   }
 
   window.renderPattern = function(p, all){
@@ -37,7 +37,7 @@
     // When to use
     toc.push(['when', 'When to use']);
     secs.push(section('when', 'When to use it', 'Spot these clues in the problem statement.',
-      '<ul class="clues">' + p.clues.map(function(c){ return '<li>' + fmt(c) + '</li>'; }).join('') + '</ul>' +
+      '<ul class="chips">' + p.clues.map(function(c){ return '<li>' + fmt(c) + '</li>'; }).join('') + '</ul>' +
       '<h3>The picture in your head</h3><div class="idea">' + p.idea.map(function(s){ return '<p>' + fmt(s) + '</p>'; }).join('') + '</div>' +
       (p.pick ? '<h3>Which version?</h3>' + table(['If the problem says…', 'Use', 'Start with'], p.pick) : '')));
 
@@ -51,11 +51,11 @@
     toc.push(['grp', 'Templates']);
     p.variants.forEach(function(v){
       toc.push([v.id, v.short || v.name]);
-      secs.push('<section class="sec" id="' + v.id + '"><h2>' + esc(v.name) + '</h2><p class="intro">' + fmt(v.intro) + '</p>' +
+      secs.push(section(v.id, v.name, v.intro,
         (v.start ? '<div class="start">' + esc(v.start) + '</div>' : '') +
         '<div class="vstrips" data-v="' + v.id + '"></div>' +
         '<div class="pat"><dl class="rules">' + v.rules.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + ddHtml(r[1]) + '</dd>'; }).join('') +
-        (v.probs ? '<dd class="probs"><b>Practice:</b> ' + fmt(v.probs) + '</dd>' : '') + '</dl>' + tabsHtml(v.tabs) + '</div></section>');
+        (v.probs ? '<dd class="probs"><b>Practice:</b> ' + fmt(v.probs) + '</dd>' : '') + '</dl>' + tabsHtml(v.tabs) + '</div>'));
     });
 
     // Reference
@@ -105,14 +105,14 @@
     }
     secs.push(section('practice', 'Problems to solve', 'Do them in order. Solve each once, then again the next day without looking. The second solve builds the muscle memory. Tick a box when you solve it on your own.',
       '<div class="pcols"><div><h3>Start here</h3>' + plist(p.practice.easy) + '</div><div><h3>Then try</h3>' + plist(p.practice.next) + '</div></div>' +
-      '<div class="pager">' + (prev ? '<a class="btn" href="pattern.html?p=' + prev.slug + '">← ' + esc(prev.title) + '</a>' : '<span></span>') +
-      (next ? '<a class="btn primary" href="pattern.html?p=' + next.slug + '">' + esc(next.title) + ' →</a>' : '<a class="btn primary" href="practice.html">Mixed drills →</a>') + '</div>'));
+      '<nav class="pn" aria-label="Previous and next">' + (prev ? '<a href="pattern.html?p=' + prev.slug + '"><small>Pattern ' + idx + '</small>← ' + esc(prev.title) + '</a>' : '') +
+      (next ? '<a class="nx" href="pattern.html?p=' + next.slug + '"><small>Pattern ' + (idx + 2) + '</small>' + esc(next.title) + ' →</a>' : '<a class="nx" href="practice.html"><small>Last one</small>Mixed drills →</a>') + '</nav>'));
 
     // Hero
-    var hero = '<header class="hero"><p class="eyebrow">Pattern ' + (idx + 1) + ' of ' + all.length + '</p><h1>' + esc(p.title) + '</h1>' +
-      '<p class="lede">' + fmt(p.oneLiner) + '</p>' +
+    var hero = ['<section class="band"><div class="title"><p class="crumb">Pattern ' + (idx + 1) + ' of ' + all.length + '</p><h1>' + esc(p.title) + '</h1>' +
+      '<p class="one">' + fmt(p.oneLiner) + '</p>' +
       (p.legend ? '<div class="legend">' + p.legend.map(function(l){ return '<span><i class="dot ' + l[0] + '"></i>' + esc(l[1]) + '</span>'; }).join('') + '</div>' : '') +
-      (p.demo ? '<div id="demo"></div>' : '') + '</header>';
+      '</div></section>', p.demo ? '<div id="demo"></div>' : ''];
 
     var tocHtml = '<nav class="toc" aria-label="Sections"><p>On this page</p><ol>' + toc.map(function(t){
       if (t[0] === 'grp') return '<li class="grp">' + esc(t[1]) + '</li>';
@@ -120,12 +120,16 @@
     }).join('') + '</ol></nav>';
 
     var root = document.getElementById('app');
-    root.innerHTML = hero + '<div class="wrap">' + tocHtml + '<main>' + secs.join('') + '</main></div>';
+    var n = 0;
+    root.innerHTML = hero[0] + tocHtml + (hero[1] ? '<section class="band"><div class="in">' + hero[1] + '</div></section>' : '') + secs.map(function(s){
+      if (s.id === 'bugs' || s.id === 'gotchas') return DSA.band(s.id, 'coral', s.body);
+      return DSA.band(s.id, n++ % 2 ? 'sky' : 'paper', s.body);
+    }).join('');
 
     // Static strips per variant
     p.variants.forEach(function(v){
       var host = root.querySelector('.vstrips[data-v="' + v.id + '"]');
-      if (host && v.panels) Viz.renderPanels(host, v.panels);
+      if (host && v.panels) Viz.still(host, v.panels);
     });
     if (p.demo) Viz.mountDemo(document.getElementById('demo'), p.demo);
 
@@ -145,6 +149,6 @@
     DSA.wireCopy(root);
     DSA.highlight(root);
     DSA.tocSpy();
-    if (location.hash){ var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+    if (location.hash){ var t = document.getElementById(location.hash.slice(1)), go = function(){ if (t) t.scrollIntoView(); }; go(); if (document.fonts) document.fonts.ready.then(go); }
   };
 })();

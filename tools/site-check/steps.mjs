@@ -10,18 +10,21 @@ if (/^problems$|^designs$/.test(only)) { // the 3D pages of the revision shelf
 }
 if (process.env.IDS) list = list.filter(p => process.env.IDS.split(',').includes((/[?&]\w=([^&]+)|id=(\d+)/.exec(p) || []).slice(1).find(Boolean))); // IDS=12,225 checks only those
 const [part, of] = shard.split('/').map(Number); list = list.filter((_, i) => i % of === part - 1);
-const srv = await serve(), b = await playwright().chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] }), ctx = await b.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light' }); let bad = 0, total = 0, small = [];
+const srv = await serve(), b = await playwright().chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] }), ctx = await b.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light' });
+// WebGL empties its buffer after each frame; keep it, so that a picture can be read at any time
+await ctx.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return get.call(this, t, /webgl/.test(t) ? { ...o, preserveDrawingBuffer: true } : o); }; });
+ let bad = 0, total = 0, stills = 0, plays = 0, small = [];
 const walk = async () => {
   const wait = ms => new Promise(r => setTimeout(r, ms)), out = { steps: 0, bad: [], live: 0, px: 99 }, cv = document.createElement('canvas'); cv.width = cv.height = 48; const g = cv.getContext('2d', { willReadFrequently: true });
   const flat = s => s.replace(/`|\*\*/g, '').replace(/\s+/g, ''), J = window.JDD, l = J && J.lessons[J.qs('l') || J.manifest[0]];
   if (document.documentElement.scrollWidth > innerWidth + 1) out.bad.push('sideways scroll ' + document.documentElement.scrollWidth);
   const tabs = [...document.querySelectorAll('.tabs button,[data-way],.flows [data-tab]')];
   for (let t = 0; t < Math.max(1, tabs.length); t++) {
-    if (tabs[t]) tabs[t].click(); const st = document.querySelector('.vp-stage'); if (!st) { out.none = true; break; } st.scrollIntoView({ block: 'center' }); await wait(140);
+    if (tabs[t]) tabs[t].click(); const st = document.querySelector('.vp-main .vp-stage') || document.querySelector('.vp-stage'); if (!st || !document.querySelector('.vp-scrub')) { out.none = true; break; } st.scrollIntoView({ block: 'center' }); await wait(140);
     for (let k = 0; k < 20 && !st.querySelector('canvas'); k++) await wait(60);
-    const r = document.querySelector('.vp-scrub'), n = +r.max, box = document.querySelector('.vp-stage');
+    const r = document.querySelector('.vp-scrub'), n = +r.max, box = st;
     for (let i = 0; i <= n; i++) {
-      r.value = i; r.dispatchEvent(new Event('input', { bubbles: true })); const c = document.querySelector('.vp-stage canvas'); out.steps++;
+      r.value = i; r.dispatchEvent(new Event('input', { bubbles: true })); const c = (document.querySelector('.vp-main .vp-stage canvas') || document.querySelector('.vp-stage canvas')); out.steps++;
       if (!c) { out.bad.push(`tab ${t} step ${i}: no 3D`); break; } g.clearRect(0, 0, 48, 48); g.drawImage(c, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let on = 0; for (let k = 3; k < d.length; k += 4) if (d[k] > 40) on++; if (on < 3) out.bad.push(`tab ${t} step ${i}: empty picture`);
       const say = document.querySelector('.vp-say'), txt = [...say.children].filter(x => x.tagName !== 'SMALL').map(x => x.textContent).join(' '); if (!txt.trim()) out.bad.push(`tab ${t} step ${i}: no text`);
       if (l && flat(l.stages[t].steps[i].text) !== flat(txt)) out.bad.push(`tab ${t} step ${i}: text differs: ${txt.slice(0, 60)}`);
@@ -32,11 +35,22 @@ const walk = async () => {
     if (document.documentElement.scrollWidth > innerWidth + 1) out.bad.push('sideways scroll after steps');
     if (l && window.MemoryScene && MemoryScene.px) out.px = Math.min(out.px, MemoryScene.px);
   }
+  // pictures that do not move, and playgrounds: every operation, then undo, random fill and reset
+  const seen = host => { const c = host.querySelector('canvas,.vp-still,img'); if (!c || !(c.width || c.naturalWidth)) return false; g.clearRect(0, 0, 48, 48); g.drawImage(c, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let on = 0; for (let k = 3; k < d.length; k += 4) if (d[k] > 40) on++; return on > 2; };
+  const come = async host => { host.scrollIntoView({ block: 'center' }); for (let k = 0; k < 40 && !seen(host); k++) await wait(50); return seen(host); };
+  for (const h of document.querySelectorAll('.panels3d:not(.vp-main):not(.stage)')) { out.still = (out.still || 0) + 1; if (!await come(h)) out.bad.push('still picture is empty: ' + h.closest('section').id); }
+  const play = document.querySelector('.play'); if (play && play.querySelector('.stage')) {
+    const st = play.querySelector('.stage'), press = async (q, n) => { q.click(); await wait(70); out.play = (out.play || 0) + 1; if (!seen(st)) out.bad.push('playground is empty after ' + n); if (!play.querySelector('.msg').textContent.trim()) out.bad.push('no message after ' + n); };
+    if (!await come(st)) out.bad.push('playground is empty'); const ops = [...play.querySelectorAll('.op')], u = a => play.querySelector('[data-a=' + a + ']');
+    await press(u('rand'), 'random fill'); for (const o of [...ops, ...ops]) { [...play.querySelectorAll('.play-in input')].forEach((f, i) => { if (!f.value) f.value = f.inputMode === 'numeric' ? i + 2 : 'tea'; }); await press(o, o.dataset.op); }
+    await press(u('undo'), 'undo'); await press(u('rand'), 'random fill'); await press(u('reset'), 'reset'); await wait(700); if (!seen(st)) out.bad.push('playground is empty at the end');
+    if (document.documentElement.scrollWidth > innerWidth + 1) out.bad.push('sideways scroll after playing');
+  }
   if (window.Mount && Mount.live() > 2) out.bad.push('live stages: ' + Mount.live()); return out;
 };
 await pool(list, 5, () => ctx.newPage(), async (p, page) => {
   const err = [], e1 = e => err.push(e.message), e2 = m => { if (m.type() === 'error' || /WebGL|CONTEXT/.test(m.text()) && !/GPU stall|ReadPixels/.test(m.text())) err.push(m.text()); }; page.on('pageerror', e1); page.on('console', e2);
   let r; try { await page.goto(srv.url + encodeURI(p)); await page.waitForTimeout(220); r = await page.evaluate(walk); } catch (e) { r = { steps: 0, bad: [e.message.slice(0, 200)], px: 99 }; } page.off('pageerror', e1); page.off('console', e2);
-  total += r.steps; if (r.px < 9) small.push([p.split('=')[1], +r.px.toFixed(1)]); if (r.bad.length || err.length) { bad++; console.log('BAD', p, JSON.stringify([...r.bad.slice(0, 4), ...err.slice(0, 2)])); }
+  total += r.steps; stills += r.still || 0; plays += r.play || 0; if (r.px < 9) small.push([p.split('=')[1], +r.px.toFixed(1)]); if (r.bad.length || err.length) { bad++; console.log('BAD', p, JSON.stringify([...r.bad.slice(0, 4), ...err.slice(0, 2)])); }
 });
-await b.close(); srv.close(); console.log(`${size}: ${list.length} pages, ${total} steps, ${bad} bad`, small.length ? 'small text: ' + JSON.stringify(small) : ''); process.exitCode = bad ? 1 : 0;
+await b.close(); srv.close(); console.log(`${size}: ${list.length} pages, ${total} steps, ${stills} still pictures, ${plays} playground moves, ${bad} bad`, small.length ? 'small text: ' + JSON.stringify(small) : ''); process.exitCode = bad ? 1 : 0;

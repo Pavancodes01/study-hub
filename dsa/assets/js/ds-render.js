@@ -9,7 +9,7 @@
       }).join('') + '</tbody></table></div>';
   }
   function section(id, title, intro, body){
-    return '<section class="sec" id="' + id + '"><h2>' + esc(title) + '</h2>' + (intro ? '<p class="intro">' + fmt(intro) + '</p>' : '') + body + '</section>';
+    return { id: id, body: '<h2>' + esc(title) + '</h2>' + (intro ? '<p class="lead">' + fmt(intro) + '</p>' : '') + body };
   }
   // Colour a Big-O by how cheap it is.
   function bigO(t){
@@ -46,7 +46,7 @@
 
     toc.push(['when', 'When to use']);
     secs.push(section('when', 'When to use it', 'Reach for it when the problem needs one of these.',
-      '<ul class="clues">' + d.when.map(function(c){ return '<li>' + fmt(c) + '</li>'; }).join('') + '</ul>' +
+      '<ul class="chips">' + d.when.map(function(c){ return '<li>' + fmt(c) + '</li>'; }).join('') + '</ul>' +
       (d.whenNot && d.whenNot.length ? '<h3>When something else is better</h3>' + table(['If you need…', 'Use instead'], d.whenNot.map(function(w){
         var o = w[2] && DSA.getDS(w[2]);
         return [fmt(w[0]), o ? '<a href="structure.html?d=' + o.slug + '">' + fmt(w[1]) + '</a>' : fmt(w[1])];
@@ -57,7 +57,7 @@
     toc.push(['grp', 'Code']);
     toc.push(['api', 'Java API']);
     secs.push(section('api', 'Using it in Java', d.apiIntro || 'Ready-to-use snippets. Each one runs as is inside `main`; the box under it is the real output.',
-      '<div class="tabs"><div role="tablist">' + d.api.map(function(t, i){
+      '<div class="codetabs"><div role="tablist" class="seg">' + d.api.map(function(t, i){
         return '<button role="tab" type="button" aria-selected="' + (i === 0) + '">' + esc(t.name) + '</button>';
       }).join('') + '</div>' + d.api.map(function(t, i){
         return '<div class="panel"' + (i ? ' hidden' : '') + '>' + DSA.codeBlock(t.code, t.out) + (t.note ? '<p class="note">' + fmt(t.note) + '</p>' : '') + '</div>';
@@ -94,22 +94,22 @@
     }
     secs.push(section('used', 'Where it shows up', 'Patterns that lean on this structure, and problems that make you build or use it directly.',
       (pats.length ? '<div class="uses">' + pats.map(function(p){
-        return '<a class="use" href="pattern.html?p=' + p.slug + '"><b>' + esc(p.title) + '</b><span>' + fmt((d.patternWhy && d.patternWhy[p.slug]) || p.oneLiner.split('. ')[0]) + '</span></a>';
+        return '<a class="item use" href="pattern.html?p=' + p.slug + '"><b>' + esc(p.title) + '</b><span>' + fmt((d.patternWhy && d.patternWhy[p.slug]) || p.oneLiner.split('. ')[0]) + '</span></a>';
       }).join('') + '</div>' : '') +
       (d.problems && d.problems.length ? '<h3>Problems</h3>' + plist(d.problems) : '') +
-      '<div class="pager">' + (prev ? '<a class="btn" href="structure.html?d=' + prev.slug + '">← ' + esc(prev.title) + '</a>' : '<a class="btn" href="structures.html">← All structures</a>') +
-      (next ? '<a class="btn primary" href="structure.html?d=' + next.slug + '">' + esc(next.title) + ' →</a>' : '<a class="btn primary" href="compare.html">Compare them all →</a>') + '</div>'));
+      '<nav class="pn" aria-label="Previous and next">' + (prev ? '<a href="structure.html?d=' + prev.slug + '"><small>Structure ' + idx + '</small>← ' + esc(prev.title) + '</a>' : '<a href="structures.html"><small>The list</small>← All structures</a>') +
+      (next ? '<a class="nx" href="structure.html?d=' + next.slug + '"><small>Structure ' + (idx + 2) + '</small>' + esc(next.title) + ' →</a>' : '<a class="nx" href="compare.html"><small>Last one</small>Compare them all →</a>') + '</nav>'));
 
     // ---- Hero ----
     var c = d.compare || {};
     var chips = [['Access', c.access], ['Search', c.search], ['Insert', c.insert], ['Delete', c.remove]].filter(function(x){ return x[1]; });
     var grp = (DSA.DS_GROUPS.filter(function(g){ return g[0] === d.group; })[0] || ['', ''])[1].split(':')[0];
-    var hero = '<header class="hero"><p class="eyebrow">Structure ' + (idx + 1) + ' of ' + all.length + (grp ? ' · ' + esc(grp) : '') + '</p><h1>' + esc(d.title) + '</h1>' +
-      '<p class="lede">' + fmt(d.oneLiner) + '</p>' +
-      (chips.length ? '<div class="chips">' + chips.map(function(x){ return '<span class="chip"><em>' + esc(x[0]) + '</em>' + bigO(x[1]) + '</span>'; }).join('') +
+    var hero = ['<section class="band"><div class="title"><p class="crumb">Structure ' + (idx + 1) + ' of ' + all.length + (grp ? ' · ' + esc(grp) : '') + '</p><h1>' + esc(d.title) + '</h1>' +
+      '<p class="one">' + fmt(d.oneLiner) + '</p>' +
+      (chips.length ? '<div class="costs">' + chips.map(function(x){ return '<span class="chip"><em>' + esc(x[0]) + '</em>' + bigO(x[1]) + '</span>'; }).join('') +
         (c.java ? '<span class="chip"><em>Java</em><code>' + esc(c.java) + '</code></span>' : '') + '</div>' : '') +
       (d.legend ? '<div class="legend">' + d.legend.map(function(l){ return '<span><i class="dot ' + l[0] + '"></i>' + esc(l[1]) + '</span>'; }).join('') + '</div>' : '') +
-      (d.play ? '<div id="play"></div>' : '') + '</header>';
+      '</div></section>', d.play ? '<div id="play"></div>' : ''];
 
     var tocHtml = '<nav class="toc" aria-label="Sections"><p>On this page</p><ol>' + toc.map(function(t){
       if (t[0] === 'grp') return '<li class="grp">' + esc(t[1]) + '</li>';
@@ -117,10 +117,14 @@
     }).join('') + '</ol></nav>';
 
     var root = document.getElementById('app');
-    root.innerHTML = hero + '<div class="wrap">' + tocHtml + '<main>' + secs.join('') + '</main></div>';
+    var n = 0;
+    root.innerHTML = hero[0] + tocHtml + (hero[1] ? '<section class="band"><div class="in">' + hero[1] + '</div></section>' : '') + secs.map(function(s){
+      if (s.id === 'bugs' || s.id === 'gotchas') return DSA.band(s.id, 'coral', s.body);
+      return DSA.band(s.id, n++ % 2 ? 'sky' : 'paper', s.body);
+    }).join('');
 
     if (d.play) Playground.mount(document.getElementById('play'), d.play);
-    if (d.anatomy) Viz.renderPanels(root.querySelector('.anat-v'), d.anatomy.panels);
+    if (d.anatomy) Viz.still(root.querySelector('.anat-v'), d.anatomy.panels);
     if (d.demo) Viz.mountDemo(document.getElementById('dsdemo'), d.demo);
 
     var dbox = document.getElementById('drillBox');
@@ -138,7 +142,7 @@
     DSA.wireCopy(root);
     DSA.highlight(root);
     DSA.tocSpy();
-    if (location.hash){ var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+    if (location.hash){ var t = document.getElementById(location.hash.slice(1)), go = function(){ if (t) t.scrollIntoView(); }; go(); if (document.fonts) document.fonts.ready.then(go); }
   };
 
   // Progress for one structure: drills passed + problems ticked.

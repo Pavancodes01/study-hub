@@ -1,7 +1,7 @@
 // Loaded in the <head> of every page: one light/dark choice for the whole site.
 // The choice used to be saved per course. The first of the old choices that exists is taken over once.
 (function () {
-  var KEY = 'hub:theme', OLD = ['plan:theme', 'jdd:theme', 'sdd:theme', 'hld:theme', 'lld:theme', 'dsa:theme'], root = document.documentElement;
+  var KEY = 'hub:theme', OLD = ['plan:theme', 'jdd:theme', 'sdd:theme', 'hld:theme', 'lld:theme', 'dsa-java:theme'], root = document.documentElement;
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, clean = function (v) { v = String(v || '').replace(/"/g, ''); return v === 'dark' || v === 'light' ? v : null; };
   var t = clean(get(KEY)); for (var i = 0; !t && i < OLD.length; i++) t = clean(get(OLD[i])); if (t) root.setAttribute('data-theme', t);
   var now = function () { return root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); };

@@ -1,4 +1,4 @@
-// Shared helpers: pattern registry, data loader, page chrome, code blocks, tabs, copy, highlight.
+// Shared helpers: pattern registry, data loader, page chrome, code blocks, tabs, copy, highlight. The look is ../../revision/viz/{toy,site,course}.css.
 (function(){
   var DSA = {
     patterns: [],
@@ -66,13 +66,13 @@
   };
 
   DSA.codeBlock = function(code, out){
-    return '<div class="code"><button class="copy" type="button">Copy</button><pre><code class="language-java">' +
+    return '<div class="code' + (code.replace(/^\n+/, '').split('\n').slice(0, 2).some(function(x){ return x.length > 30; }) ? ' low' : '') + '"><button class="copy" type="button">Copy</button><pre><code class="language-java">' +
       DSA.esc(code.replace(/^\n+|\s+$/g, '')) + '</code></pre>' +
       (out !== undefined ? '<div class="out"><span>Output</span><pre>' + DSA.esc(String(out).replace(/^\n+|\s+$/g, '')) + '</pre></div>' : '') + '</div>';
   };
 
   DSA.wireTabs = function(root){
-    (root || document).querySelectorAll('.tabs').forEach(function(t){
+    (root || document).querySelectorAll('.codetabs').forEach(function(t){
       if (t.dataset.wired) return;
       t.dataset.wired = '1';
       var btns = t.querySelectorAll(':scope > [role=tablist] > [role=tab]');
@@ -119,45 +119,28 @@
 
   DSA.highlight = function(root){
     try {
-      if (window.Prism && Prism.highlightElement){
-        (root || document).querySelectorAll('pre code.language-java').forEach(function(c){ Prism.highlightElement(c); });
-      }
+      (root || document).querySelectorAll('pre code.language-java').forEach(function(c){ c.innerHTML = Player.paint(c.textContent); });
     } catch(e){}
   };
-
-  // ---------- theme ----------
-  function applyTheme(t){
-    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-    else document.documentElement.removeAttribute('data-theme');
-  }
-  applyTheme(window.Store ? Store.get('theme', null) : null);
-  function currentTheme(){
-    var t = document.documentElement.getAttribute('data-theme');
-    if (t) return t;
-    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
 
   // ---------- top bar ----------
   DSA.topbar = function(active, base){
     base = base || '';
-    var links = [['hub', '../index.html', '&larr; Home'], ['home', 'index.html', 'Patterns'], ['ds', 'structures.html', 'Structures'], ['practice', 'practice.html', 'Drills'], ['java', 'java.html', 'Java<span class="wide-only"> toolbox</span>']];
+    var links = [['hub', '../index.html', '&larr; Home'], ['home', 'index.html', 'Patterns'], ['ds', 'structures.html', 'Structures'], ['practice', 'practice.html', 'Drills'], ['java', 'java.html', 'Java toolbox']];
     var h = document.createElement('header');
-    h.className = 'topbar';
-    h.innerHTML = '<div class="in"><a class="brand" href="' + base + 'index.html">DSA <i>in</i> Java<span> · patterns</span></a>' +
-      '<nav class="topnav" aria-label="Main">' + links.map(function(l){
-        return '<a href="' + base + l[1] + '"' + (l[0] === active ? ' class="on" aria-current="page"' : '') + '>' + l[2] + '</a>';
-      }).join('') + '</nav><button class="themebtn" type="button" aria-label="Toggle dark mode"></button></div>';
+    h.className = 'top';
+    h.innerHTML = '<div class="in"><a class="brand" href="' + base + 'index.html">DSA <i>in</i> Java<span class="sr"> · patterns</span></a>' +
+      '<nav class="links" aria-label="Main">' + links.map(function(l){
+        return '<a href="' + base + l[1] + '"' + (l[0] === active ? ' aria-current="page"' : '') + '>' + l[2] + '</a>';
+      }).join('') + '</nav><button class="mode" type="button"></button></div>';
     document.body.insertBefore(h, document.body.firstChild);
-    var tb = h.querySelector('.themebtn');
-    function label(){ tb.textContent = currentTheme() === 'dark' ? 'Light' : 'Dark'; }
-    label();
-    tb.addEventListener('click', function(){
-      var next = currentTheme() === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      if (window.Store) Store.set('theme', next);
-      label();
-    });
+    Site.themeButton(h.querySelector('.mode')); // one light/dark choice for the whole site
+    var here = h.querySelector('[aria-current]'), nav = h.querySelector('.links');
+    if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - 40;
   };
+
+  // The bands of a page: every second one is white, mistakes are coral.
+  DSA.band = function(id, tone, body){ return '<section class="band ' + tone + ' sec" id="' + id + '"><div class="in">' + body + '</div></section>'; };
 
   // Highlight the TOC link of the section in view.
   DSA.tocSpy = function(){
@@ -172,12 +155,25 @@
         var a = map[e.target.id];
         if (!a) return;
         a.classList.add('active');
-        if (window.matchMedia('(max-width: 820px)').matches){
-          try { var nv = document.querySelector('nav.toc'); nv.scrollTo({left: Math.max(0, a.offsetLeft - 30), behavior: 'smooth'}); } catch(err){}
-        }
+        var nv = document.querySelector('nav.toc ol');
+        nv.scrollTo({left: Math.max(0, a.parentNode.offsetLeft - nv.offsetLeft - 60), behavior: 'smooth'});
       });
     }, { rootMargin: '-20% 0px -70% 0px' });
     document.querySelectorAll('section.sec').forEach(function(s){ io.observe(s); });
+  };
+
+  // First screen of the lists: one demo that plays on its own.
+  DSA.peek = function(a, p){
+    var box = a.querySelector('.mini'), cap = a.querySelector('.cap'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var steps = typeof p.demo.steps === 'function' ? p.demo.steps() : p.demo.steps, k = still ? steps.length - 1 : 0;
+    a.setAttribute('aria-label', 'Open ' + p.title); cap.textContent = p.title;
+    try {
+      var v = PanelScene(box, steps); v.show(k, k, false);
+      if (!still) setInterval(function(){
+        var q = a.getBoundingClientRect(); if (document.hidden || q.bottom < 0) return;
+        var from = k; k = (k + 1) % steps.length; v.show(k, from, k > 0);
+      }, 2600);
+    } catch(e){ a.hidden = true; }
   };
 
   DSA.lcLink = function(num){ return 'https://leetcode.com/problemset/?search=' + encodeURIComponent(num); };
