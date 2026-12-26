@@ -3,7 +3,8 @@
   'use strict';
   var J = window.JDD;
   J.nav('practice');
-  var main = document.getElementById('main');
+  var page = document.getElementById('main'), main = J.el('div', 'in'), band = J.el('section', 'band');
+  band.appendChild(main); page.appendChild(band);
   var PAGE = 10;
 
   J.loadLessons(J.manifest, function () {
@@ -43,7 +44,6 @@
     var count = J.el('p', 'crumb');
     main.appendChild(count);
     var list = J.el('div');
-    list.style.maxWidth = '76ch';
     main.appendChild(list);
     var more = J.el('button', 'btn', 'Show more');
     more.type = 'button';

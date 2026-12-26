@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var J = window.JDD = {};
-  J.version = '1';
+  J.version = '2';
 
   J.tracks = [
     { id: 'basics', name: 'Basics', d: 'Primitives, methods, arrays and Strings, watched in memory.' },
@@ -85,26 +85,10 @@
     return out;
   };
 
-  /* Theme. */
+  /* Theme: shared by the whole site, see revision/viz/site.js. */
   J.theme = function () {
-    var t = J.get('theme', null);
-    if (t) document.documentElement.setAttribute('data-theme', t);
     var b = document.querySelector('.mode');
-    if (!b) return;
-    function label() {
-      var cur = document.documentElement.getAttribute('data-theme') ||
-        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      b.textContent = cur === 'dark' ? 'Light mode' : 'Dark mode';
-      return cur;
-    }
-    label();
-    b.addEventListener('click', function () {
-      var next = label() === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      J.set('theme', next);
-      label();
-      document.dispatchEvent(new Event('jdd:theme'));
-    });
+    if (b) window.Site.themeButton(b);
   };
 
   /* Java highlighter: returns HTML for one line or a block. */

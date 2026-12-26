@@ -44,7 +44,7 @@
     async function preview(p) {
       if (!matchMedia('(min-width:700px)').matches) return;
       try {
-        ready = ready || load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js').then(() => load(o.viz + 'stage.js')).then(() => load(o.viz + 'dsa-scene.js')); await ready;
+        ready = ready || load(o.viz + 'lib/three.min.js').then(() => load(o.viz + 'stage.js')).then(() => load(o.viz + 'dsa-scene.js')); await ready;
         let t = null; window.TRACE = x => { t = x; }; await load(o.trace(p)); if (shownId !== p.id || !t) return;
         clearInterval(timer); $('mini').innerHTML = ''; $('peek').hidden = false; $('peek').href = o.url(p); const s = window.DsaScene($('mini'), t), still = matchMedia('(prefers-reduced-motion:reduce)').matches, end = Math.min(t.steps.length - 1, 40); let k = still ? Math.floor(end / 2) : 0;
         const show = (n, from) => { s.show(n, from, n > 0); $('cap').textContent = n ? t.steps[n].t : p.title; }; show(k, k);

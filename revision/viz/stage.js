@@ -175,7 +175,7 @@
     function kill(o) { unlabel(o.lab); if (o.tube) o.tube.geometry.dispose(); G.remove(o.g); }
     function draw() { G.rotation.y = base.yaw + yaw; R.render(S, C); opt.after && opt.after(project, el.clientWidth, el.clientHeight); }
     const project = (x, y, z) => { const p = G.localToWorld(V(x, y, z)).project(C); return [(p.x + 1) / 2 * el.clientWidth, (1 - p.y) / 2 * el.clientHeight]; };
-    function tick(now) { const dt = Math.min(.05, (now - last) / 1000); T += dt; last = now; const busy = pose(); draw(); if (busy || (tail = tail - 1) > 0) requestAnimationFrame(tick); else run = false; }
+    function tick(now) { if (dead) return; const dt = Math.min(.05, (now - last) / 1000); T += dt; last = now; const busy = pose(); draw(); if (busy || (tail = tail - 1) > 0) requestAnimationFrame(tick); else run = false; }
     function set(list, anim, fun) {
       anim = anim && !calm; const keys = new Set(); T = anim ? 0 : 99;
       list.forEach(p => {
@@ -188,7 +188,7 @@
       party = fun && anim ? fun : null;
       pose(); draw(); if (anim) { tail = 2; if (!run) { run = true; last = performance.now(); requestAnimationFrame(tick); } }
     }
-    let cam = null, now0 = null;
+    let cam = null, now0 = null, dead = false;
     const aim = v => { now0 = v; C.position.set(0, v.cy + 40 * Math.sin(v.q), 40 * Math.cos(v.q)); C.lookAt(0, v.cy, 0); C.updateMatrixWorld(); C.left = v.l; C.right = v.r; C.top = v.t; C.bottom = v.b; C.updateProjectionMatrix(); };
     // point the camera so that the box fills the pane; with move it travels there during the next set()
     function frame(b, pad, move) {
@@ -208,12 +208,17 @@
     el.onpointerdown = e => { px = e.clientX; moved = 0; el.setPointerCapture(e.pointerId); };
     el.onpointermove = e => { if (px === null) return; const d = e.clientX - px; moved += Math.abs(d); px = e.clientX; if (moved < 5) return; yaw = clamp(yaw + d * .006, -.75, .65); draw(); };
     el.onpointerup = el.onpointercancel = () => { px = null; };
-    setInterval(() => { const q = el.getBoundingClientRect(); if (calm || run || document.hidden || q.bottom < 0 || q.top > innerHeight || ![...live.values()].some(o => o.p.t === 'guy')) return; const t0 = performance.now(), f = n => { const k = Math.min(1, (n - t0) / 190); blink = Math.sin(Math.PI * k); if (!run) { pose(); draw(); } if (k < 1) requestAnimationFrame(f); else blink = 0; }; requestAnimationFrame(f); }, 4100);
+    const blinker = setInterval(() => { const q = el.getBoundingClientRect(); if (calm || run || document.hidden || q.bottom < 0 || q.top > innerHeight || ![...live.values()].some(o => o.p.t === 'guy')) return; const t0 = performance.now(), f = n => { const k = Math.min(1, (n - t0) / 190); blink = Math.sin(Math.PI * k); if (!run) { pose(); draw(); } if (k < 1) requestAnimationFrame(f); else blink = 0; }; requestAnimationFrame(f); }, 4100);
     const theme = () => { for (const n in M) M[n].color.copy(lin(n)); TX.clear(); live.forEach(o => { o.text = null; write(o, o.p); }); opt.theme && opt.theme(); pose(); draw(); };
-    new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
-    document.fonts && document.fonts.load('800 40px Rubik').then(theme).catch(() => { });
-    let w0 = 0, h0 = 0; new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; if (w === w0 && h === h0 || !w) return; w0 = w; h0 = h; opt.resize && opt.resize(); }).observe(el);
-    return { set, frame, draw, project, calm, live, R, turn: () => yaw };
+    const watch = new MutationObserver(theme); watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const scheme = matchMedia('(prefers-color-scheme:dark)'); scheme.addEventListener('change', theme);
+    document.fonts && Promise.all([document.fonts.load('800 40px Rubik'), document.fonts.load('400 20px "JetBrains Mono"')]).then(() => dead || theme()).catch(() => { });
+    let w0 = 0, h0 = 0; const sizes = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; if (w === w0 && h === h0 || !w) return; w0 = w; h0 = h; opt.resize && opt.resize(); }); sizes.observe(el);
+    // free the WebGL context and everything that would keep running; the canvas is gone afterwards
+    function dispose() {
+      if (dead) return; dead = true; clearInterval(blinker); watch.disconnect(); sizes.disconnect(); scheme.removeEventListener('change', theme);
+      S.traverse(x => { if (x.geometry) x.geometry.dispose(); }); for (const n in M) M[n].dispose(); TX.forEach(m => { m.map.dispose(); m.dispose(); }); TX.clear(); studio.dispose(); R.dispose(); R.forceContextLoss(); R.domElement.remove(); probe.remove();
+    }
+    return { set, frame, draw, project, dispose, calm, live, R, turn: () => yaw };
   };
 })();
