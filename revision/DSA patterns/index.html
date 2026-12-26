@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSA patterns</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<div class="menu"><button class="btn" id="menuBtn" aria-expanded="false" aria-controls="side">Problems</button><span id="where"></span></div>
+<div class="app">
+  <aside id="side">
+    <div class="side-top">
+      <a class="back" href="../index.html">← Revision shelf</a>
+      <a class="brand" href="#">DSA patterns</a>
+      <input id="search" type="search" placeholder="Name, number or pattern" aria-label="Search problems">
+      <div class="chips" id="chips">
+        <button class="chip" data-f="E" aria-pressed="false">Easy</button>
+        <button class="chip" data-f="M" aria-pressed="false">Medium</button>
+        <button class="chip" data-f="H" aria-pressed="false">Hard</button>
+        <button class="chip" data-f="todo" aria-pressed="false">Not solved</button>
+        <button class="chip" id="hide" aria-pressed="false">Hide answers</button>
+      </div>
+      <div class="meter"><span id="count"></span><div class="track"><i id="fill"></i></div></div>
+    </div>
+    <nav id="nav" aria-label="Problems by pattern"></nav>
+  </aside>
+  <main id="main"></main>
+</div>
+<script src="../Problems%20list/problems-data.js"></script>
+<script src="../Problems%20list/code-view.js"></script>
+<script>window.SOL = {}; function addSolutions(id, d) { Object.assign(SOL, d.problems); }</script>
+<script src="../Problems%20list/solutions/bfs.js"></script>
+<script src="../Problems%20list/solutions/bs.js"></script>
+<script src="../Problems%20list/solutions/dfs.js"></script>
+<script src="../Problems%20list/solutions/dp.js"></script>
+<script src="../Problems%20list/solutions/graph.js"></script>
+<script src="../Problems%20list/solutions/grd.js"></script>
+<script src="../Problems%20list/solutions/hash.js"></script>
+<script src="../Problems%20list/solutions/heap.js"></script>
+<script src="../Problems%20list/solutions/intv.js"></script>
+<script src="../Problems%20list/solutions/ll.js"></script>
+<script src="../Problems%20list/solutions/ms.js"></script>
+<script src="../Problems%20list/solutions/stk.js"></script>
+<script src="../Problems%20list/solutions/str.js"></script>
+<script src="../Problems%20list/solutions/sw.js"></script>
+<script src="../Problems%20list/solutions/top.js"></script>
+<script src="../Problems%20list/solutions/tp.js"></script>
+<script src="../Problems%20list/solutions/tree.js"></script>
+<script src="../Problems%20list/solutions/trie.js"></script>
+<script src="../Problems%20list/solutions/uf.js"></script>
+<script src="parse.js"></script>
+<script src="problems/01-two-pointers.js"></script>
+<script src="problems/02-fast-slow.js"></script>
+<script src="problems/03-linked-list.js"></script>
+<script src="problems/04-sliding-window.js"></script>
+<script src="problems/05-prefix-sum.js"></script>
+<script src="problems/06-intervals.js"></script>
+<script src="problems/07-binary-search.js"></script>
+<script src="problems/08-sorting.js"></script>
+<script src="problems/09-hashing.js"></script>
+<script src="problems/10-stack.js"></script>
+<script src="problems/11-queue.js"></script>
+<script src="problems/12-heap.js"></script>
+<script src="problems/13-tree-bfs.js"></script>
+<script src="problems/14-tree-dfs.js"></script>
+<script src="problems/15-graph.js"></script>
+<script src="problems/16-shortest-path.js"></script>
+<script src="problems/17-topological-sort.js"></script>
+<script src="problems/18-trie.js"></script>
+<script src="problems/19-greedy.js"></script>
+<script src="problems/20-dp.js"></script>
+<script src="problems/21-backtracking.js"></script>
+<script src="problems/22-bits.js"></script>
+<script src="problems/23-matrix.js"></script>
+<script src="dry-runs.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

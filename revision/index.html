@@ -155,7 +155,7 @@ footer button{background:none;border:none;color:var(--coral);font:inherit;cursor
 
 <header>
   <div class="wrap">
-    <p class="eyebrow"><a href="../index.html" style="color:inherit;text-decoration:none">← Home</a> · Study shelf · 19 notes</p>
+    <p class="eyebrow"><a href="../index.html" style="color:inherit;text-decoration:none">← Home</a> · Study shelf · 22 notes</p>
     <h1>Everything you<br>meant to <em>revise</em>.</h1>
     <p class="lede">Every cheat sheet, visual guide, and interactive demo in this folder, in one place. Search it, filter it, tick off what you've been through.</p>
 
@@ -186,6 +186,9 @@ footer button{background:none;border:none;color:var(--coral);font:inherit;cursor
 const NOTES = [
   {t:"NCR Atleos — 2-day Plan", d:"To-do schedule for 18–19 Nov with interview Q&A for every topic, a DSA plan and a random-question drill.", f:"ncr-atleos-prep.html", g:"Prep", c:"#FFD166"},
 
+  {t:"HLD Top 10 — as the interview goes", d:"Ten system design questions as 45-minute interviews: what they ask, how to answer, numbers, animated diagrams and trade-offs. URL shortener, feed, chat, YouTube, Uber, Ticketmaster and more.", f:"System design/hld-top10.html", g:"System design", c:"#5AB6FF"},
+  {t:"LLD Top 10 — as the interview goes", d:"Ten object design questions as 45-minute interviews: class diagrams, call flows, full Java code and follow-ups. Parking lot, BookMyShow, Splitwise, elevator, LRU cache and more.", f:"System design/lld-top10.html", g:"System design", c:"#C6A8FF"},
+
   {t:"Java Collections Cheat Sheet", d:"List, Set, Map, Queue — interfaces, implementations, and when to reach for which.", f:"java-collections-cheatsheet.html", g:"Java", c:"#7FD1C1"},
   {t:"Java Collections — Visual Guide", d:"The same ground, drawn out: internal structures and growth behaviour.", f:"JavaCollections.html", g:"Java", c:"#7FD1C1"},
   {t:"Java Streams", d:"Intermediate vs terminal operations, collectors, and the lazy pipeline.", f:"java-streams-cheatsheet.html", g:"Java", c:"#7FD1C1"},
@@ -199,6 +202,7 @@ const NOTES = [
 
   {t:"Angular Cheat Sheet", d:"Components, directives, RxJS, change detection, routing.", f:"angular-cheatsheet.html", g:"Frontend", c:"#C6A8FF"},
 
+  {t:"DSA Patterns — every problem explained", d:"325 problems in 23 patterns: the question, example input and output, which pattern and why, how to solve it, Java and a dry run. Hard ones are built in parts.", f:"DSA patterns/index.html", g:"DSA", c:"#FF6B4A"},
   {t:"DSA Interview Frequency", d:"Which problems and patterns actually turn up, ranked.", f:"Problems list/DSA_Interview_Frequency.html", g:"DSA", c:"#FFD166"},
   {t:"DSA Solutions — every problem", d:"All 124 frequency-list problems by pattern: Java solution, dry run, how to remember it, Java methods used.", f:"Problems list/dsa-solutions.html", g:"DSA", c:"#FFD166"},
   {t:"Java DSA Code Templates", d:"144 common Java blocks by data structure and pattern, each linked to the list problems that use it. Quick pick table and Java gotchas.", f:"Problems list/dsa-templates.html", g:"DSA", c:"#7FD1C1"},
@@ -211,7 +215,7 @@ const NOTES = [
   {t:"Stick Cricket", d:"For when the revision has gone on long enough.", f:"stick-cricket.html", g:"Break", c:"#FF8FB1"}
 ];
 
-const GROUPS = ["Prep","Java","Spring","Frontend","DSA","Interactive","Break"];
+const GROUPS = ["Prep","System design","Java","Spring","Frontend","DSA","Interactive","Break"];
 const KEY = "revision-progress-v1";
 let done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
 let filter = "All", query = "";

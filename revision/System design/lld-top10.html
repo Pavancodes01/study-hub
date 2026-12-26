@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" class="iv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLD interview — top 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&amp;family=Red+Hat+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../lld/assets/lld.css">
+<link rel="stylesheet" href="interview.css">
+</head>
+<body>
+<header class="iv-top"><div class="iv-wrap">
+  <p class="iv-eye"><a href="../index.html">← Revision shelf</a></p>
+  <h1>Object design,<br>as the <em>interview</em> goes.</h1>
+  <p class="iv-lede">Ten common LLD questions. Each one runs as a 45-minute interview: what the interviewer says, what you answer, the class diagram, the call flow and Java that compiles. The order is a guide, not an official ranking.</p>
+  <div class="iv-ctl">
+    <a class="iv-chip" href="hld-top10.html">HLD top 10</a>
+    <a class="iv-chip" href="lld-top10.html" aria-current="page">LLD top 10</a>
+    <button class="iv-chip" id="iv-mode" type="button" aria-pressed="false">Practice: hide my answers</button>
+    <span class="iv-count" id="iv-count"></span>
+  </div>
+</div></header>
+<div class="iv-wrap iv-layout">
+  <nav class="iv-rail" id="iv-rail" aria-label="Questions"></nav>
+  <select class="iv-pick" id="iv-pick" aria-label="Choose a question"></select>
+  <main id="iv-main"></main>
+</div>
+<script src="../../lld/assets/app.js"></script>
+<script src="../../lld/assets/uml.js"></script>
+<script src="interview.js"></script>
+<script src="../../lld/data/designs/parking-lot.js"></script>
+<script src="../../lld/data/designs/movie-booking.js"></script>
+<script src="../../lld/data/designs/splitwise.js"></script>
+<script src="../../lld/data/designs/elevator.js"></script>
+<script src="../../lld/data/designs/food-delivery.js"></script>
+<script src="../../lld/data/designs/vending-machine.js"></script>
+<script src="../../lld/data/designs/snake-ladder.js"></script>
+<script src="../../lld/data/designs/logger.js"></script>
+<script src="../../lld/data/designs/lru-cache.js"></script>
+<script src="data/lld-rate-limiter.js"></script>
+<script src="data/interview-lld.js"></script>
+<script>startInterview('lld', LLD, INTERVIEW);</script>
+</body>
+</html>
