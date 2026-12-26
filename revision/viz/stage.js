@@ -205,7 +205,7 @@
     }
     // ---- drag to turn, blink now and then ----
     let px = null, moved = 0;
-    el.onpointerdown = e => { px = e.clientX; moved = 0; el.setPointerCapture(e.pointerId); };
+    el.onpointerdown = e => { if (e.target.closest('a')) return; px = e.clientX; moved = 0; el.setPointerCapture(e.pointerId); };
     el.onpointermove = e => { if (px === null) return; const d = e.clientX - px; moved += Math.abs(d); px = e.clientX; if (moved < 5) return; yaw = clamp(yaw + d * .006, -.75, .65); draw(); };
     el.onpointerup = el.onpointercancel = () => { px = null; };
     const blinker = setInterval(() => { const q = el.getBoundingClientRect(); if (calm || run || document.hidden || q.bottom < 0 || q.top > innerHeight || ![...live.values()].some(o => o.p.t === 'guy')) return; const t0 = performance.now(), f = n => { const k = Math.min(1, (n - t0) / 190); blink = Math.sin(Math.PI * k); if (!run) { pose(); draw(); } if (k < 1) requestAnimationFrame(f); else blink = 0; }; requestAnimationFrame(f); }, 4100);

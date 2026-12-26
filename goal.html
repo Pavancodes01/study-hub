@@ -4,107 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Job Switch Goal</title>
-<script>try{var t=localStorage.getItem("plan:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<style>
-:root{
-  --paper:#EEEDF3; --sheet:#FCFCFE; --ink:#1C1A2E; --soft:#5C5A72; --rule:#D9D7E4; --rule2:#B8B5CA;
-  --acc:#4338CA; --acc-t:#E4E2FA; --ok:#1E7F5C; --ok-t:#DDF2E8; --warn:#B4500F; --warn-t:#FBEADB;
-  --dsa:#C0267A; --java:#4338CA; --sql:#0E7490; --hld:#B4500F; --lld:#1E7F5C; --prac:#6B6880;
-  --mono:ui-monospace, Menlo, Consolas, monospace;
-  --text:"Segoe UI", system-ui, -apple-system, sans-serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#14131F; --sheet:#1C1A2B; --ink:#E8E6F3; --soft:#A09DB8; --rule:#2C2A40; --rule2:#413E5A;
-    --acc:#8E87FF; --acc-t:#27245A; --ok:#5AD6A0; --ok-t:#173A2C; --warn:#F2A35B; --warn-t:#3E2A16;
-    --dsa:#F25DAA; --java:#8E87FF; --sql:#4CC3DD; --hld:#F2A35B; --lld:#5AD6A0; --prac:#A09DB8;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#14131F; --sheet:#1C1A2B; --ink:#E8E6F3; --soft:#A09DB8; --rule:#2C2A40; --rule2:#413E5A;
-  --acc:#8E87FF; --acc-t:#27245A; --ok:#5AD6A0; --ok-t:#173A2C; --warn:#F2A35B; --warn-t:#3E2A16;
-  --dsa:#F25DAA; --java:#8E87FF; --sql:#4CC3DD; --hld:#F2A35B; --lld:#5AD6A0; --prac:#A09DB8;
-  color-scheme:dark;
-}
-*,*::before,*::after{box-sizing:border-box}
-html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:120px}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.5}
-a{color:var(--acc);text-underline-offset:3px}
-button,select,input{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
-.wrap{max-width:980px;margin:0 auto;padding:0 16px}
-header.top{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--rule2)}
-header.top .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
-h1{font-size:20px;margin:0;font-family:var(--mono);letter-spacing:-.02em}
-.bar{flex:1;min-width:140px;height:10px;background:var(--rule);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
-.pct{font-family:var(--mono);font-size:13px;color:var(--soft);white-space:nowrap}
-.btn{border:1px solid var(--rule2);background:var(--sheet);border-radius:8px;padding:6px 12px;font-size:14px;color:var(--ink);text-decoration:none}
-.btn:hover{border-color:var(--acc)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--sheet)}
-.btn.danger:hover{border-color:var(--warn);color:var(--warn)}
-.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:16px;margin:16px 0}
-.panel h2{font-size:15px;margin:0 0 10px;font-family:var(--mono)}
-.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
-.setup label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft)}
-.setup input,.setup select{background:var(--paper);border:1px solid var(--rule2);border-radius:8px;padding:7px 9px;font-size:15px;color:var(--ink)}
-.note{font-size:13px;color:var(--soft);margin:10px 0 0}
-.err{color:var(--warn);font-size:13px;margin:8px 0 0}
-.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.subj{border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--paper)}
-.subj b{display:block;font-size:14px}
-.subj small{color:var(--soft);font-size:12px}
-.subj .bar{height:6px;margin-top:6px}
-.subj .bar i{background:var(--c)}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 8px}
-.chip{border:1px solid var(--rule2);background:var(--sheet);border-radius:99px;padding:4px 12px;font-size:13px}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);margin-left:auto}
-.week{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;margin:12px 0;overflow:hidden}
-.week>h3{margin:0;padding:10px 14px;font-size:14px;font-family:var(--mono);background:var(--paper);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.week>h3 span{color:var(--soft);font-weight:400}
-.row{display:grid;grid-template-columns:28px 92px 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule);align-items:start}
-.row:last-child{border-bottom:0}
-.row input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ok);cursor:pointer}
-.when{font-family:var(--mono);font-size:12px;color:var(--soft);line-height:1.35}
-.when b{display:block;color:var(--ink);font-size:13px}
-.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:5px;color:var(--sheet);background:var(--c);margin-right:6px;vertical-align:1px}
-.what{min-width:0}
-.what .t{font-weight:600}
-.what ul{margin:4px 0 0;padding-left:18px;font-size:14px}
-.what li{margin:1px 0}
-.what .p{font-size:13px;color:var(--soft);margin-top:3px;overflow-wrap:anywhere}
-.row.done .what{opacity:.55}
-.row.done .what .t{text-decoration:line-through}
-.row.today{background:var(--acc-t)}
-.row.late .when b{color:var(--warn)}
-.row.late .when::after{content:"overdue";display:block;color:var(--warn);font-size:11px}
-.empty{padding:24px;text-align:center;color:var(--soft)}
-footer{color:var(--soft);font-size:13px;padding:24px 0 40px}
-@media (max-width:560px){
-  .row{grid-template-columns:24px 1fr;}
-  .when{grid-column:2}
-  .what{grid-column:2}
-  .chk{margin-left:0}
-}
-.phase{font-family:var(--mono);font-size:16px;margin:28px 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.phase span{font-size:13px;color:var(--soft);font-weight:400}
-.phase-note{font-size:14px;color:var(--soft);margin:0 0 8px}
-.cd{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
-.cd div{border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--paper)}
-.cd b{display:block;font-family:var(--mono);font-size:22px}
-.cd small{color:var(--soft);font-size:12px}
-.row.ms{background:var(--warn-t)}
-.row.ms .t{color:var(--warn)}
-.what ul.probs{list-style:none;padding-left:0}
-.what ul.probs li{display:flex;align-items:center;gap:8px;margin:3px 0}
-.what ul.probs input{width:17px;height:17px;margin:0;accent-color:var(--ok);cursor:pointer;flex:none}
-.what ul.probs li.pd a{text-decoration:line-through;opacity:.6}
-.spill{background:var(--warn-t);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:14px;margin:10px 0 0}
-</style>
+<script src="revision/viz/site.js"></script>
+<link rel="stylesheet" href="revision/viz/toy.css">
+<link rel="stylesheet" href="revision/viz/site.css">
+<link rel="stylesheet" href="plan.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -129,6 +32,7 @@ footer{color:var(--soft);font-size:13px;padding:24px 0 40px}
 
   <section class="panel">
     <h2>2 · Progress</h2>
+    <div id="towers" aria-hidden="true"></div>
     <div class="subjects" id="subjects"></div>
   </section>
 
@@ -485,13 +389,20 @@ $('resetProg').addEventListener('click', function(){
   if (!confirm('Clear every tick on this page? This cannot be undone.')) return;
   done = {}; del('done'); render();
 });
-$('themeBtn').addEventListener('click', function(){
-  var r = document.documentElement, cur = r.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  var next = cur === 'dark' ? 'light' : 'dark';
-  r.setAttribute('data-theme', next); try{ localStorage.setItem('plan:theme', next); }catch(e){}
-});
+window.Site.themeButton($('themeBtn'));
 
 countdown(); render();
+})();
+</script>
+<script src="revision/viz/lib/three.min.js"></script>
+<script src="revision/viz/stage.js"></script>
+<script src="revision/viz/hub-scene.js"></script>
+<script>
+// the towers show what the progress cards already say
+(function () {
+  var el = document.getElementById('towers'), cards = document.getElementById('subjects');
+  var read = function () { return [].slice.call(cards.querySelectorAll('.subj')).slice(0, -1).map(function (c) { return { name: c.querySelector('b').textContent.split(' ')[0], part: parseFloat(c.querySelector('i').style.width) / 100 || 0, colour: c.style.getPropertyValue('--c').replace(/var\(--|\)/g, '') }; }); };
+  try { var t = Towers(el, read); new MutationObserver(function () { t.draw(true); }).observe(cards, { childList: true, subtree: true, attributes: true }); } catch (e) { el.hidden = true; }
 })();
 </script>
 </body>

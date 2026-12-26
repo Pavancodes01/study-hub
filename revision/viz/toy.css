@@ -33,7 +33,7 @@ svg{display:block}[hidden]{display:none!important}
 .tag{position:absolute;z-index:1;left:0;top:0;font-weight:700;font-size:16px;line-height:1.25;white-space:nowrap;pointer-events:none}.tag span{font-weight:500}
 .vp-code{background:var(--code);color:#dbe7ff;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;--tab:2ch}
 .vp-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 0 18px;font-weight:700;color:#fff}.vp-bar button{background:none;color:#fff;min-width:64px;font-size:15px}
-.vp-src,.vp-vars{font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0}
+.vp-src,.vp-vars,.vp-out,pre,code,textarea,.fill input{font-variant-ligatures:none!important;font-feature-settings:'liga' 0,'calt' 0!important}
 .vp-src{margin:0;padding:4px 0 12px;font:400 14.5px/1.5 var(--mono);flex:1 1 0;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
 .vp-src div{padding:2px 12px 2px calc(18px + var(--d)*var(--tab) + 2ch);text-indent:-2ch;white-space:pre-wrap;overflow-wrap:anywhere;transition:background .2s}.vp-src .gap{height:.6em;padding:0}
 .vp-src .on{background:var(--hot)}.vp-src .on *,.vp-src .on{color:var(--num)!important}

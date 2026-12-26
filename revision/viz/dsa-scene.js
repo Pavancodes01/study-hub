@@ -300,6 +300,7 @@
       cur = to; if (!place.length) { arrange(); if (!place.length) return; stage.frame(box, tall ? [30, 2, 4, 2] : [30, 8, 30, 8]); }
       const s = trace.steps[to], list = pieces(to, anim ? from : to ? to - 1 : null), hot = list.filter(p => p.m === 'hot' && p.t === 'block'), c = hot.length ? hot : [{ x: 0, y: box.box[3] / 2, z: 0 }];
       const avg = k => c.reduce((a, p) => a + p[k], 0) / c.length;
+      if (!list.length) list.push({ k: 'wait', t: 'guy', m: 'ball', x: 0, y: .05, z: 0, sc: clamp((box.box[1] - box.box[0]) * .16, 1.2, 4) }); // nothing exists yet: the ball waits
       stage.set(list, anim, s.done ? { t: .5, x: avg('x'), y: avg('y'), z: avg('z'), s: 1 } : null);
     }
     fit();

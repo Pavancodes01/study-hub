@@ -4,83 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Study Hub</title>
-<script>try{var t=localStorage.getItem("plan:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script src="revision/viz/site.js"></script>
+<link rel="stylesheet" href="revision/viz/toy.css">
+<link rel="stylesheet" href="revision/viz/site.css">
 <style>
-:root{
-  --paper:#EEEDF3; --sheet:#FCFCFE; --ink:#1C1A2E; --soft:#5C5A72; --rule:#D9D7E4; --rule2:#B8B5CA;
-  --acc:#4338CA; --acc-t:#E4E2FA; --ok:#1E7F5C;
-  --dsa:#C0267A; --java:#4338CA; --sql:#0E7490; --hld:#B4500F; --lld:#1E7F5C; --rev:#475569;
-  --mono:ui-monospace, Menlo, Consolas, monospace;
-  --text:"Segoe UI", system-ui, -apple-system, sans-serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#14131F; --sheet:#1C1A2B; --ink:#E8E6F3; --soft:#A09DB8; --rule:#2C2A40; --rule2:#413E5A;
-    --acc:#8E87FF; --acc-t:#27245A; --ok:#5AD6A0;
-    --dsa:#F25DAA; --java:#8E87FF; --sql:#4CC3DD; --hld:#F2A35B; --lld:#5AD6A0; --rev:#B6C2D4;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#14131F; --sheet:#1C1A2B; --ink:#E8E6F3; --soft:#A09DB8; --rule:#2C2A40; --rule2:#413E5A;
-  --acc:#8E87FF; --acc-t:#27245A; --ok:#5AD6A0;
-  --dsa:#F25DAA; --java:#8E87FF; --sql:#4CC3DD; --hld:#F2A35B; --lld:#5AD6A0; --rev:#B6C2D4;
-  color-scheme:dark;
-}
-*,*::before,*::after{box-sizing:border-box}
-html{overflow-x:clip}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.5}
-a{color:var(--acc);text-underline-offset:3px}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
-.wrap{max-width:980px;margin:0 auto;padding:0 16px}
-header.top{border-bottom:1px solid var(--rule2)}
-header.top .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
-h1{font-size:20px;margin:0;font-family:var(--mono);letter-spacing:-.02em;flex:1}
-.btn{border:1px solid var(--rule2);background:var(--sheet);border-radius:8px;padding:6px 12px;font-size:14px}
-.btn:hover{border-color:var(--acc)}
-.lead{color:var(--soft);margin:24px 0 16px;max-width:60ch}
-.plan{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--acc-t);border:1px solid var(--rule);border-radius:12px;padding:16px;margin-bottom:20px;text-decoration:none;color:var(--ink)}
-.plan:hover{border-color:var(--acc)}
-.plan b{font-family:var(--mono);font-size:17px;display:block}
-.plan span{color:var(--soft);font-size:14px}
-.plan .go{margin-left:auto;font-family:var(--mono);font-size:14px;color:var(--acc);white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.card{background:var(--sheet);border:1px solid var(--rule);border-top:4px solid var(--c);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.card h2{margin:0;font-size:17px}
-.card h2 a{color:var(--ink);text-decoration:none}
-.card h2 a:hover{color:var(--c);text-decoration:underline}
-.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:5px;color:var(--sheet);background:var(--c);margin-right:6px;vertical-align:2px}
-.card p{margin:0;color:var(--soft);font-size:14px}
-.count{font-family:var(--mono);font-size:12px;color:var(--soft)}
-.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
-.links a{font-size:13px;border:1px solid var(--rule2);border-radius:99px;padding:3px 10px;text-decoration:none;color:var(--ink)}
-.links a:hover{border-color:var(--c);color:var(--c)}
-.links a.main{background:var(--c);border-color:var(--c);color:var(--sheet)}
-.links a.main:hover{color:var(--sheet);opacity:.9}
-footer{color:var(--soft);font-size:13px;padding:24px 0 40px}
+.home .top .in{justify-content:space-between}.home h1{font-size:clamp(44px,7.4vw,92px);letter-spacing:-.02em;line-height:1}.home .lead{font-size:clamp(18px,2vw,22px);max-width:56ch;margin:10px 0 0}
+#isles{position:relative;height:clamp(250px,24vw,330px);margin:14px -8px 18px;touch-action:pan-y}#isles canvas{position:absolute;inset:0;width:100%;height:100%}.isle{position:absolute;border-radius:22px;z-index:1}
+.go2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.plan{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;background:var(--hot);color:var(--num);border-radius:22px;padding:18px 22px;text-decoration:none;transition:transform .15s}.plan+.plan{background:var(--card);color:var(--ink)}.plan>div{flex:1 1 230px}.plan b{font-size:23px;display:block;font-weight:800;line-height:1.2}.plan .go{font-weight:700;white-space:nowrap}
+.plan:hover{transform:translateY(-3px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}.card{background:var(--card);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:14px}.paper .card{background:var(--soft)}
+.card h2{font-size:24px;margin:0;display:flex;gap:12px;align-items:center}.card h2 a{text-decoration:none}.card h2 a:hover{text-decoration:underline;text-decoration-thickness:3px}.card .tag{position:static;order:-1;display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:16px;background:var(--c);color:var(--on4);font-weight:800;font-size:15px;box-shadow:inset 0 -6px 0 #0000001f,inset 0 3px 0 #ffffff40}
+.count{font-weight:700;font-size:15.5px}.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}.links a{background:var(--card);border-radius:99px;padding:9px 15px;text-decoration:none;font-weight:500;font-size:15.5px;line-height:1.25}.links a:hover{background:var(--hot);color:var(--num)}.links a.main{background:var(--c);color:var(--on4);font-weight:700}
+@media(max-width:759px){#isles{height:auto;aspect-ratio:1/.82}}
 </style>
 </head>
-<body>
-<header class="top"><div class="wrap">
-  <h1>Study Hub</h1>
-  <button class="btn" id="themeBtn" title="Toggle theme">Theme</button>
+<body class="home">
+<header class="top"><div class="in">
+  <span class="brand" aria-hidden="true"></span>
+  <button class="btn mode" id="themeBtn" title="Toggle theme">Theme</button>
 </div></header>
 
-<main class="wrap">
+<main>
+<section class="band" style="padding-top:4px"><div class="in">
+  <h1>Study Hub</h1>
   <p class="lead">Five courses for interview prep plus a shelf of revision notes. Follow the study plan, or jump straight in.</p>
 
+  <div id="isles"></div>
+
+  <div class="go2">
   <a class="plan" href="plan.html">
     <div><b>Study plan</b><span id="planNote">1 hour a day: Java, SQL, HLD and LLD on weekdays, DSA on weekends.</span></div>
     <span class="go">Open plan →</span>
   </a>
 
-  <a class="plan" href="goal.html" style="background:var(--sheet)">
+  <a class="plan" href="goal.html">
     <div><b>Job switch goal</b><span id="goalNote">90 DSA problems, Java, SQL, LLD and HLD by 28 Feb, then interview mode until 1 May.</span></div>
     <span class="go">Open goal →</span>
   </a>
 
+  </div>
+</div></section>
+<section class="band paper"><div class="in">
   <div class="grid">
     <section class="card" style="--c:var(--dsa)">
       <h2><span class="tag">DSA</span><a href="dsa/index.html">DSA Patterns in Java</a></h2>
@@ -154,9 +119,13 @@ footer{color:var(--soft);font-size:13px;padding:24px 0 40px}
       </div>
     </section>
   </div>
-  <footer>Progress is saved in this browser only.</footer>
+</div></section>
 </main>
+<footer>Progress is saved in this browser only.</footer>
 
+<script src="revision/viz/lib/three.min.js"></script>
+<script src="revision/viz/stage.js"></script>
+<script src="revision/viz/hub-scene.js"></script>
 <script>
 (function(){
   try{
@@ -167,11 +136,10 @@ footer{color:var(--soft);font-size:13px;padding:24px 0 40px}
     if (rv.length) document.getElementById('revNote').textContent = '23 notes · ' + rv.length + '/23 revised';
     if (Object.keys(g).length) document.getElementById('goalNote').textContent = gp + '/90 DSA problems solved. Phase 1 ends 28 Feb.';
   }catch(e){}
-  document.getElementById('themeBtn').addEventListener('click', function(){
-    var r = document.documentElement, cur = r.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    var next = cur === 'dark' ? 'light' : 'dark';
-    r.setAttribute('data-theme', next); try{ localStorage.setItem('plan:theme', next); }catch(e){}
-  });
+  Site.themeButton(document.getElementById('themeBtn'));
+  try {
+    HubScene(document.getElementById('isles'), [['dsa', 'DSA', 'dsa/index.html'], ['java', 'Java', 'java/index.html'], ['sql', 'SQL', 'sql/index.html'], ['hld', 'HLD', 'hld/index.html'], ['lld', 'LLD', 'lld/index.html'], ['rev', 'Revision', 'revision/index.html']].map(function (x) { return { id: x[0], name: x[1], url: x[2] }; }));
+  } catch (e) { document.getElementById('isles').hidden = true; }
 })();
 </script>
 </body>

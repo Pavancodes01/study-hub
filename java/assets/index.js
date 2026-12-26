@@ -41,7 +41,7 @@
 
   /* the next lesson, playing on its own */
   function preview(a, l) {
-    var box = a.querySelector('.mini'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, st = l.stages[0], k = still ? st.steps.length - 1 : 0;
+    var box = a.querySelector('.mini'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, st = l.stages[0], k = still ? st.steps.length - 1 : st.steps.length >> 1;
     try {
       var v = MemoryScene(box, st); v.show(k, k, false); a.querySelector('.cap').textContent = l.title;
       if (!still) setInterval(function () {

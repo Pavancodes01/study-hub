@@ -7,7 +7,7 @@
 
   // The first sentence becomes the headline when it is short; the rest goes below it. No word is dropped.
   function split(t) {
-    var re = /[.!?:](?=\s+\S)/g, m;
+    var re = /[.!?](?=\s+\S)/g, m;
     while ((m = re.exec(t))) {
       var a = t.slice(0, m.index + 1), even = function (s) { return (a.split(s).length - 1) % 2 === 0; };
       if (a.length > 96) break;
@@ -49,7 +49,7 @@
       Player(run, {
         steps: steps.map(function (s) { var t = split(s.text); return { t: t[0], p: t[1], on: [].concat(s.line || []).map(function (x) { return x - 1; }) }; }),
         code: code, text: st.code, rich: J.inl, count: true, inline: true, lazy: true, plain: true, label: 'Stack and heap at this step',
-        make: function (el) { return MemoryScene(el, { steps: st.steps, filled: steps }); },
+        make: function (el, main) { main.classList.toggle('wide', MemoryScene.wide(st)); return MemoryScene(el, { steps: st.steps, filled: steps }); },
         fill: function (s, k) {
           if (!words) {
             words = J.el('div', 'asText'); var stage = run.querySelector('.vp-stage'); stage.parentNode.insertBefore(words, stage.nextSibling); run.querySelector('.vp-main').classList.add('memory'); run.querySelector('.vp-vars').remove();
