@@ -1,5 +1,5 @@
 /* System design pages (hld-top10.html, lld-top10.html). Loaded after ../viz/toy.css. */
-.seg.pick a{display:block;padding:8px 14px;border-radius:11px;text-decoration:none}.seg.pick [aria-current]{background:var(--ink);color:var(--bg)}
+
 .cards.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-top:26px}.pcard .num{font-size:30px;font-weight:800;line-height:1}.wide .pcard strong{font-size:20px}.wide .pcard a{padding-block:16px}.wide .pcard small{font-size:15.5px}
 .seg.flows{margin-top:14px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}.flows button{flex:none}
 #play3d .tip{position:absolute;left:0;top:0}.tip{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-weight:700;font-size:14px;line-height:1.25;border-radius:99px;padding:3px 10px;background:var(--card);color:var(--ink)}

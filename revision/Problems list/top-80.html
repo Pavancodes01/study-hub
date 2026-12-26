@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Top 80 DSA in 3D</title>
+<script src="../viz/site.js"></script>
 <link rel="stylesheet" href="../viz/toy.css">
 </head>
 <body>
@@ -20,7 +21,7 @@
   ProblemList({
     groups, prefix: 'g-', viz: '../viz/', key: 'top80-done-v1',
     first: ['1', '3', '11', '14', '15', '20', '26', '49', '75', '88', '121', '125', '128', '141', '167', '206', '217', '242', '283', '347'],
-    links: '<a href="../index.html">← Revision shelf</a><span class="sp"></span><a href="' + home + 'index.html">All patterns</a><a href="dsa-solutions.html">All 124 solutions</a><a href="dsa-templates.html">Code templates</a>',
+    links: Site.shelf('top-80', [['dsa-solutions.html', 'All 124 solutions'], ['dsa-templates.html', 'Code templates']]),
     title: 'Top 80', lead: `The problems interviews keep asking: ${n('E')} easy, ${n('M')} medium, ${n('H')} hard. ${all.filter(p => p.mine).length} of them run your own code.`,
     filters: [['E', 'Easy'], ['M', 'Medium'], ['H', 'Hard'], ['todo', 'Not solved'], ['done', 'Solved'], ['mine', 'My code']],
     url: p => url(p.id), trace: p => home + 'traces/' + (p.same ? '' : 'top80/') + p.id + '.js',

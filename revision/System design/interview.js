@@ -36,9 +36,10 @@
     // ================= the list =================
     if (!q) {
       const w = WORDS[kind]; document.title = w.title + ' interviews in 3D';
-      root.innerHTML = `<section class="band"><div class="in"><nav class="crumb" aria-label="Where you are"><a href="../index.html">← Revision shelf</a><span class="sp"></span><span class="seg pick"><a href="hld-top10.html"${kind === 'hld' ? ' aria-current="page"' : ''}>HLD top 10</a><a href="lld-top10.html"${kind === 'lld' ? ' aria-current="page"' : ''}>LLD top 10</a></span></nav>
+      root.innerHTML = `<header class="top"></header><section class="band"><div class="in">
 <div id="hero"><div><h1>${w.title}</h1><p class="lead">${w.lead}</p><div class="meter"><span id="count"></span><i id="fill"></i></div><p id="go"></p></div><a id="peek" hidden><div id="mini"></div><span id="cap"></span></a></div>
 <div class="cards wide">${questions.map((x, i) => `<article class="pcard" data-id="${x.slug}"><a href="${link(x)}"><span class="num">${i + 1}</span><strong>${esc(x.name)}</strong><small>${fmt(x.tests)}</small></a><button type="button" aria-label="Revised: ${esc(x.name)}">✓</button></article>`).join('')}</div></div></section>`;
+      Site.bar(root.querySelector('.top'), Site.shelf(kind + '-top10'));
       let shown = null, timer = 0;
       const draw = () => {
         root.querySelectorAll('.pcard').forEach(c => c.querySelector('button').setAttribute('aria-pressed', !!done[kind + ':' + c.dataset.id])); $('count').textContent = `${count()} of ${questions.length} revised`; $('fill').style.setProperty('--f', count() / questions.length * 100 + '%');
@@ -73,7 +74,7 @@
       wrap: () => ''
     };
     let min = 0; const anchor = x => x === 'code' ? 'write' : x, plan = phases.map(p => ({ key: p[0], id: anchor(p[0]), title: p[1], len: p[2], span: `${min}–${min += p[2]} min` })), tone = ['coral', 'paper', 'sky'];
-    root.innerHTML = `<section class="band" id="top"><div class="in"><nav class="crumb" aria-label="Where you are"><a href="${page}">← ${kind.toUpperCase()} top 10</a><span class="where">${i + 1} of ${questions.length}</span><span class="sp"></span>${prev ? `<a href="${link(prev)}">Previous</a>` : ''}${next ? `<a href="${link(next)}">Next</a>` : ''}</nav>
+    root.innerHTML = `<header class="top"></header><section class="band" id="top"><div class="in">
 <div id="head"><div><h1>${esc(q.name)}</h1><p><b>What they really test:</b> ${fmt(q.tests)}</p></div><div id="set"><button type="button" id="quiz">Practice: hide answers</button><button type="button" id="tick"></button></div></div>
 ${flows.length > 1 ? `<div class="seg flows" role="group" aria-label="Choose what to watch">${flows.map((f, n) => `<button type="button" class="tab" data-tab="${n}">${esc(f.name)}</button>`).join('')}</div>` : ''}
 <div id="cover" hidden><p>Draw your own ${kind === 'hld' ? 'board' : 'class diagram'} first, then compare.</p><button type="button" class="btn" id="open">Show the 3D ${kind === 'hld' ? 'board' : 'diagram'}</button></div><div id="play3d"></div>
@@ -109,6 +110,7 @@ ${plan.map((p, n) => { const extra = body[p.key](); return `<section class="band
     root.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (!$('cover').hidden) reveal(); open(+b.dataset.tab, 0); if (!b.closest('.flows')) $('top').scrollIntoView(); });
 
     // ---- practice mode hides the answers and the board until asked ----
+    Site.bar(root.querySelector('.top'), `<a href="${page}">← ${kind.toUpperCase()} top 10</a><span class="where">${i + 1} of ${questions.length}</span><span class="sp"></span>${prev ? `<a href="${link(prev)}">Previous</a>` : ''}${next ? `<a href="${link(next)}">Next</a>` : ''}`);
     let quiz = read(MODE, false), started = false; const params = new URLSearchParams(location.search), first = +params.get('flow') || 0, at = +params.get('step') || 0;
     const reveal = () => { $('cover').hidden = true; $('play3d').hidden = false; if (!started) { started = true; open(Math.min(first, flows.length - 1), at); } };
     function mode() { document.documentElement.classList.toggle('quiz', quiz); $('quiz').setAttribute('aria-pressed', quiz); root.querySelectorAll('.ans.open').forEach(x => x.classList.remove('open')); $('cover').hidden = !quiz; $('play3d').hidden = quiz; if ($('legend')) $('legend').hidden = quiz; if (!quiz) reveal(); }

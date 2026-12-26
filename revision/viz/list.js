@@ -8,11 +8,12 @@
     try { const raw = localStorage.getItem(o.key); if (raw) done = new Set(JSON.parse(raw).map(String)); if (o.hideKey) hide = localStorage.getItem(o.hideKey) === '1'; } catch (e) { }
     const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
     const card = p => `<article class="pcard" data-id="${esc(p.id)}"><a href="${o.url(p)}"><span class="row"><span class="pill ${p.diff}">${DIFF[p.diff]}</span>${/^\d+$/.test(p.id) ? p.id : ''}${p.mine ? '<span class="pill mine">my code</span>' : ''}</span><strong>${esc(p.title)}</strong><small>${md(p.text)}</small>${p.note ? `<small class="ans">${md(p.note)}</small>` : ''}</a><button type="button" aria-label="Solved: ${esc(p.title)}">✓</button></article>`;
-    root.innerHTML = `<section class="band"><div class="in"><nav class="crumb" aria-label="Where you are">${o.links}</nav>
+    root.innerHTML = `<header class="top"></header><section class="band"><div class="in">
 <div id="hero"><div><h1>${o.title}</h1><p class="lead">${o.lead}</p><div class="meter"><span id="count"></span><i id="fill"></i></div><p id="go"></p></div><a id="peek" hidden><div id="mini"></div><span id="cap"></span></a></div>
 <div class="tools"><input id="q" type="search" placeholder="Name, number or pattern" aria-label="Search problems">${o.filters.map(f => `<button type="button" data-f="${f[0]}" aria-pressed="false">${f[1]}</button>`).join('')}${o.hideKey ? `<button type="button" id="hide" aria-pressed="${hide}">Hide answers</button>` : ''}</div>
 <nav class="jump" aria-label="Jump to a pattern">${o.groups.map(g => `<a href="#${o.prefix}${g.id}">${esc(g.title)}</a>`).join('')}</nav></div></section>
 <section class="band" style="padding-top:0"><div class="in">${o.groups.map(g => `<section class="group" id="${o.prefix}${g.id}"><header><div><h2>${esc(g.title)}<small></small></h2><p>${md(g.intro)}</p></div>${g.clues ? `<dl class="clues">${g.clues.map(c => `<div><dt>${md(c[0])}</dt><dd>${md(c[1])}</dd></div>`).join('')}</dl>` : ''}</header><div class="cards">${g.items.map(card).join('')}</div></section>`).join('')}<p class="none" id="none" hidden>No problem matches. Try a shorter word or another filter.</p>${o.foot || ''}</div></section>`;
+    Site.bar(root.querySelector('.top'), o.links);
     const cards = [...root.querySelectorAll('.pcard')], groups = [...root.querySelectorAll('.group')];
     const hay = all.map((p, i) => [p.id, p.title, p.find || '', o.groups.find(g => g.items.includes(p)).title].join(' ').toLowerCase());
     function draw() {
