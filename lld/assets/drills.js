@@ -21,8 +21,8 @@
         var o = opts[+b.dataset.k];
         bs.forEach(function(x){
           var ox = opts[+x.dataset.k]; x.disabled = true;
-          if (ox.ok) x.classList.add('right');
-          if (x === b && !ox.ok) x.classList.add('wrong');
+          if (ox.ok) x.classList.add('good');
+          if (x === b && !ox.ok) x.classList.add('bad');
           if (ox.why && (ox.ok || x === b)){ var w = x.querySelector('.why'); w.innerHTML = fmt(ox.why); w.hidden = false; }
         });
         if (o.ok){ res.textContent = 'Right.'; res.className = 'res good'; win(box, slug, d.id); }
@@ -39,7 +39,7 @@
     function reset(){ shown = false; ans = []; pool = shuffle(all); if (pool.join() === all.join()) pool.reverse(); }
     reset();
     box.innerHTML = head(d, 'Order the steps' + (d.extra && d.extra.length ? ', one does not belong' : ''), slug) +
-      '<ol class="olist ans"></ol><p class="q" style="margin:14px 0 6px;color:var(--soft)">Steps to place (click to add)</p><ul class="olist src"></ul>' +
+      '<ol class="olist ans"></ol><p class="hint" style="margin-top:14px">Steps to place (click to add)</p><ul class="olist src"></ul>' +
       '<div class="row"><button class="btn pri sm" type="button" data-a="check">Check order</button><button class="btn sm" type="button" data-a="show">Show answer</button>' +
       '<button class="btn sm" type="button" data-a="reset">Start over</button><span class="res" aria-live="polite"></span></div>';
     var A = box.querySelector('.ans'), P = box.querySelector('.src'), res = box.querySelector('.res');
@@ -53,7 +53,7 @@
         li.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); add(); } });
         P.appendChild(li);
       });
-      if (!pool.length) P.innerHTML = '<li style="border-style:dashed;color:var(--soft)">All steps placed.</li>';
+      if (!pool.length) P.innerHTML = '<li class="empty">All steps placed.</li>';
       A.innerHTML = '';
       ans.forEach(function(t, i){
         var li = document.createElement('li'); li.dataset.i = i;
@@ -66,7 +66,7 @@
         drag(li, i);
         A.appendChild(li);
       });
-      if (!ans.length) A.innerHTML = '<li style="border-style:dashed;color:var(--soft)">Click the steps below in the order you would do them.</li>';
+      if (!ans.length) A.innerHTML = '<li class="empty">Click the steps below in the order you would do them.</li>';
     }
     function swap(i, j){ if (j < 0 || j >= ans.length) return; var t = ans[i]; ans[i] = ans[j]; ans[j] = t; draw(); }
     function drag(li, i){
@@ -140,9 +140,9 @@
     box.className = 'drill';
     var picked = {}, key = 'notes:' + slug + ':' + d.id;
     box.innerHTML = head(d, 'Design the classes', slug) + '<ul class="reqs">' + d.reqs.map(function(r){ return '<li>' + fmt(r) + '</li>'; }).join('') + '</ul>' +
-      '<p class="q" style="margin:0 0 4px;color:var(--soft)">Pick what belongs in your design:</p><div class="picks">' +
+      '<p class="hint">Pick what belongs in your design:</p><div class="picks">' +
       shuffle(d.parts.map(function(_, i){ return i; })).map(function(i){ return '<button type="button" aria-pressed="false" data-i="' + i + '">' + esc(d.parts[i][0]) + '</button>'; }).join('') + '</div>' +
-      '<label for="n-' + d.id + '" class="q" style="display:block;margin:6px 0 4px;color:var(--soft)">Your reasoning (saved in this browser, not graded)</label><textarea id="n-' + d.id + '"></textarea>' +
+      '<label for="n-' + d.id + '" class="hint">Your reasoning (saved in this browser, not graded)</label><textarea id="n-' + d.id + '"></textarea>' +
       '<div class="row"><button class="btn pri sm" type="button" data-a="check">Compare with reference</button><button class="btn sm" type="button" data-a="reset">Start over</button><span class="res" aria-live="polite"></span></div><ul class="verdict"></ul>';
     var ta = box.querySelector('textarea'), res = box.querySelector('.res'), out = box.querySelector('.verdict');
     ta.value = S.get(key, ''); ta.addEventListener('input', function(){ S.set(key, ta.value); });
@@ -155,7 +155,7 @@
         else if (p[1] === 'no'){ if (on){ extra++; b.classList.add('xtra'); items.push(['extra', '`' + p[0] + '` does not belong. ' + p[2]]); } }
         else items.push(['opt', '`' + p[0] + '`' + (on ? ' (picked)' : '') + ': optional. ' + p[2]]);
       });
-      out.innerHTML = items.map(function(x){ return '<li class="' + x[0] + '">' + fmt(x[1]) + '</li>'; }).join('');
+      out.innerHTML = items.map(function(x){ return '<li class="' + x[0] + '"><span>' + fmt(x[1]) + '</span></li>'; }).join('');
       if (!miss && !extra){ res.textContent = 'Matches the reference design.'; res.className = 'res good'; win(box, slug, d.id); }
       else { res.textContent = miss + ' missing, ' + extra + ' not needed.'; res.className = 'res bad'; }
     });

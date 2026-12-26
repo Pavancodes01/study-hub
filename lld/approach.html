@@ -1,45 +1,40 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:ital,wght@0,400;0,500;0,700;1,400&family=Red+Hat+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/lld.css">
-<script src="assets/app.js"></script>
 <title>Approach · Object design</title>
+<link rel="stylesheet" href="../revision/viz/toy.css">
+<link rel="stylesheet" href="../revision/viz/site.css">
+<link rel="stylesheet" href="../revision/viz/course.css">
+<script src="../revision/viz/site.js"></script>
 </head>
-<body>
+<body class="lld">
+<header class="top"></header>
 <main class="page">
-  <div class="title">
+<section class="band"><div class="title">
     <p class="crumb"><a href="index.html">Overview</a> / Method</p>
     <h1>How to approach an LLD interview</h1>
     <p class="one">Eight steps in about 45 minutes. Each produces something you can point at, and each makes the next one easier. The running example is the <a href="design.html?d=parking-lot">parking lot</a>.</p>
-  </div>
-  <div class="cols">
-    <div class="main">
-      <ol class="steps" id="steps"></ol>
-      <section class="s" id="practice"><h2>Practice the method</h2><p class="lead">Progress saves in this browser.</p><div id="drillhost"></div></section>
-    </div>
-    <aside class="rail">
-      <h3>If you freeze</h3>
-      <ul class="lines-say">
+</div></section>
+<section class="band paper"><div class="in"><ol class="frame wide" id="steps"></ol></div></section>
+<section class="band coral"><div class="in duo">
+  <div><h2>If you freeze</h2><ul class="say">
         <li>Let me go back to the requirements and list the nouns.</li>
         <li>I'll start with the simplest classes that work, then refine.</li>
         <li>Which part would you like me to code in detail?</li>
-      </ul>
-      <h3>Red flags</h3>
-      <div class="facts">
-        <b>Manager</b><span>vague god classes</span>
-        <b>instanceof</b><span>missing polymorphism</span>
-        <b>public</b><span>fields everywhere</span>
-        <b>no locks</b><span>shared state ignored</span>
-      </div>
-    </aside>
-  </div>
+      </ul></div>
+  <div><h2>Red flags</h2><div class="nums">
+    <div><b>Manager</b><span>vague god classes</span></div>
+    <div><b>instanceof</b><span>missing polymorphism</span></div>
+    <div><b>public</b><span>fields everywhere</span></div>
+    <div><b>no locks</b><span>shared state ignored</span></div>
+  </div></div>
+</div></section>
+<section class="band sky" id="practice"><div class="in"><h2>Practice the method</h2><p class="lead">Progress saves in this browser.</p><div id="drillhost"></div></div></section>
 </main>
 <footer>Times are a guide for a 45-minute round.</footer>
+<script src="assets/app.js"></script>
 <script src="assets/drills.js"></script>
 <script>
 LLD.bar('approach');

@@ -49,7 +49,7 @@
     return HLD.esc(s)
       .replace(/`([^`]+)`/g, '<code>$1</code>')
       .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-      .replace(/==([^=]+)==/g, '<em>$1</em>');
+      .replace(/==([^=]+)==/g, '<mark>$1</mark>');
   };
   HLD.code = function(text){ return '<div class="code"><pre><code>' + HLD.esc(text.replace(/^\n+|\s+$/g, '')) + '</code></pre></div>'; };
   HLD.table = function(head, rows){
@@ -86,28 +86,16 @@
   };
   HLD.store = Store;
 
-  // ---------- theme ----------
-  function applyTheme(t){ if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
-  function theme(){ var t = document.documentElement.getAttribute('data-theme'); if (t) return t; return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
-  applyTheme(Store.get('theme', null));
-
-  // ---------- top bar ----------
+  // ---------- top bar ---------- (the light/dark choice is shared by the whole site: revision/viz/site.js)
   HLD.bar = function(active){
     var links = [['home', 'index.html', 'Board'], ['approach', 'approach.html', 'How to approach'], ['estimate', 'estimate.html', 'Estimation'], ['practice', 'practice.html', 'Drills']];
     links = [['hub', '../index.html', '\u2190 Home']].concat(links.filter(function(l){ return HLD.READY.indexOf(l[0]) >= 0; }));
-    var h = document.createElement('header');
-    h.className = 'bar';
-    h.innerHTML = '<div class="in"><a class="logo" href="index.html">system <span>design</span></a><nav class="nav" aria-label="Main">' +
+    var h = document.querySelector('header.top');
+    h.innerHTML = '<div class="in"><a class="brand" href="index.html">system <span>design</span></a><nav class="links" aria-label="Main">' +
       links.map(function(l){ return '<a href="' + l[1] + '"' + (l[0] === active ? ' aria-current="page"' : '') + '>' + l[2] + '</a>'; }).join('') +
-      '</nav><button class="theme" type="button"></button></div>';
-    document.body.insertBefore(h, document.body.firstChild);
-    var b = h.querySelector('.theme');
-    function label(){ b.textContent = theme() === 'dark' ? 'Light board' : 'Dark board'; }
-    label();
-    b.addEventListener('click', function(){ var n = theme() === 'dark' ? 'light' : 'dark'; applyTheme(n); Store.set('theme', n); label(); document.dispatchEvent(new CustomEvent('hld:theme')); });
+      '</nav><button class="mode" type="button"></button></div>';
+    Site.themeButton(h.querySelector('.mode'));
   };
-
-  HLD.reducedMotion = function(){ return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
 
   window.HLD = HLD;
 })();

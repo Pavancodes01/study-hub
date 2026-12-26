@@ -1,48 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/board.css">
-<script src="assets/app.js"></script>
 <title>How to approach · System design</title>
+<link rel="stylesheet" href="../revision/viz/toy.css">
+<link rel="stylesheet" href="../revision/viz/site.css">
+<link rel="stylesheet" href="../revision/viz/course.css">
+<link rel="stylesheet" href="../revision/viz/design.css">
+<link rel="stylesheet" href="assets/hld.css">
+<script src="../revision/viz/site.js"></script>
 </head>
-<body>
+<body class="hld">
+<header class="top"></header>
 <main class="page">
-  <div class="head">
-    <p class="kind">The method</p>
+<section class="band"><div class="title">
+    <p class="crumb">The method</p>
     <h1>How to approach any design question</h1>
     <p class="one">Nine steps, always in this order. Each one produces something on the board, and each one makes the next step easier. Practise the order until it is automatic, so your attention goes to the problem.</p>
-  </div>
-  <div id="board"></div>
-  <h3>Where the 45 minutes go</h3>
+  </div><div class="in" id="board"></div></section>
+<section class="band sky"><div class="in">
+  <h2>Where the 45 minutes go</h2>
   <div class="timeline" id="timeline" role="img" aria-label="Time budget per step in a 45-minute interview"></div>
   <div class="tl-legend"><span>0 min</span><span>45 min</span></div>
-  <div class="cols">
-    <div class="main" id="steps"></div>
-    <aside class="margin">
-      <h3>If you freeze</h3>
-      <ul class="say">
+</div></section>
+<div id="steps"></div>
+<section class="band coral"><div class="in duo">
+  <div><h2>If you freeze</h2>
+    <ul class="say">
         <li>Let me write down what we agreed so far, then pick the next step.</li>
         <li>I'll start with the simplest version and find where it breaks.</li>
         <li>Which part would you like me to go deeper on?</li>
-      </ul>
-      <h3>Always mention</h3>
-      <div class="nums">
-        <b>why</b><span>a reason for every box</span>
-        <b>numbers</b><span>QPS, storage, latency</span>
-        <b>failure</b><span>what happens when it dies</span>
-        <b>trade-off</b><span>what you gave up</span>
-      </div>
-    </aside>
-  </div>
-  <section class="s" id="practice"><h2>Practice the method</h2><p class="lead">Progress saves in this browser.</p><div id="drillhost"></div></section>
+      </ul></div>
+  <div><h2>Always mention</h2><div class="nums">
+    <div><b>why</b><span>a reason for every box</span></div>
+    <div><b>numbers</b><span>QPS, storage, latency</span></div>
+    <div><b>failure</b><span>what happens when it dies</span></div>
+    <div><b>trade-off</b><span>what you gave up</span></div>
+  </div></div>
+</div></section>
+<section class="band sky" id="practice"><div class="in"><h2>Practice the method</h2><p class="lead">Progress saves in this browser.</p><div id="drillhost"></div></div></section>
 </main>
 <footer>The example in every step is the URL shortener. Open its case study to see the full answer.</footer>
+<script src="../revision/viz/lib/three.min.js"></script>
+<script src="../revision/viz/stage.js"></script>
+<script src="../revision/viz/mount.js"></script>
+<script src="../revision/viz/design-scene.js"></script>
+<script src="../revision/viz/player.js"></script>
+<script src="../revision/viz/design-player.js"></script>
+<script src="assets/app.js"></script>
 <script src="assets/board.js"></script>
+<script src="assets/whiteboard.js"></script>
 <script src="assets/drills.js"></script>
 <script>
 HLD.bar('approach');
@@ -98,11 +106,11 @@ document.getElementById('timeline').innerHTML = STEPS.map(function(s, i){
   return '<a href="#' + s.id + '" style="flex:' + s.min + '" title="' + HLD.esc(s.name) + ': ' + s.min + ' min">' + (i + 1) + '</a>';
 }).join('');
 document.getElementById('steps').innerHTML = STEPS.map(function(s, i){
-  return '<div class="stepblock" id="' + s.id + '"><h2><span class="fnum">' + (i + 1) + '</span>' + HLD.esc(s.name) + '</h2><span class="time">about ' + s.min + ' min</span>' +
-    '<p class="goal">' + HLD.fmt(s.goal) + '</p><div class="twocol"><div><h3>Do</h3><ul class="prose">' + s.do.map(function(x){ return '<li>' + HLD.fmt(x) + '</li>'; }).join('') + '</ul></div>' +
+  return '<section class="band stepblock ' + (i % 2 ? 'sky' : 'paper') + '" id="' + s.id + '"><div class="in"><h2><span class="fnum">' + (i + 1) + '</span>' + HLD.esc(s.name) + '<span class="time">about ' + s.min + ' min</span></h2>' +
+    '<p class="goal">' + HLD.fmt(s.goal) + '</p><div class="duo"><div><h3>Do</h3><ul class="prose">' + s.do.map(function(x){ return '<li>' + HLD.fmt(x) + '</li>'; }).join('') + '</ul></div>' +
     (s.ask.length ? '<div><h3>Ask</h3><ul class="say">' + s.ask.map(function(x){ return '<li>' + HLD.fmt(x) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>' +
-    '<ul class="pitfalls"><li><b>Avoid</b><span>' + HLD.fmt(s.avoid) + '</span></li></ul>' +
-    '<div class="ex"><b>URL shortener example</b>' + HLD.fmt(s.ex) + '</div></div>';
+    '<p class="avoidline"><b>Avoid</b><span>' + HLD.fmt(s.avoid) + '</span></p>' +
+    '<div class="ex"><b>URL shortener example</b>' + HLD.fmt(s.ex) + '</div></div></section>';
 }).join('');
 
 var wb = { w: 880, h: 400, nodes: [
@@ -120,7 +128,7 @@ Board.mount(document.getElementById('board'), [{ name: 'Board layout', title: 'W
   { title: 'Middle: the diagram', text: 'Leave the biggest space for the architecture. Start with three boxes and grow it.', on: ['dia'] },
   { title: 'Right: deep dive', text: 'Zoom into one component with a small separate sketch, so the main diagram stays readable.', on: ['deep'] },
   { title: 'Bottom right: trade-offs', text: 'Keep a running list of choices and what they cost. It becomes your wrap-up.', on: ['trd'] }
-]}]);
+]}], { scene: WhiteboardScene });
 
 var approach = { slug: 'approach', drills: {
   mcq: [

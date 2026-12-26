@@ -1,32 +1,35 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/board.css">
-<script src="assets/app.js"></script>
 <title>Drills · System design</title>
+<link rel="stylesheet" href="../revision/viz/toy.css">
+<link rel="stylesheet" href="../revision/viz/site.css">
+<link rel="stylesheet" href="../revision/viz/course.css">
+<link rel="stylesheet" href="assets/hld.css">
+<script src="../revision/viz/site.js"></script>
 </head>
-<body>
+<body class="hld">
+<header class="top"></header>
 <main class="page">
-  <div class="head">
-    <p class="kind">Mixed practice</p>
+<section class="band"><div class="title">
+    <p class="crumb">Mixed practice</p>
     <h1>Drills from every topic</h1>
     <p class="one">Scenarios, ordering, trade-off sentences and design-it-yourself boards from all building blocks and case studies. Mixing topics trains you to pick the right tool, not just recall one.</p>
-  </div>
+</div><div class="in">
   <div class="filters">
     <label for="fp">Topic</label><select id="fp"><option value="all">All topics</option></select>
     <label for="ft">Type</label><select id="ft"><option value="all">All types</option><option value="mcq">Scenarios</option><option value="order">Order the steps</option><option value="fill">Say the trade-off</option><option value="palette">Design it yourself</option></select>
     <label><input type="checkbox" id="fu"> Only not passed yet</label>
     <button class="btn sm" type="button" id="shuffle">Shuffle</button>
   </div>
-  <p class="why" id="count"></p>
-  <div id="list" style="max-width:66ch"></div>
+  <p class="crumb" id="count"></p>
+  <div id="list"></div>
+</div></section>
 </main>
 <footer>Progress is saved in this browser only.</footer>
+<script src="assets/app.js"></script>
 <script src="assets/drills.js"></script>
 <script>
 HLD.bar('practice');

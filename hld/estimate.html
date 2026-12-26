@@ -1,70 +1,65 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/board.css">
-<script src="assets/app.js"></script>
 <title>Estimation · System design</title>
+<link rel="stylesheet" href="../revision/viz/toy.css">
+<link rel="stylesheet" href="../revision/viz/site.css">
+<link rel="stylesheet" href="../revision/viz/course.css">
+<link rel="stylesheet" href="assets/hld.css">
+<script src="../revision/viz/site.js"></script>
 </head>
-<body>
+<body class="hld">
+<header class="top"></header>
 <main class="page">
-  <div class="head">
-    <p class="kind">Back-of-envelope</p>
+<section class="band"><div class="title">
+    <p class="crumb">Back-of-envelope</p>
     <h1>Estimate in two minutes</h1>
     <p class="one">You need the <em>order of magnitude</em>, not the exact number. Round hard, say each step out loud, and finish with what the numbers mean for the design.</p>
-  </div>
-  <div class="cols">
-    <div class="main">
-      <section class="s" id="trainer">
-        <h2>Trainer</h2>
-        <p class="lead">A random scenario, one question at a time. Answers within 2× of the exact value count as right. Write units like <code>40</code>, <code>4k</code>, <code>350M</code>, <code>3 TB</code> or <code>2e9</code>.</p>
-        <div class="trainer" id="tr"></div>
-      </section>
-      <section class="s" id="method">
-        <h2>The method</h2>
-        <ol class="frame">
+</div></section>
+<section class="band sky" id="trainer"><div class="in">
+  <h2>Trainer</h2>
+  <p class="lead">A random scenario, one question at a time. Answers within 2× of the exact value count as right. Write units like <code>40</code>, <code>4k</code>, <code>350M</code>, <code>3 TB</code> or <code>2e9</code>.</p>
+  <div class="trainer" id="tr"></div>
+</div></section>
+<section class="band paper" id="method"><div class="in">
+  <h2>The method</h2>
+  <ol class="frame">
           <li><h3>Write your assumptions</h3><p>Daily users, actions per user per day, size of one item, how long you keep data, read:write ratio.</p></li>
           <li><h3>Requests per second</h3><p>Per day ÷ 100,000 (a day is 86,400 s; round to 10⁵). Peak ≈ 2–3× average.</p></li>
           <li><h3>Storage</h3><p>Items per day × size × 365 × years. Multiply by 3 if you count replicas.</p></li>
           <li><h3>Bandwidth</h3><p>Requests per second × size of each response.</p></li>
           <li><h3>Say what it means</h3><p>"4k reads/s fits a few cache nodes; 3 TB fits one sharded KV cluster; the hard part is X."</p></li>
         </ol>
-      </section>
-      <section class="s" id="tables">
-        <h2>Numbers to keep in your head</h2>
-        <h3>Powers of ten and two</h3>
-        <div id="t1"></div>
-        <h3>Latency</h3>
-        <div id="t2"></div>
-        <h3>Handy conversions</h3>
-        <div id="t3"></div>
-        <h3>Rough capacity of one machine</h3>
-        <div id="t4"></div>
-      </section>
-    </div>
-    <aside class="margin">
-      <h3>Say it in the interview</h3>
-      <ul class="say">
+</div></section>
+<section class="band sky" id="tables"><div class="in">
+  <h2>Numbers to keep in your head</h2>
+  <div class="quad">
+    <div><h3>Powers of ten and two</h3><div id="t1"></div></div>
+    <div><h3>Latency</h3><div id="t2"></div></div>
+    <div><h3>Handy conversions</h3><div id="t3"></div></div>
+    <div><h3>Rough capacity of one machine</h3><div id="t4"></div></div>
+  </div>
+</div></section>
+<section class="band coral"><div class="in duo">
+  <div><h2>Say it in the interview</h2>
+    <ul class="say">
         <li>Let me round a day to 100,000 seconds.</li>
         <li>100 million a day is about 1,000 per second, so peak is around 3,000.</li>
         <li>So writes are small, but storage grows to about 3 TB in five years.</li>
         <li>That tells me the hard part is reads, not writes.</li>
-      </ul>
-      <h3>Shortcuts</h3>
-      <div class="nums">
-        <b>1M/day</b><span>≈ 12 per second</span>
-        <b>100M/day</b><span>≈ 1,200 per second</span>
-        <b>1B/day</b><span>≈ 12,000 per second</span>
-        <b>1 KB × 1B</b><span>= 1 TB</span>
-      </div>
-    </aside>
-  </div>
+      </ul></div>
+  <div><h2>Shortcuts</h2><div class="nums">
+    <div><b>1M/day</b><span>≈ 12 per second</span></div>
+    <div><b>100M/day</b><span>≈ 1,200 per second</span></div>
+    <div><b>1B/day</b><span>≈ 12,000 per second</span></div>
+    <div><b>1 KB × 1B</b><span>= 1 TB</span></div>
+  </div></div>
+</div></section>
 </main>
 <footer>Reference latencies are rounded orders of magnitude for modern hardware.</footer>
+<script src="assets/app.js"></script>
 <script>
 HLD.bar('estimate');
 document.getElementById('t1').innerHTML = HLD.table(['Power', 'Exact-ish', 'Name', 'Bytes'], [
@@ -130,7 +125,7 @@ document.getElementById('t4').innerHTML = HLD.table(['Component', 'Order of magn
     box.innerHTML = '<p class="scenario">You are designing <b>' + sc.app.what + '</b> with <b>' + fmtNum(sc.dau) + '</b> daily users. Each user has <b>' + sc.per + '</b> ' + sc.app.act + ' per day, each about <b>' + fmtBytes(sc.size) + '</b>. Reads are <b>' + sc.ratio + '×</b> writes, and peak is <b>' + sc.peak + '×</b> average.</p>' +
       '<p class="score">Question ' + (qi + 1) + ' of 3. Your record: ' + stats.ok + ' right of ' + stats.seen + '.</p>' +
       '<p class="askq">' + q.q + '</p><div class="answer-row"><input type="text" id="ans" aria-label="Your estimate" autocomplete="off" spellcheck="false" placeholder="' + (q.bytes ? 'e.g. 3 TB' : 'e.g. 4k') + '">' +
-      '<button class="btn go sm" type="button" id="chk">Check</button><button class="btn sm" type="button" id="show">Show the math</button><span class="res" id="res" aria-live="polite"></span></div><div id="work"></div>' +
+      '<button class="btn pri sm" type="button" id="chk">Check</button><button class="btn sm" type="button" id="show">Show the math</button><span class="res" id="res" aria-live="polite"></span></div><div id="work"></div>' +
       '<div class="row"><button class="btn sm" type="button" id="next" hidden>' + (qi < 2 ? 'Next question' : 'New scenario') + '</button><button class="btn sm" type="button" id="skip">New scenario</button></div>';
     var inp = box.querySelector('#ans'), res = box.querySelector('#res'), next = box.querySelector('#next'), answered = false;
     function work(){ box.querySelector('#work').innerHTML = '<div class="work">' + q.work.map(function(w){ return '<p><code>' + HLD.esc(w) + '</code></p>'; }).join('') + '<p>Exact: <b>' + (q.bytes ? fmtBytes(q.val) : fmtNum(q.val)) + '</b>. Anything from ' + (q.bytes ? fmtBytes(q.val / 2) : fmtNum(q.val / 2)) + ' to ' + (q.bytes ? fmtBytes(q.val * 2) : fmtNum(q.val * 2)) + ' counts.</p></div>'; next.hidden = false; }
@@ -140,7 +135,7 @@ document.getElementById('t4').innerHTML = HLD.table(['Component', 'Order of magn
       var ok = v >= q.val / 2 && v <= q.val * 2;
       if (!answered){ answered = true; stats.seen++; if (ok) stats.ok++; S.set('estimate', stats); }
       res.textContent = ok ? 'Right order of magnitude.' : (v < q.val ? 'Too low.' : 'Too high.') + ' Check the math below.';
-      res.className = 'res ' + (ok ? 'ok' : 'bad');
+      res.className = 'res ' + (ok ? 'good' : 'bad');
       work();
     }
     box.querySelector('#chk').addEventListener('click', check);

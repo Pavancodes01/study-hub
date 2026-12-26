@@ -17,9 +17,11 @@ if (mode === 'save') { for (const p in out) delete out[p].all; const old = fs.ex
 else {
   // words of the old animation controls and of the old theme button that the new player replaces with its own
   const UI = new Set(JSON.parse(fs.readFileSync(new URL('./replaced-ui.json', import.meta.url)))), was = JSON.parse(fs.readFileSync(file)); let lost = 0;
+  const KNOWN = { 'lld/basics.html?b=concurrency': ['extends', 'implements', 'owns (composition)', 'has (aggregation)', 'uses (association)', 'depends on'] }; // a legend for class diagrams on a page that has none
   for (const p in was) {
     if (only && !new RegExp(only).test(p)) continue; const n = out[p]; if (!n) { console.log('PAGE GONE', p); lost++; continue; }
-    const miss = was[p].texts.filter(t => !n.all.includes(t.replace(/ /g, '')) && !UI.has(t) && !/^Step \d+ of \d+/.test(t)), links = was[p].links.filter(l => !n.links.includes(l));
+    const bare = t => t.replace(/^\d+\. (?=[A-Z])/, '').replace(/: step \d+ of \d+$/, '').replace(/ /g, ''); // "1. Title" is a number badge now, and the player counts the steps
+    const miss = was[p].texts.filter(t => !n.all.includes(bare(t)) && !(KNOWN[p] || []).includes(t) && !UI.has(t) && !/^Step \d+ of \d+|^\d+ \/ \d+$/.test(t)), links = was[p].links.filter(l => !n.links.includes(l));
     if (miss.length || links.length || n.fields < was[p].fields || n.errors.length) { lost++; console.log('LOST', p, JSON.stringify({ miss: miss.slice(0, 8), more: Math.max(0, miss.length - 8), links: links.slice(0, 5), fields: [was[p].fields, n.fields], errors: n.errors.slice(0, 2) })); }
   }
   console.log(lost ? `${lost} pages lost something` : `nothing lost on ${Object.keys(out).length} pages`); process.exitCode = lost ? 1 : 0;

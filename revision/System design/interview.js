@@ -76,44 +76,24 @@
     let min = 0; const anchor = x => x === 'code' ? 'write' : x, plan = phases.map(p => ({ key: p[0], id: anchor(p[0]), title: p[1], len: p[2], span: `${min}–${min += p[2]} min` })), tone = ['coral', 'paper', 'sky'];
     root.innerHTML = `<header class="top"></header><section class="band" id="top"><div class="in">
 <div id="head"><div><h1>${esc(q.name)}</h1><p><b>What they really test:</b> ${fmt(q.tests)}</p></div><div id="set"><button type="button" id="quiz">Practice: hide answers</button><button type="button" id="tick"></button></div></div>
-${flows.length > 1 ? `<div class="seg flows" role="group" aria-label="Choose what to watch">${flows.map((f, n) => `<button type="button" class="tab" data-tab="${n}">${esc(f.name)}</button>`).join('')}</div>` : ''}
 <div id="cover" hidden><p>Draw your own ${kind === 'hld' ? 'board' : 'class diagram'} first, then compare.</p><button type="button" class="btn" id="open">Show the 3D ${kind === 'hld' ? 'board' : 'diagram'}</button></div><div id="play3d"></div>
-${kind === 'lld' ? `<ul class="legend" id="legend"><li><i class="l tri"></i>extends</li><li><i class="l tri dash"></i>implements</li><li><i class="l dia"></i>owns (composition)</li><li><i class="l dia0"></i>has (aggregation)</li><li><i class="l"></i>uses (association)</li><li><i class="l dep dash"></i>depends on</li></ul>` : ''}</div></section>
+</div></section>
 <section class="band paper talkband"><div class="in"><div class="phase"><header><h2>The interview</h2><p>45 minutes, step by step</p></header><div class="talk">${talk(['I: ' + q.opener])}</div></div>
 <nav class="clock" aria-label="45-minute plan">${plan.map((p, n) => `<a href="#${p.id}" style="flex-grow:${p.len}" class="c${n % 3}"><b>${p.title}</b><span>${p.span}</span></a>`).join('')}</nav></div></section>
 ${plan.map((p, n) => { const extra = body[p.key](); return `<section class="band ${tone[n % 3]} talkband" id="${p.id}"><div class="in"><div class="phase"><header><h2>${p.title}</h2><p>${p.span}</p></header><div class="talk">${talk(q[p.key])}</div></div>${extra}</div></section>`; }).join('')}
 <section class="band coral talkband" id="recap"><div class="in"><h2>Before you walk in</h2><div class="last"><div><h3>The 60-second version</h3><ol class="how">${d.say.map(s => `<li><span>${fmt(s)}</span></li>`).join('')}</ol></div><div><h3>Remember</h3><dl class="nums">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${fmt(f[1])}</dd></div>`).join('')}</dl><h3>What loses marks</h3><ul class="avoid">${q.avoid.map(a => `<li>${fmt(a)}</li>`).join('')}</ul></div></div></div></section>
 <section class="band"><div class="in"><nav class="pn" aria-label="More questions">${prev ? `<a href="${link(prev)}"><small>← Previous</small>${esc(prev.name)}</a>` : ''}${next ? `<a class="nx" href="${link(next)}"><small>Next →</small>${esc(next.name)}</a>` : `<a class="nx" href="${page}"><small>That was the last one</small>Back to the list</a>`}</nav>${q.own ? '' : `<p class="foot"><a href="../../${kind}/design.html?d=${q.slug}">Drills for this design</a></p>`}</div></section>`;
 
-    // ---- the 3D walkthrough: one player, one tab per flow ----
-    const src = kind === 'lld' ? trim(d.code.src).split('\n') : null, lines = src && src.map(l => { const n = /^ */.exec(l)[0].length; return [n / 4, l.trim(), '']; });
-    const names = f => Object.fromEntries((f.diagram.nodes || []).map(n => [n.id, n.label]));
-    const where = list => (list || []).map(c => typeof c === 'number' ? c - 1 : src.findIndex(l => l.includes(c))).filter(n => n >= 0);
-    function open(n, step) {
-      const f = flows[n], sc = f.diagram.kind, seq = sc === 'seq', raw = seq ? f.diagram.msgs.map((m, k) => ({ title: m.title || `${k + 1}. ${m.label}`, text: m.text || '', code: m.code })) : f.steps, name = names(f), label = x => name[x] || x;
-      root.querySelectorAll('.flows [data-tab]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.tab === n)); if ($('legend')) $('legend').hidden = seq; const last = n === flows.length - 1;
-      const steps = raw.map((s, k) => {
-        if (src) return { t: s.title, p: s.text || '', on: where(s.code), wait: 2600 + (s.text || '').length * 24 };
-        const add = f.progressive ? (s.add || []).map(label) : [], path = (s.dots || []).reduce((a, x) => { if (a[a.length - 1] !== x.from) a.push(x.from); a.push(x.to); return a; }, []).map(label);
-        return { t: s.title, p: [add.length && k ? `New: ${add.length > 1 ? add.slice(0, -1).join(', ') + ' and ' + add[add.length - 1] : add[0]}.` : '', path.length ? `Follow the message: ${path.join(' → ')}.` : (s.on || []).length ? `Lit up: ${s.on.map(label).join(', ')}.`  : (s.bad || []).length ? `In trouble: ${s.bad.map(label).join(', ')}.` : ''].filter(Boolean).join(' '), wait: Math.max(3200 + s.text.length * 26, (s.dots || []).length * 1200 + 2600) };
-      });
-      const side = src ? undefined : `<div class="vp-code plan"><div class="vp-bar"><span>${esc(f.title)}</span></div><ol id="plan">${raw.map((s, k) => { const pf = /^\*\*Problem:\*\*\s*([\s\S]*?)\s*\*\*Fix:\*\*\s*([\s\S]*)$/.exec(s.text); return `<li><button type="button" data-step="${k}"><b>${k + 1}</b>${esc(s.title)}</button><div>${pf ? `<p><em class="bad">Problem</em>${fmt(pf[1])}</p><p><em class="fix">Fix</em>${fmt(pf[2])}</p>` : `<p>${fmt(s.text)}</p>`}${(s.dots || []).length ? `<ul>${s.dots.map(x => `<li class="k-${x.kind || 'req'}"><span>${esc(label(x.from))} → ${esc(label(x.to))}</span>${x.label ? `<code>${esc(x.label)}</code>` : ''}</li>`).join('')}</ul>` : ''}</div></li>`; }).join('')}</ol></div>`;
-      const p = window.Player($('play3d'), {
-        steps, code: lines, vars: null, text: src ? src.join('\n') : '', side, start: step || 0, rich: fmt, label: f.title, again: last ? 'Start again' : 'Next: ' + flows[n + 1].name, onEnd: last ? null : () => { open(n + 1, 0); return true; },
-        make(el, main) { main.classList.add(src ? 'lld' : 'hld'); return (sc === 'class' ? ClassScene : seq ? CallScene : BoardScene)(el, f, { onHop(k) { const li = document.querySelectorAll('#plan>.on ul li'); li.forEach((x, j) => x.classList.toggle('now', j === k)); } }); },
-        fill: src ? null : (s, k) => { const box = $('plan'); [...box.children].forEach((x, j) => { x.classList.toggle('on', j === k); x.classList.toggle('past', j < k); if (j === k) x.firstChild.setAttribute('aria-current', 'step'); else x.firstChild.removeAttribute('aria-current'); }); const c = box.children[k], a = c.offsetTop - box.offsetTop; if (a < box.scrollTop || a + c.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = Math.max(0, a - 6); }
-      });
-      if ($('plan')) $('plan').onclick = e => { const b = e.target.closest('[data-step]'); if (b) p.go(+b.dataset.step); };
-      if (p.view && !matchMedia('(prefers-reduced-motion:reduce)').matches) p.view.show(p.at(), p.at(), true);
-      return p;
-    }
-    root.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (!$('cover').hidden) reveal(); open(+b.dataset.tab, 0); if (!b.closest('.flows')) $('top').scrollIntoView(); });
+    // ---- the 3D walkthrough: viz/design-player.js ----
+    let tour = null; const src = kind === 'lld' ? trim(d.code.src) : '';
+    const open = (n, step) => tour ? tour.open(n, step) : tour = DesignTour($('play3d'), flows, { fmt, src: () => src, flow: n, step });
+    root.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b || b.closest('.flows')) return; if (!$('cover').hidden) reveal(); open(+b.dataset.tab, 0); $('top').scrollIntoView(); });
 
     // ---- practice mode hides the answers and the board until asked ----
     Site.bar(root.querySelector('.top'), `<a href="${page}">← ${kind.toUpperCase()} top 10</a><span class="where">${i + 1} of ${questions.length}</span><span class="sp"></span>${prev ? `<a href="${link(prev)}">Previous</a>` : ''}${next ? `<a href="${link(next)}">Next</a>` : ''}`);
     let quiz = read(MODE, false), started = false; const params = new URLSearchParams(location.search), first = +params.get('flow') || 0, at = +params.get('step') || 0;
     const reveal = () => { $('cover').hidden = true; $('play3d').hidden = false; if (!started) { started = true; open(Math.min(first, flows.length - 1), at); } };
-    function mode() { document.documentElement.classList.toggle('quiz', quiz); $('quiz').setAttribute('aria-pressed', quiz); root.querySelectorAll('.ans.open').forEach(x => x.classList.remove('open')); $('cover').hidden = !quiz; $('play3d').hidden = quiz; if ($('legend')) $('legend').hidden = quiz; if (!quiz) reveal(); }
+    function mode() { document.documentElement.classList.toggle('quiz', quiz); $('quiz').setAttribute('aria-pressed', quiz); root.querySelectorAll('.ans.open').forEach(x => x.classList.remove('open')); $('cover').hidden = !quiz; $('play3d').hidden = quiz; if (!quiz) reveal(); }
     $('quiz').onclick = () => { quiz = !quiz; write(MODE, quiz); mode(); }; $('open').onclick = () => { started = false; reveal(); }; mode();
     const tick = () => { $('tick').setAttribute('aria-pressed', !!done[id]); $('tick').textContent = done[id] ? '✓ Revised' : 'Mark revised'; }; $('tick').onclick = () => { if (done[id]) delete done[id]; else done[id] = 1; write(KEY, done); tick(); }; tick();
     if (location.hash === '#code') location.replace('#write'); // older links: that id is the code panel now

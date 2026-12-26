@@ -39,7 +39,7 @@
   LLD.esc = function(s){ return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   // Inline format: `code`, **bold**, ==key phrase==
   LLD.fmt = function(s){
-    return LLD.esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/==([^=]+)==/g, '<strong>$1</strong>');
+    return LLD.esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/==([^=]+)==/g, '<mark>$1</mark>');
   };
   LLD.paras = function(list){ return (list || []).map(function(p){ return '<p>' + LLD.fmt(p) + '</p>'; }).join(''); };
   LLD.table = function(head, rows){
@@ -53,17 +53,17 @@
     var out = '', i = 0, n = src.length;
     while (i < n){
       var c = src[i], rest = src.slice(i), m;
-      if ((m = /^\/\/[^\n]*/.exec(rest)) || (m = /^\/\*[\s\S]*?\*\//.exec(rest))) { out += '<span class="tok-c">' + LLD.esc(m[0]) + '</span>'; i += m[0].length; continue; }
-      if ((m = /^"(?:\\.|[^"\\])*"/.exec(rest)) || (m = /^'(?:\\.|[^'\\])'/.exec(rest))) { out += '<span class="tok-s">' + LLD.esc(m[0]) + '</span>'; i += m[0].length; continue; }
-      if ((m = /^@[A-Za-z]+/.exec(rest))) { out += '<span class="tok-a">' + m[0] + '</span>'; i += m[0].length; continue; }
+      if ((m = /^\/\/[^\n]*/.exec(rest)) || (m = /^\/\*[\s\S]*?\*\//.exec(rest))) { out += '<span class="tk-c">' + LLD.esc(m[0]) + '</span>'; i += m[0].length; continue; }
+      if ((m = /^"(?:\\.|[^"\\])*"/.exec(rest)) || (m = /^'(?:\\.|[^'\\])'/.exec(rest))) { out += '<span class="tk-s">' + LLD.esc(m[0]) + '</span>'; i += m[0].length; continue; }
+      if ((m = /^@[A-Za-z]+/.exec(rest))) { out += '<span class="tk-a">' + m[0] + '</span>'; i += m[0].length; continue; }
       if ((m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest))) {
         var w = m[0];
-        if (KW.indexOf(w) >= 0) out += '<span class="tok-k">' + w + '</span>';
-        else if (/^[A-Z]/.test(w)) out += '<span class="tok-t">' + w + '</span>';
+        if (KW.indexOf(w) >= 0) out += '<span class="tk-k">' + w + '</span>';
+        else if (/^[A-Z]/.test(w)) out += '<span class="tk-t">' + w + '</span>';
         else out += w;
         i += w.length; continue;
       }
-      if ((m = /^[0-9][0-9_.]*[LlDdFf]?/.exec(rest))) { out += '<span class="tok-n">' + m[0] + '</span>'; i += m[0].length; continue; }
+      if ((m = /^[0-9][0-9_.]*[LlDdFf]?/.exec(rest))) { out += '<span class="tk-n">' + m[0] + '</span>'; i += m[0].length; continue; }
       out += LLD.esc(c); i++;
     }
     return out;
@@ -105,28 +105,17 @@
   };
   LLD.store = Store;
 
-  // ---------- theme + top bar ----------
-  function apply(t){ if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
-  function theme(){ var t = document.documentElement.getAttribute('data-theme'); if (t) return t; return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
-  apply(Store.get('theme', null));
+  // ---------- top bar ---------- (the light/dark choice is shared by the whole site: revision/viz/site.js)
   LLD.bar = function(active){
     var links = [['home', 'index.html', 'Overview'], ['approach', 'approach.html', 'Approach'], ['practice', 'practice.html', 'Drills']]
       .filter(function(l){ return LLD.READY.indexOf(l[0]) >= 0; });
     links.unshift(['hub', '../index.html', '\u2190 Home']);
-    var h = document.createElement('header');
-    h.className = 'top';
-    h.innerHTML = '<div class="in"><a class="mark" href="index.html" aria-label="Object design home">' +
-      '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="23" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="1.5" y1="9" x2="24.5" y2="9" stroke="currentColor" stroke-width="1.4"/><line x1="1.5" y1="16" x2="24.5" y2="16" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="1.5" width="23" height="7.5" fill="var(--teal)" opacity=".35"/></svg>' +
-      '<span>Object design</span></a><nav class="links" aria-label="Main">' +
+    var h = document.querySelector('header.top');
+    h.innerHTML = '<div class="in"><a class="brand" href="index.html">Object design</a><nav class="links" aria-label="Main">' +
       links.map(function(l){ return '<a href="' + l[1] + '"' + (l[0] === active ? ' aria-current="page"' : '') + '>' + l[2] + '</a>'; }).join('') +
       '</nav><button class="mode" type="button"></button></div>';
-    document.body.insertBefore(h, document.body.firstChild);
-    var b = h.querySelector('.mode');
-    function lab(){ b.textContent = theme() === 'dark' ? 'Light theme' : 'Dark theme'; }
-    lab();
-    b.addEventListener('click', function(){ var t = theme() === 'dark' ? 'light' : 'dark'; apply(t); Store.set('theme', t); lab(); });
+    Site.themeButton(h.querySelector('.mode'));
   };
-  LLD.reduced = function(){ return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
 
   window.LLD = LLD;
 })();

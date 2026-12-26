@@ -1,57 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/board.css">
-<script src="assets/app.js"></script>
 <title>System design board</title>
+<link rel="stylesheet" href="../revision/viz/toy.css">
+<link rel="stylesheet" href="../revision/viz/site.css">
+<link rel="stylesheet" href="../revision/viz/course.css">
+<link rel="stylesheet" href="../revision/viz/design.css">
+<link rel="stylesheet" href="assets/hld.css">
+<script src="../revision/viz/site.js"></script>
 </head>
-<body>
+<body class="hld">
+<header class="top"></header>
 <main class="page">
-  <div class="head">
+<section class="band"><div class="title">
     <h1>Draw it, then defend it.</h1>
     <p class="one">System design interviews reward a calm, repeatable approach more than buzzwords. Learn each building block on a live board, rebuild real systems one box at a time, and practice saying <em>why</em> out loud.</p>
-  </div>
-  <div id="hero"></div>
-
-  <div class="cols">
-    <div class="main">
-      <section class="s" id="approach">
-        <h2>The approach, every time</h2>
-        <p class="lead">Nine steps in a 45-minute interview. The order matters more than the boxes you draw. <a href="approach.html">Open the full method</a>, or practise numbers in the <a href="estimate.html">estimation trainer</a>.</p>
-        <ol class="frame" id="frame"></ol>
-      </section>
-      <section class="s" id="concepts">
-        <h2>Building blocks</h2>
-        <p class="lead">Learn these first, roughly in this order. Every case study is a combination of them.</p>
-        <div class="shelf" id="conceptList"></div>
-      </section>
-      <section class="s" id="designs">
-        <h2>Case studies</h2>
-        <p class="lead">Each one walks the nine steps, with the board built up box by box.</p>
-        <div class="shelf" id="designList"></div>
-      </section>
-      <section class="s" id="progress">
-        <h2>Your progress</h2>
-        <p class="lead">Drills passed and self-check ticks are stored in this browser only.</p>
-        <button class="btn" type="button" id="reset">Reset all progress</button> <span class="why" id="resetMsg"></span>
-      </section>
-    </div>
-    <aside class="margin">
-      <h3>Say it in the interview</h3>
-      <ul class="say">
+  </div><div class="in" id="board"></div></section>
+<section class="band paper" id="approach"><div class="in">
+  <h2>The approach, every time</h2>
+  <p class="lead">Nine steps in a 45-minute interview. The order matters more than the boxes you draw. <a href="approach.html">Open the full method</a>, or practise numbers in the <a href="estimate.html">estimation trainer</a>.</p>
+  <ol class="frame" id="frame"></ol>
+</div></section>
+<section class="band sky" id="concepts"><div class="in">
+  <h2>Building blocks</h2>
+  <p class="lead">Learn these first, roughly in this order. Every case study is a combination of them.</p>
+  <div class="shelf" id="conceptList"></div>
+</div></section>
+<section class="band coral"><div class="in">
+  <h2>Say it in the interview</h2>
+  <ul class="say">
         <li>Before I draw anything, can I check the scale and what matters most: latency, consistency or cost?</li>
         <li>Let me start with the simplest thing that works, then fix its bottlenecks one at a time.</li>
         <li>I'm choosing X over Y because of this requirement; the cost is Z.</li>
       </ul>
-    </aside>
-  </div>
+</div></section>
+<section class="band sky" id="designs"><div class="in">
+  <h2>Case studies</h2>
+  <p class="lead">Each one walks the nine steps, with the board built up box by box.</p>
+  <div class="shelf" id="designList"></div>
+</div></section>
+<section class="band paper" id="progress"><div class="in">
+  <h2>Your progress</h2>
+  <p class="lead">Drills passed and self-check ticks are stored in this browser only.</p>
+  <button class="btn" type="button" id="reset">Reset all progress</button> <span id="resetMsg"></span>
+</div></section>
 </main>
 <footer>Built for interview practice. Content is general guidance; real systems vary.</footer>
+<script src="../revision/viz/lib/three.min.js"></script>
+<script src="../revision/viz/stage.js"></script>
+<script src="../revision/viz/mount.js"></script>
+<script src="../revision/viz/design-scene.js"></script>
+<script src="../revision/viz/player.js"></script>
+<script src="../revision/viz/design-player.js"></script>
+<script src="assets/app.js"></script>
 <script src="assets/board.js"></script>
 <script>
 HLD.bar('home');
@@ -76,7 +79,7 @@ var hero = { w: 860, h: 250, nodes: [
   { id: 'd', label: 'Database', kind: 'db', x: 610, y: 195, w: 124, h: 60 },
   { id: 'q', label: 'Queue', kind: 'queue', x: 790, y: 125 }
 ], edges: [['u', 'lb'], ['lb', 's'], ['s', 'c'], ['s', 'd'], ['s', 'q']] };
-Board.mount(document.getElementById('hero'), [{ name: 'A request', title: 'One request, five building blocks', diagram: hero, steps: [
+Board.mount(document.getElementById('board'), [{ name: 'A request', title: 'One request, five building blocks', diagram: hero, steps: [
   { title: 'A user clicks', text: 'Every design starts here: a request leaves a phone or browser.', on: ['u'], dots: [{ from: 'u', to: 'lb', label: 'GET /feed' }] },
   { title: 'Load balancer', text: 'Picks a healthy server so no single machine is the bottleneck or the single point of failure.', on: ['lb'], dots: [{ from: 'lb', to: 's' }] },
   { title: 'Cache first', text: 'Hot data is served from memory. Most reads end here.', on: ['c'], dots: [{ from: 's', to: 'c', label: 'get' }, { from: 'c', to: 's', label: 'hit', kind: 'res' }] },
@@ -89,8 +92,8 @@ HLD.boot(function(){
   function list(items, page, key){
     var html = items.map(function(x){
       var g = HLD.store.progress(x);
-      return '<a class="item" href="' + page + '?' + key + '=' + x.slug + '"><h3>' + HLD.esc(x.title) + '</h3><p>' + HLD.fmt(x.one).replace(/<\/?em>/g, '') + '</p>' +
-        '<div class="meter" role="img" aria-label="' + g.pct + '% done"><i style="width:' + g.pct + '%"></i></div></a>';
+      return '<a class="item" href="' + page + '?' + key + '=' + x.slug + '"><h3>' + HLD.esc(x.title) + '</h3><p>' + HLD.fmt(x.one).replace(/<\/?mark>/g, '') + '</p>' +
+        '<div class="meter" role="img" aria-label="' + g.pct + '% done"><i style="--f:' + g.pct + '%"></i></div></a>';
     }).join('');
     return html;
   }
