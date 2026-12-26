@@ -1,7 +1,3 @@
 /* Java Deep Dive: only what differs from the shared look in ../../revision/viz/site.css. */
 .pn small{opacity:.8}
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px 40px;align-items:center}
-.hero .peek{display:block;text-decoration:none}.hero .mini{position:relative;height:clamp(260px,34vw,400px);pointer-events:none}.hero .mini canvas{position:absolute;inset:0;width:100%;height:100%}
-.hero .cap{display:block;text-align:center;font-weight:700;font-size:18px;min-height:1.4em}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:30px 56px;align-items:start}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}

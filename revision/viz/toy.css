@@ -3,7 +3,7 @@
 @font-face{font-family:'JetBrains Mono';font-weight:400 700;font-display:swap;src:url(lib/fonts/jetbrains-mono.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#6fd0f6,#0d2f49);--ink:light-dark(#10193b,#eaf8ff);--num:#10193b;--white:#fff;--box:light-dark(#ffffff,#f1f8fc);--tray:light-dark(#2743b5,#3c5fd0);--board:light-dark(#1b2f86,#24439f);
 --map:light-dark(#ff6f50,#f0694c);--mapb:light-dark(#e5482a,#c94a30);--hot:#ffd02e;--no:light-dark(#a9d9ec,#7ba3b8);--dep:light-dark(#ffc3b3,#f5b3a1);--ball:light-dark(#2743b5,#7f9bff);--ball2:#ef4a2b;--ball3:light-dark(#0f9d7a,#35c79f);--ball4:light-dark(#8a4fd8,#b48bff);
---glass:light-dark(#fff3b8,#ffe88a);--water:light-dark(#1f7fe0,#4aa3ff);--on4:light-dark(#fff,#10193b);--water2:light-dark(#1f7fe0,#4aa3ff);--code:light-dark(#10193b,#071a2a);--card:light-dark(#fff,#143f5e);--soft:light-dark(#10193b14,#eaf8ff1c);--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+--glass:light-dark(#fff3b8,#ffe88a);--water:light-dark(#1f7fe0,#4aa3ff);--on4:light-dark(#fff,#10193b);--water2:light-dark(#1f7fe0,#4aa3ff);--code:light-dark(#10193b,#071a2a);--card:light-dark(#fff,#143f5e);--soft:light-dark(#10193b14,#eaf8ff1c);--pale1:light-dark(#fff0a8,#ffeb9c);--pale3:light-dark(#c4f0e0,#bdeedd);--pale4:light-dark(#e4d6ff,#dccbff);--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}

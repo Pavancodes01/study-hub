@@ -36,7 +36,7 @@
     var ok = head(box, d.q || 'What does this query return?', S.KIND.predict, id);
     if (d.tables) box.appendChild(S.tablePreviews(d.tables));
     box.appendChild(S.el('pre', 'c', S.hlBlock(d.sql)));
-    var lab = S.el('label', null, '<span style="font-weight:500;font-size:.9rem">Result rows: one per line, values separated by commas. Write NULL for nulls.</span>');
+    var lab = S.el('label', null, '<span class="hint">Result rows: one per line, values separated by commas. Write NULL for nulls.</span>');
     var ta = S.el('textarea');
     ta.spellcheck = false;
     ta.setAttribute('autocapitalize', 'off');

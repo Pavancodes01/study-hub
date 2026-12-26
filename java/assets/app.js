@@ -117,7 +117,7 @@
     return src.split('\n').map(J.hl).join('\n');
   };
   J.codeBox = function (src) {
-    var box = J.el('div', 'code');
+    var box = J.el('div', 'code' + (src.split('\n').slice(0, 2).some(function (x) { return x.length > 30; }) ? ' low' : '')); // low: room for the Copy button above long first lines
     var pre = J.el('pre', null, '<code>' + J.hlBlock(src) + '</code>');
     var b = J.el('button', 'copy', 'Copy');
     b.type = 'button';

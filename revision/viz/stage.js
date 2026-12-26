@@ -2,7 +2,7 @@
 // engine. A scene describes each step as a list of pieces; the stage moves every piece from where it was to where it belongs.
 //
 // piece: { k: key, t: type, x, y, z, ... }
-//   block  { w, h, d, r, m: material, s: text, c: text colour, f: text size, sc: scale, tilt, src: [x, y, z] it comes from, hop }
+//   block  { w, h, d, r, m: material, s: text, c: text colour, f: text size, sc: scale, tilt, src: [x, y, z] it comes from, hop: true = jump there, number = come this far forward on the way }
 //   text   { w, h, s, c, f }
 //   guy    { m, s: name, sc }            a ball figure, stands on x, y, z
 //   edge   { a: [x, y, z], b, q: control point, m, th: thickness, arrow, s: label }
@@ -10,7 +10,8 @@
 //   block and text can carry { lines: [[text, x, y, size, colour, 'l' | 'm' | 'r', font]], lk } instead of s: several lines on one face
 //   edge heads: head / tail = 'cone' | 'tri' | 'dia' | 'dia0', dash: true
 //   queen  { m, sc }     glass { w, h, d, m }     tile { w, h, d, m }  (a block without animation of its colour)
-// Every piece can have delay and dur in seconds.
+// Every piece can have delay and dur in seconds. set(list, anim, fun, leave): leave[key] = { to: [x, y, z], shrink, tilt, delay, dur }
+// says where a piece goes that is not in the list any more; without it the piece shrinks where it stands.
 (function () {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -154,16 +155,16 @@
           const th = p.th || .055; o.tube.material = mat(half ? p.m : f.m); if (o.cone && (p.head || 'cone') === 'cone') o.cone.material = o.tube.material; if (o.tail && p.tail === 'dia') o.tail.material = o.tube.material; if (half) write(o, p);
           if (o.gone) curve(o, p.a, p.q, p.b, 1 - e, th); else if (f) curve(o, lerp3(f.a, p.a, e), lerp3(f.q, p.q, e), lerp3(f.b, p.b, e), 1, th); else curve(o, p.a, p.q, p.b, k >= 1 ? 1 : Math.max(.001, e), th);
         } else {
-          const start = f ? POS(f) : p.src || [p.x, p.y, p.z], end = POS(p), at = lerp3(start, end, o.gone ? 0 : e), dist = Math.hypot(end[0] - start[0], end[1] - start[1]);
+          const start = f ? POS(f) : p.src || [p.x, p.y, p.z], end = POS(p), at = lerp3(start, o.gone && p.to || end, o.gone && !p.to ? 0 : e), dist = Math.hypot(end[0] - start[0], end[1] - start[1]);
           let sc = p.sc ?? 1; if (f) sc = (f.sc ?? 1) + (sc - (f.sc ?? 1)) * e;
           if (!f && !o.gone) sc *= p.src ? .35 + .65 * back(k * 1.6) : back(k); if (!f && !o.gone && k <= 0) sc = 0;
-          if (o.gone) { sc *= 1 - e; at[1] += (p.up || .5) * e; }
+          if (o.gone && p.to) sc *= 1 - (p.shrink ?? .85) * e; else if (o.gone) { sc *= 1 - e; at[1] += (p.up ?? .5) * e; }
           if (p.t === 'guy') { at[1] += dist > .05 ? bump(e) * Math.min(1.1, .35 + dist * .25) : 0; const q = dist > .05 ? 1 - .14 * bump(clamp((k - .78) * 4.5)) : 1; o.g.position.set(...at); o.g.scale.set(sc / q, sc * q, sc); gaze(o.g); if (k >= 1 && !sc) o.g.visible = false; if (o.gone && k >= 1) { kill(o); live.delete(key); } return; }
-          if (dist > .05 && (p.hop || !f && p.src)) { if (p.lift) { const y0 = Math.min(start[1], end[1]); at[0] = start[0] + (end[0] - start[0]) * smooth((k - .25) / .5); at[1] = k < .25 ? start[1] + (y0 + p.lift - start[1]) * smooth(k * 4) : k > .75 ? y0 + p.lift + (end[1] - y0 - p.lift) * smooth((k - .75) * 4) : y0 + p.lift; } else { at[1] += bump(e) * Math.min(1.2, .3 + dist * .16); at[2] += bump(e) * .7; } }
+          if (dist > .05 && (p.hop || !f && p.src)) { if (p.lift) { const y0 = Math.min(start[1], end[1]); at[0] = start[0] + (end[0] - start[0]) * smooth((k - .25) / .5); at[1] = k < .25 ? start[1] + (y0 + p.lift - start[1]) * smooth(k * 4) : k > .75 ? y0 + p.lift + (end[1] - y0 - p.lift) * smooth((k - .75) * 4) : y0 + p.lift; } else if (typeof p.hop === 'number') at[2] += bump(e) * p.hop; else { at[1] += bump(e) * Math.min(1.2, .3 + dist * .16); at[2] += bump(e) * .7; } }
           if (f && (f.s !== p.s || f.lk !== p.lk) && p.t === 'block' && dist < .05 && p.flip !== 0) { o.g.rotation.x = (p.rx || 0) + (k < .5 ? -Math.PI * k : Math.PI * (1 - k)); at[2] += bump(k) * .25; } else o.g.rotation.x = p.rx || 0;
           if (p.shake && now > d + dur && now < d + dur + .45) { const s = now - d - dur; at[0] += Math.sin(s * 42) * .09 * (.45 - s) / .45; busy = true; }
           if (p.jump) { const q = now - (p.jump || 0); if (q < .5) { busy = true; at[1] += bump(clamp(q / .5)) * .5; } }
-          o.g.position.set(...at); o.g.scale.setScalar(Math.max(.001, sc)); o.g.rotation.z = p.tilt ? p.tilt * e : 0; o.g.rotation.y = !f && p.src ? bump(e) * .5 : 0; o.g.visible = sc > .004;
+          o.g.position.set(...at); o.g.scale.setScalar(Math.max(.001, sc)); { const t0 = f && f.tilt || p.tilt0 || 0; o.g.rotation.z = t0 + ((p.tilt || 0) - t0) * e; } o.g.rotation.y = !f && p.src ? bump(e) * .5 : 0; o.g.visible = sc > .004;
         }
         if (o.gone && k >= 1) { kill(o); live.delete(key); }
       });
@@ -176,7 +177,7 @@
     function draw() { G.rotation.y = base.yaw + yaw; R.render(S, C); opt.after && opt.after(project, el.clientWidth, el.clientHeight); }
     const project = (x, y, z) => { const p = G.localToWorld(V(x, y, z)).project(C); return [(p.x + 1) / 2 * el.clientWidth, (1 - p.y) / 2 * el.clientHeight]; };
     function tick(now) { if (dead) return; const dt = Math.min(.05, (now - last) / 1000); T += dt; last = now; const busy = pose(); draw(); if (busy || (tail = tail - 1) > 0) requestAnimationFrame(tick); else run = false; }
-    function set(list, anim, fun) {
+    function set(list, anim, fun, leave) {
       anim = anim && !calm; const keys = new Set(); T = anim ? 0 : 99;
       list.forEach(p => {
         keys.add(p.k); let o = live.get(p.k);
@@ -184,7 +185,7 @@
         if (!o) { o = create(p); live.set(p.k, o); o.from = null; } else { o.from = o.p; o.p = p; }
         o.gone = false;
       });
-      live.forEach((o, k) => { if (keys.has(k)) return; if (!anim) { kill(o); live.delete(k); } else if (!o.gone) { o.gone = true; o.from = null; o.p = { ...o.p, delay: 0, dur: .3 }; } });
+      live.forEach((o, k) => { if (keys.has(k)) return; if (!anim) { kill(o); live.delete(k); } else if (!o.gone) { o.gone = true; o.from = null; o.p = { ...o.p, delay: 0, dur: .3, ...(leave && leave[k]) }; } });
       party = fun && anim ? fun : null;
       pose(); draw(); if (anim) { tail = 2; if (!run) { run = true; last = performance.now(); requestAnimationFrame(tick); } }
     }

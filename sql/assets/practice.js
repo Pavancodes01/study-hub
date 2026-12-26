@@ -3,7 +3,8 @@
   'use strict';
   var S = window.SDD;
   S.nav('practice');
-  var main = document.getElementById('main');
+  var main = S.el('div', 'in'), band = S.el('section', 'band');
+  band.appendChild(main); document.getElementById('main').appendChild(band);
   var PAGE = 8;
   S.loadLessons(S.manifest, function () {
     var all = [];
@@ -32,7 +33,7 @@
     var count = S.el('p', 'crumb');
     main.appendChild(count);
     var list = S.el('div');
-    list.style.maxWidth = '80ch';
+    list.id = 'list';
     main.appendChild(list);
     var more = S.el('button', 'btn', 'Show more');
     more.type = 'button';

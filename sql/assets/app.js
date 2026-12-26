@@ -1,4 +1,4 @@
-/* SQL Deep Dive: registry, loader, progress store, nav, theme, SQL highlighter, table renderer. */
+/* SQL Deep Dive: registry, loader, progress store, nav, SQL highlighter, table renderer. */
 (function () {
   'use strict';
   var S = window.SDD = {};
@@ -69,27 +69,13 @@
   };
   S.lessonScore = function (l) { var ids = S.drillIds(l); return { done: ids.filter(S.passed).length, total: ids.length }; };
 
-  S.theme = function () {
-    var b = document.querySelector('.mode');
-    function cur() {
-      return document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    }
-    function label() { b.textContent = cur() === 'dark' ? 'Light mode' : 'Dark mode'; }
-    label();
-    b.addEventListener('click', function () {
-      var next = cur() === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      S.set('theme', next);
-      label();
-    });
-  };
   S.nav = function (cur) {
     var items = [['../index.html', '&larr; Home', 'hub'], ['index.html', 'Course', 'course'], ['practice.html', 'Practice', 'practice'], ['playground.html', 'Playground', 'play']];
     var h = '<div class="in"><a class="brand" href="index.html">SQL <i>deep dive</i></a><nav class="links" aria-label="Main">';
     items.forEach(function (x) { h += '<a href="' + x[0] + '"' + (cur === x[2] ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; });
     h += '</nav><button class="mode" type="button">Dark mode</button></div>';
     document.querySelector('header.top').innerHTML = h;
-    S.theme();
+    Site.themeButton(document.querySelector('.mode')); // one light/dark choice for the whole site
   };
 
   /* SQL highlighter */
@@ -118,7 +104,7 @@
   };
   S.hlBlock = function (src) { return src.split('\n').map(S.hl).join('\n'); };
   S.codeBox = function (src) {
-    var box = S.el('div', 'code');
+    var box = S.el('div', 'code' + (src.split('\n').slice(0, 2).some(function (x) { return x.length > 30; }) ? ' low' : '')); // low: room for the Copy button above long first lines
     box.appendChild(S.el('pre', null, '<code>' + S.hlBlock(src) + '</code>'));
     var b = S.el('button', 'copy', 'Copy');
     b.type = 'button';
@@ -142,6 +128,7 @@
       var cls = [];
       if (opt.src && opt.src[i] && opt.src[i] !== ' ') cls.push(opt.src[i]);
       if (opt.hot && opt.hot.indexOf(i) >= 0) cls.push('hot');
+      if (rows.some(function (r) { return typeof r[i] === 'number'; })) cls.push('num');
       h += '<th' + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + '>' + S.esc(c) + '</th>';
     });
     h += '</tr></thead><tbody>';

@@ -1,7 +1,7 @@
 // Proves that no content is lost.   node content.mjs save <file> [filter]   |   node content.mjs compare <file> [filter]
 // Every text, code block, link and form field of the saved pages must still be on the page. New text is fine.
 import fs from 'node:fs'; import { playwright, serve, pages, pool, ROOT } from './lib.mjs';
-const [mode, file, only] = process.argv.slice(2), root = process.env.SITE || ROOT, srv = await serve(root), b = await playwright().chromium.launch(), out = {};
+const [mode, file, only] = process.argv.slice(2), root = process.env.SITE || ROOT, srv = await serve(root), b = await playwright().chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] }), out = {};
 const grab = () => {
   const skip = 'script,style,noscript,canvas', norm = s => s.replace(/\s+/g, ' ').trim(), texts = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) { const t = norm(w.currentNode.data); if (t && !w.currentNode.parentElement.closest(skip)) texts.add(t); }
@@ -17,7 +17,7 @@ if (mode === 'save') { for (const p in out) delete out[p].all; const old = fs.ex
 else {
   // words of the old animation controls and of the old theme button that the new player replaces with its own
   const UI = new Set(JSON.parse(fs.readFileSync(new URL('./replaced-ui.json', import.meta.url)))), was = JSON.parse(fs.readFileSync(file)); let lost = 0;
-  const KNOWN = { 'lld/basics.html?b=concurrency': ['extends', 'implements', 'owns (composition)', 'has (aggregation)', 'uses (association)', 'depends on'] }; // a legend for class diagrams on a page that has none
+  const KNOWN = { 'lld/basics.html?b=concurrency': ['extends', 'implements', 'owns (composition)', 'has (aggregation)', 'uses (association)', 'depends on'], 'sql/index.html': Array.from({ length: 38 }, (_, i) => String(i + 1).padStart(2, '0')) }; // a legend for class diagrams on a page that has none; lesson numbers that are badges drawn by CSS now
   for (const p in was) {
     if (only && !new RegExp(only).test(p)) continue; const n = out[p]; if (!n) { console.log('PAGE GONE', p); lost++; continue; }
     const bare = t => t.replace(/^\d+\. (?=[A-Z])/, '').replace(/: step \d+ of \d+$/, '').replace(/ /g, ''); // "1. Title" is a number badge now, and the player counts the steps

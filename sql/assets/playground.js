@@ -3,12 +3,12 @@
   'use strict';
   var S = window.SDD;
   S.nav('play');
-  var main = document.getElementById('main');
+  var page = document.getElementById('main'), main = S.el('div', 'in'), band = S.el('section', 'band'), low = S.el('section', 'band paper'), tabs = S.el('div', 'in');
+  band.appendChild(main); low.appendChild(tabs); page.appendChild(band); page.appendChild(low);
   var t = S.el('div', 'title');
   t.innerHTML = '<h1>Playground</h1><p class="one">Run any SQL against the sample tables. Every run starts from a <mark>fresh copy</mark>, so you can UPDATE and DELETE freely.</p>';
   main.appendChild(t);
   var box = S.el('div', 'play');
-  box.style.maxWidth = '90ch';
   var ta = S.el('textarea');
   ta.spellcheck = false;
   ta.setAttribute('autocapitalize', 'off');
@@ -17,7 +17,6 @@
   ta.addEventListener('input', function () { S.set('play', ta.value); });
   box.appendChild(ta);
   var row = S.el('div', 'row');
-  row.style.cssText = 'display:flex;gap:8px;align-items:center;margin:10px 0';
   var run = S.el('button', 'btn pri', 'Run');
   run.type = 'button';
   var msg = S.el('span', 'res');
@@ -28,8 +27,8 @@
   var out = S.el('div');
   box.appendChild(out);
   main.appendChild(box);
-  main.appendChild(S.el('h3', null, 'Tables'));
-  main.appendChild(S.tablePreviews(Object.keys(window.SDD_DATA.tables)));
+  tabs.appendChild(S.el('h2', null, 'Tables'));
+  tabs.appendChild(S.tablePreviews(Object.keys(window.SDD_DATA.tables)));
   function go() {
     msg.className = 'res'; msg.textContent = 'Running…';
     S.runSql(ta.value).then(function (r) {
