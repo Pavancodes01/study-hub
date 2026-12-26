@@ -79,9 +79,11 @@ public class T {
         if (c.isArray()) { List<?> l = (List<?>) v; Object a = Array.newInstance(c.getComponentType(), l.size()); for (int k = 0; k < l.size(); k++) Array.set(a, k, conv(l.get(k), c.getComponentType())); return a; }
         return v;
     }
-    public static Object call(Object sol, String in) throws Exception {
+    public static Object call(Object sol, String in) throws Exception { return call(sol, in, null); }
+    /** name picks the method when a solution has more than one public one. */
+    public static Object call(Object sol, String in, String name) throws Exception {
         List<Method> ms = new ArrayList<>();
-        for (Method m : sol.getClass().getDeclaredMethods()) if (Modifier.isPublic(m.getModifiers()) && !m.isSynthetic()) ms.add(m);
+        for (Method m : sol.getClass().getDeclaredMethods()) if (Modifier.isPublic(m.getModifiers()) && !m.isSynthetic() && (name == null || m.getName().equals(name))) ms.add(m);
         if (ms.size() != 1) throw new IllegalStateException("need exactly one public method, found " + ms.size());
         Method m = ms.get(0); m.setAccessible(true);
         T p = new T(in); Object[] args = new Object[m.getParameterCount()];
@@ -92,7 +94,7 @@ public class T {
     }
 
     // ---- runner: one line per problem on stdout ----
-    static String esc(String s) { return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\t", " ") + "\""; }
+    static String esc(String s) { return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\t", " ").replace("\0", "") + "\""; }
     public static void main(String[] a) throws Exception {
         var out = new java.io.PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8");
         for (String id : a) {

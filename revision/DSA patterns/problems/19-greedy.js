@@ -6,6 +6,33 @@ section('greedy', 'Greedy', {
 Q: Buy a stock on one day and sell it on a later day. What is the largest profit?
 WHY: For each selling day, the best buying day is the cheapest day before it. So keep the lowest price while you walk.
 
+### 122 | Best Time to Buy and Sell Stock II | M | best-time-to-buy-and-sell-stock-ii
+Q: You know the price of a stock for every day and may trade as often as you like, holding one share at most. What is the best total profit?
+IN: prices = [7,1,5,3,6,4]
+OUT: 7
+USE: Greedy, collect every rise
+WHY: There is no limit on trades. A long rise is the same as the sum of its daily rises, so you never need to plan ahead.
+HOW:
+- Compare each day with the day before.
+- If the price went up, add the difference to the profit.
+- If it went down, do nothing.
+CODE:
+class Solution {
+    public int maxProfit(int[] prices) {
+        int profit = 0;
+
+        for (int i = 1; i < prices.length; i++) {
+            if (prices[i] > prices[i - 1]) {
+                profit += prices[i] - prices[i - 1];
+            }
+            //~ i | prices[i - 1] + " to " + prices[i] | prices[i] > prices[i - 1] ? "+" + (prices[i] - prices[i - 1]) : "skip" | profit
+        }
+        return profit;
+    }
+}
+DRY: day | price | gain | profit
+COST: O(n) | O(1)
+
 ### 455 | Assign Cookies | E | assign-cookies
 Q: Child i is happy with a cookie of size at least g[i]. Each child gets at most one cookie. How many children can be happy?
 IN: g = [1,2,3], s = [1,1]

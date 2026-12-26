@@ -58,6 +58,40 @@ COST: O(n) (at most 26 letters) | O(n)
 Q: Find the length of the longest run of numbers like 4, 5, 6, 7. The array is not sorted, and you must do it in O(n).
 WHY: O(n) rules out sorting. A set answers "is x + 1 there?" at once. Start counting only at numbers that have no x − 1.
 
+### 169 | Majority Element | E | majority-element
+Q: One number fills more than half of the array. Find it.
+IN: nums = [2,2,1,1,1,2,2]
+OUT: 2
+USE: Voting with one candidate and one count
+WHY: A HashMap of counts works, but "more than half" allows O(1) space. If every other number cancels one copy of the majority, some copies of it are still left.
+HOW:
+- Keep one candidate and a count.
+- When the count is 0, take the current number as the new candidate.
+- Same number as the candidate: count up. Different number: count down.
+- The candidate at the end is the majority.
+CODE:
+class Solution {
+    public int majorityElement(int[] nums) {
+        int candidate = nums[0];
+        int count = 0;
+
+        for (int i = 0; i < nums.length; i++) {
+            if (count == 0) {
+                candidate = nums[i];
+            }
+            if (nums[i] == candidate) {
+                count++;
+            } else {
+                count--;
+            }
+            //~ i | nums[i] | candidate | count
+        }
+        return candidate;
+    }
+}
+DRY: i | nums[i] | candidate | count
+COST: O(n) | O(1)
+
 ### 1207 | Unique Number of Occurrences | E | unique-number-of-occurrences
 Q: Does every value appear a different number of times?
 IN: arr = [1,2,2,1,1,3]
@@ -269,6 +303,34 @@ COST: O(1) | O(1)
 ### 13 | hub
 Q: Turn a Roman numeral into a number.
 WHY: Each symbol has a value. A smaller symbol before a bigger one is subtracted, so you only compare neighbours.
+
+### 14 | Longest Common Prefix | E | longest-common-prefix
+Q: Find the longest text that every word in the list starts with.
+IN: strs = ["flower","flow","flight"]
+OUT: "fl"
+USE: Shrink the prefix until it fits
+WHY: The answer is a prefix of every word, so it is also a prefix of the first word. Start with that word and only ever make it shorter.
+HOW:
+- Take the first word as the prefix.
+- For every other word, remove the last letter of the prefix until the word starts with it.
+- What is left fits all words.
+CODE:
+class Solution {
+    public String longestCommonPrefix(String[] strs) {
+        String prefix = strs[0];
+
+        for (int i = 1; i < strs.length; i++) {
+            while (!strs[i].startsWith(prefix)) {
+                prefix = prefix.substring(0, prefix.length() - 1);
+                //~ strs[i] | "too long" | prefix
+            }
+            //~ strs[i] | "fits" | prefix
+        }
+        return prefix;
+    }
+}
+DRY: word | check | prefix after it
+COST: O(total letters) | O(1)
 
 ### 28 | hub
 Q: Find the first place where one text appears inside another, or −1.

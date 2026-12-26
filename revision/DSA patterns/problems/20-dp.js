@@ -188,6 +188,39 @@ class Solution {
 DRY: sum | ways | dp
 COST: O(target × n) | O(target)
 
+### 139 | Word Break | M | word-break
+Q: Can the text be split into words that are all in the dictionary? Words may be used more than once.
+IN: s = "leetcode", wordDict = ["leet","code"]
+OUT: true
+USE: 1D DP over the prefixes
+WHY: If the first j letters can be split and the letters from j to i form a word, then the first i letters can be split too. The same prefixes come back again and again, so save them.
+HOW:
+- dp[i] means: the first i letters can be split into words. dp[0] is true, because the empty text needs no word.
+- For every i, try every split point j before it.
+- dp[i] is true when dp[j] is true and the text from j to i is in the dictionary.
+- The answer is dp[n].
+CODE:
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+        Set<String> words = new HashSet<>(wordDict);
+        boolean[] dp = new boolean[s.length() + 1];
+        dp[0] = true;                          // empty string
+
+        for (int i = 1; i <= s.length(); i++) {
+            for (int j = 0; j < i; j++) {
+                if (dp[j] && words.contains(s.substring(j, i))) {
+                    dp[i] = true;
+                    //~ i | j | s.substring(j, i) | "dp[" + i + "] = true"
+                    break;
+                }
+            }
+        }
+        return dp[s.length()];
+    }
+}
+DRY: i | j | word from j to i | result
+COST: O(n²) | O(n)
+
 ### 62 | Unique Paths | M | unique-paths
 Q: A robot goes from the top left to the bottom right and can only move right or down. How many paths are there?
 IN: m = 3, n = 4
