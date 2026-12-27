@@ -1,447 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DSA Interview Frequency Cheatsheet</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
-
-/* ═══════════ TOKENS ═══════════ */
-:root {
-  --bg:     #080810;
-  --surface:#0f0f1c;
-  --card:   #141424;
-  --raised: #1a1a2e;
-  --border: #252540;
-  --text:   #dde2f0;
-  --muted:  #5a5a80;
-  --dim:    #3a3a58;
-
-  --freq-5: #00ff88;
-  --freq-4: #4fc3f7;
-  --freq-3: #ffd54f;
-  --freq-2: #ff8a65;
-  --freq-1: #ef5350;
-
-  --tag-sw:   rgba(0,255,136,.15);
-  --tag-tp:   rgba(79,195,247,.15);
-  --tag-bs:   rgba(255,213,79,.15);
-  --tag-hash: rgba(186,104,200,.15);
-  --tag-ms:   rgba(255,138,101,.15);
-  --tag-heap: rgba(239,83,80,.15);
-  --tag-intv: rgba(0,229,255,.15);
-  --tag-bfs:  rgba(105,240,174,.15);
-  --tag-dfs:  rgba(255,204,128,.15);
-  --tag-tree: rgba(206,147,216,.15);
-  --tag-ll:   rgba(128,203,196,.15);
-  --tag-uf:   rgba(255,167,38,.15);
-  --tag-top:  rgba(156,204,101,.15);
-  --tag-trie: rgba(240,98,146,.15);
-  --tag-grd:  rgba(100,181,246,.15);
-  --tag-dp:   rgba(77,208,225,.15);
-  --tag-graph:rgba(179,157,219,.15);
-  --tag-stk:  rgba(255,183,77,.15);
-  --tag-str:  rgba(165,214,167,.15);
-
-  --mono: 'JetBrains Mono', monospace;
-  --head: 'Syne', sans-serif;
-  --body: 'Inter', sans-serif;
-}
-
-*{box-sizing:border-box;margin:0;padding:0}
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--body);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-/* ── BACKGROUND GRID ── */
-body::before {
-  content:'';
-  position:fixed;inset:0;
-  background-image:
-    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
-  background-size: 44px 44px;
-  pointer-events:none;z-index:0;
-}
-body::after {
-  content:'';
-  position:fixed;inset:0;
-  background:
-    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(0,255,136,.04) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 40% at 85% 100%, rgba(79,195,247,.05) 0%, transparent 60%),
-    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(186,104,200,.03) 0%, transparent 60%);
-  pointer-events:none;z-index:0;
-}
-
-.wrap { position:relative;z-index:1; max-width:1400px; margin:0 auto; padding:32px 20px 60px; }
-
-/* ═══════════ HEADER ═══════════ */
-.hero {
-  text-align:center;
-  padding:40px 0 32px;
-  margin-bottom: 8px;
-}
-.hero-eyebrow {
-  display:inline-flex;align-items:center;gap:8px;
-  font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;
-  color:var(--freq-5);
-  border:1px solid rgba(0,255,136,.25);
-  padding:4px 14px;border-radius:30px;
-  margin-bottom:18px;
-  text-transform:uppercase;
-  background:rgba(0,255,136,.06);
-}
-.hero h1 {
-  font-family:var(--head);
-  font-size:clamp(2rem,5vw,3.4rem);
-  font-weight:800;
-  line-height:1.05;
-  letter-spacing:-.03em;
-  margin-bottom:14px;
-  background:linear-gradient(135deg, #fff 30%, #a0a8ff 70%, #4fc3f7 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-}
-.hero-sub {
-  font-size:.95rem;color:var(--muted);max-width:560px;margin:0 auto 28px;line-height:1.6;
-}
-
-/* LEGEND */
-.legend {
-  display:flex;justify-content:center;flex-wrap:wrap;gap:12px;
-  margin-bottom:28px;
-}
-.legend-item {
-  display:flex;align-items:center;gap:6px;
-  font-family:var(--mono);font-size:.68rem;color:var(--muted);
-}
-.freq-dot {
-  width:10px;height:10px;border-radius:50%;
-  box-shadow:0 0 6px currentColor;
-}
-.fd5{background:var(--freq-5);color:var(--freq-5)}
-.fd4{background:var(--freq-4);color:var(--freq-4)}
-.fd3{background:var(--freq-3);color:var(--freq-3)}
-.fd2{background:var(--freq-2);color:var(--freq-2)}
-.fd1{background:var(--freq-1);color:var(--freq-1)}
-
-/* STATS ROW */
-.stats-row {
-  display:flex;justify-content:center;gap:32px;flex-wrap:wrap;
-  margin-bottom:36px;
-}
-.stat-item {
-  text-align:center;
-}
-.stat-num {
-  font-family:var(--head);font-size:2rem;font-weight:800;
-  background:linear-gradient(135deg,var(--freq-5),var(--freq-4));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  display:block;line-height:1;
-}
-.stat-label { font-size:.65rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:4px; }
-
-/* FILTER BAR */
-.filter-bar {
-  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
-  margin-bottom:32px;
-}
-.filter-btn {
-  padding:6px 16px;border-radius:20px;font-family:var(--mono);font-size:.7rem;
-  border:1px solid var(--border);background:var(--surface);
-  color:var(--muted);cursor:pointer;transition:all .2s;
-  font-weight:600;letter-spacing:.05em;
-}
-.filter-btn:hover { border-color:var(--freq-4);color:var(--freq-4); }
-.filter-btn.active { background:rgba(79,195,247,.15);border-color:var(--freq-4);color:var(--freq-4); }
-.filter-btn.active-all { background:rgba(0,255,136,.12);border-color:var(--freq-5);color:var(--freq-5); }
-
-/* ═══════════ GRID ═══════════ */
-.patterns-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(380px,1fr));
-  gap:18px;
-}
-
-/* ═══════════ PATTERN CARD ═══════════ */
-.pcard {
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:16px;
-  overflow:hidden;
-  transition:transform .25s,box-shadow .25s,border-color .25s;
-  position:relative;
-  display:flex;flex-direction:column;
-}
-.pcard:hover {
-  transform:translateY(-4px);
-  border-color:rgba(255,255,255,.12);
-  box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06);
-}
-/* top glow line */
-.pcard-glow {
-  height:2px;width:100%;
-  background:linear-gradient(90deg, transparent, var(--glow-color), transparent);
-}
-
-/* card header */
-.pcard-header {
-  padding:16px 18px 12px;
-  display:flex;align-items:flex-start;gap:12px;
-  border-bottom:1px solid var(--border);
-}
-.pcard-icon {
-  width:40px;height:40px;border-radius:10px;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;
-  font-size:1.2rem;
-  background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.08);
-  box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);
-}
-.pcard-meta { flex:1; }
-.pcard-num {
-  font-family:var(--mono);font-size:.6rem;color:var(--muted);
-  letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;
-}
-.pcard-title {
-  font-family:var(--head);font-size:1rem;font-weight:700;
-  color:#fff;line-height:1.2;margin-bottom:3px;
-}
-.pcard-keywords {
-  font-family:var(--mono);font-size:.62rem;color:var(--muted);
-  line-height:1.4;
-}
-
-/* overall freq badge */
-.freq-badge {
-  display:flex;flex-direction:column;align-items:center;gap:3px;
-  flex-shrink:0;
-}
-.freq-stars { letter-spacing:1px;font-size:.7rem; }
-.freq-text { font-family:var(--mono);font-size:.58rem;color:var(--muted); }
-
-/* problems list */
-.pcard-body { padding:12px 18px 16px; flex:1; }
-.prob-list { display:flex;flex-direction:column;gap:6px; }
-
-.prob-row {
-  display:grid;
-  grid-template-columns:36px 1fr 68px 28px;
-  align-items:center;
-  gap:6px;
-  padding:7px 10px;
-  border-radius:8px;
-  border:1px solid var(--dim);
-  background:var(--surface);
-  transition:all .2s;
-  cursor:default;
-  position:relative;
-  overflow:hidden;
-}
-.prob-row:hover {
-  border-color:rgba(255,255,255,.12);
-  background:var(--raised);
-  transform:translateX(2px);
-}
-/* freq bar bg */
-.prob-row::before {
-  content:'';
-  position:absolute;left:0;top:0;bottom:0;
-  border-radius:7px 0 0 7px;
-  opacity:.08;
-  width:var(--bar-w);
-  background:var(--bar-col);
-  transition:width .5s;
-}
-
-.prob-num {
-  font-family:var(--mono);font-size:.68rem;
-  color:var(--muted);font-weight:600;
-}
-.prob-name {
-  font-size:.75rem;font-weight:500;color:var(--text);text-decoration:none;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-a.prob-name:hover { color:var(--freq-4); text-decoration:underline; }
-.prob-diff {
-  font-family:var(--mono);font-size:.6rem;
-  padding:2px 6px;border-radius:4px;
-  text-align:center;font-weight:700;
-}
-.diff-E { background:rgba(0,255,136,.12);color:#00ff88; }
-.diff-M { background:rgba(255,179,0,.12);color:#ffb300; }
-.diff-H { background:rgba(239,83,80,.15);color:#ef5350; }
-
-.prob-freq {
-  display:flex;align-items:center;justify-content:flex-end;
-  gap:1px;
-}
-.prob-freq span {
-  width:5px;height:12px;border-radius:2px;
-  background:var(--dim);
-  transition:background .3s;
-}
-.prob-freq span.lit { background:var(--bar-col); box-shadow:0 0 4px var(--bar-col); }
-
-/* pcard footer: avg freq bar */
-.pcard-footer {
-  padding:10px 18px;
-  border-top:1px solid var(--border);
-  display:flex;align-items:center;gap:10px;
-}
-.footer-label { font-family:var(--mono);font-size:.6rem;color:var(--muted);white-space:nowrap; }
-.footer-bar-wrap {
-  flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;
-}
-.footer-bar {
-  height:100%;border-radius:3px;
-  background:linear-gradient(90deg,var(--glow-color),rgba(255,255,255,.4));
-  box-shadow:0 0 8px var(--glow-color);
-}
-.footer-pct { font-family:var(--mono);font-size:.65rem;color:var(--text);font-weight:700; }
-
-/* companies */
-.pcard-companies {
-  padding:0 18px 12px;
-  display:flex;flex-wrap:wrap;gap:5px;
-}
-.co-tag {
-  font-family:var(--mono);font-size:.58rem;
-  padding:2px 7px;border-radius:4px;
-  border:1px solid rgba(255,255,255,.08);
-  background:rgba(255,255,255,.04);
-  color:var(--muted);
-}
-
-/* ═══════════ HOT TAG ═══════════ */
-.hot-tag {
-  display:inline-flex;align-items:center;gap:3px;
-  font-family:var(--mono);font-size:.55rem;font-weight:700;
-  padding:2px 6px;border-radius:4px;
-  background:rgba(255,87,34,.2);color:#ff5722;
-  border:1px solid rgba(255,87,34,.35);
-  margin-left:4px;
-  vertical-align:middle;
-}
-
-/* ═══════════ SECTION HEADER ═══════════ */
-.section-header {
-  font-family:var(--mono);font-size:.62rem;color:var(--muted);
-  letter-spacing:.15em;text-transform:uppercase;
-  margin-bottom:12px;margin-top:4px;
-}
-
-/* SEARCH */
-.search-wrap { display:flex;justify-content:center;margin-bottom:20px; }
-.search-input {
-  width:100%;max-width:420px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  color:var(--text);
-  padding:8px 16px 8px 38px;
-  border-radius:10px;
-  font-family:var(--mono);font-size:.8rem;
-  outline:none;
-  transition:border-color .2s;
-  position:relative;
-}
-.search-wrap-inner {position:relative;width:100%;max-width:420px;}
-.search-icon {
-  position:absolute;left:12px;top:50%;transform:translateY(-50%);
-  color:var(--muted);font-size:.85rem;pointer-events:none;
-}
-.search-input:focus { border-color:var(--freq-4); }
-
-/* TAB BAR */
-.tab-bar { display:flex;justify-content:center;gap:10px;margin-bottom:22px; }
-.tab-btn {
-  padding:9px 26px;border-radius:12px;font-family:var(--head);font-size:.9rem;font-weight:700;
-  border:1px solid var(--border);background:var(--surface);color:var(--muted);
-  cursor:pointer;transition:all .2s;letter-spacing:.02em;
-}
-.tab-btn:hover { border-color:var(--freq-5);color:var(--text); }
-.tab-btn.active { background:rgba(0,255,136,.12);border-color:var(--freq-5);color:var(--freq-5); }
-
-/* SOURCE NOTE */
-.source-note {
-  max-width:720px;margin:40px auto 0;text-align:center;
-  font-size:.7rem;color:var(--muted);line-height:1.6;
-}
-.source-note a { color:var(--freq-4); }
-.source-note ul { list-style:none;margin-top:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px; }
-
-/* ═══════════ TOOLTIP ═══════════ */
-.prob-row:hover::after {
-  content: attr(data-tip);
-  position:absolute;
-  bottom:calc(100% + 6px);left:50%;
-  transform:translateX(-50%);
-  background:#1e1e35;
-  border:1px solid var(--border);
-  color:var(--text);
-  font-family:var(--body);font-size:.68rem;
-  padding:5px 10px;border-radius:6px;
-  white-space:nowrap;
-  z-index:100;
-  pointer-events:none;
-  box-shadow:0 8px 24px rgba(0,0,0,.5);
-}
-</style>
+<script src="../viz/site.js"></script>
+<link rel="stylesheet" href="../viz/toy.css">
+<link rel="stylesheet" href="../viz/site.css">
+<link rel="stylesheet" href="../viz/library.css">
 </head>
 <body>
-<div class="wrap">
-
-  <!-- HERO -->
-  <div class="hero">
-    <div class="hero-eyebrow" id="eyebrow">⚡ 2026 Data · LeetCode Company Tags · 6-Month Window</div>
-    <h1><span id="heroTitle">DSA</span> Interview Frequency<br>Cheatsheet</h1>
-    <p class="hero-sub" id="heroSub"></p>
-    <p class="hero-sub" id="solLink"><a href="dsa-solutions.html" style="color:var(--freq-4)">Open all DSA solutions →</a> Java code, dry run and notes for every problem. <a href="dsa-templates.html" style="color:var(--freq-4)">Code templates →</a> the common Java blocks, with the problems that use each one. Click any problem name to jump to its solution.</p>
-
-    <div class="legend" id="legend"></div>
-
-    <div class="stats-row">
-      <div class="stat-item"><span class="stat-num" id="statProbs">108</span><div class="stat-label" id="statProbsLabel">Problems</div></div>
-      <div class="stat-item"><span class="stat-num" id="statPats">18</span><div class="stat-label" id="statPatsLabel">Patterns</div></div>
-      <div class="stat-item"><span class="stat-num" id="statSrc">4</span><div class="stat-label" id="statSrcLabel">Companies Tracked</div></div>
-      <div class="stat-item"><span class="stat-num" id="statRound">45min</span><div class="stat-label">Round Optimized</div></div>
+<header class="top"></header>
+<section class="band" id="top"><div class="in">
+  <p class="lead" id="eyebrow">⚡ 2026 Data · LeetCode Company Tags · 6-Month Window</p>
+  <h1><span id="heroTitle">DSA</span> Interview Frequency Cheatsheet</h1>
+  <p class="lead" id="heroSub"></p>
+  <p class="lead" id="solLink"><a href="dsa-solutions.html">Open all DSA solutions →</a> Java code, dry run and notes for every problem. <a href="dsa-templates.html">Code templates →</a> the common Java blocks, with the problems that use each one. Click any problem name to jump to its solution.</p>
+  <div class="tabrow" id="tabBar" role="group" aria-label="Kind of interview">
+    <button type="button" data-tab="dsa">DSA</button>
+    <button type="button" data-tab="lld">LLD</button>
+    <button type="button" data-tab="hld">HLD</button>
+  </div>
+  <div class="nums">
+    <div><b id="statProbs">108</b><small id="statProbsLabel">Problems</small></div>
+    <div><b id="statPats">18</b><small id="statPatsLabel">Patterns</small></div>
+    <div><b id="statSrc">4</b><small id="statSrcLabel">Companies Tracked</small></div>
+    <div><b id="statRound">45min</b><small>Round Optimized</small></div>
+  </div>
+  <div class="heats" id="legend"></div>
+  <div class="controls">
+    <div class="search"><input type="search" id="search" placeholder="Search problem name or number..." aria-label="Search"></div>
+    <div class="filters" id="filterBar" role="group" aria-label="Filter">
+    <button type="button" aria-pressed="true" data-f="all">All</button>
+    <button type="button" aria-pressed="false" data-f="🔥🔥🔥">🔥🔥🔥 Ultra-High</button>
+    <button type="button" aria-pressed="false" data-f="🔥🔥">🔥🔥 Very High</button>
+    <button type="button" aria-pressed="false" data-f="E">Easy only</button>
+    <button type="button" aria-pressed="false" data-f="M">Medium only</button>
+    <button type="button" aria-pressed="false" data-f="H">Hard only</button>
     </div>
   </div>
-
-  <!-- TABS -->
-  <div class="tab-bar" id="tabBar">
-    <button class="tab-btn" data-tab="dsa" onclick="setTab('dsa')">DSA</button>
-    <button class="tab-btn" data-tab="lld" onclick="setTab('lld')">LLD</button>
-    <button class="tab-btn" data-tab="hld" onclick="setTab('hld')">HLD</button>
-  </div>
-
-  <!-- SEARCH + FILTER -->
-  <div class="search-wrap">
-    <div class="search-wrap-inner">
-      <span class="search-icon">🔍</span>
-      <input class="search-input" type="text" id="search" placeholder="Search problem name or number..."/>
-    </div>
-  </div>
-
-  <div class="filter-bar" id="filterBar">
-    <button class="filter-btn active-all" onclick="setFilter('all',this)">All</button>
-    <button class="filter-btn" onclick="setFilter('🔥🔥🔥',this)">🔥🔥🔥 Ultra-High</button>
-    <button class="filter-btn" onclick="setFilter('🔥🔥',this)">🔥🔥 Very High</button>
-    <button class="filter-btn" onclick="setFilter('E',this)">Easy only</button>
-    <button class="filter-btn" onclick="setFilter('M',this)">Medium only</button>
-    <button class="filter-btn" onclick="setFilter('H',this)">Hard only</button>
-  </div>
-
-  <!-- GRID -->
-  <div class="patterns-grid" id="grid"></div>
-
-  <div class="source-note" id="sourceNote"></div>
-</div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="fgrid" id="grid"></div>
+  <p class="empty-msg" id="empty" hidden>Nothing matches. Try a shorter word or another filter.</p>
+</div></section>
+<section class="band paper"><div class="in srcnote" id="sourceNote"></div></section>
 
 <script src="problems-data.js"></script>
 <script>
@@ -663,14 +266,6 @@ const HLD_SOURCES = [
   { label:"Interview Kickstart \u00b7 Amazon SDE-2", url:'https://interviewkickstart.com/blogs/interview-questions/amazon-sde-2-interview-questions', date:'Dec 2025' }
 ];
 
-// freq color mapping
-function freqColor(f) {
-  if(f>=5) return 'var(--freq-5)';
-  if(f>=4) return 'var(--freq-4)';
-  if(f>=3) return 'var(--freq-3)';
-  if(f>=2) return 'var(--freq-2)';
-  return 'var(--freq-1)';
-}
 function freqStars(f) {
   if(f>=5) return '🔥🔥🔥';
   if(f>=4) return '🔥🔥';
@@ -678,61 +273,33 @@ function freqStars(f) {
   if(f>=2) return '⚡';
   return '💡';
 }
-function barWidth(f) { return (f/5*100).toFixed(0)+'%'; }
 
 // ── RENDER ───────────────────────────────────────────
+Site.bar(document.querySelector('.top'), Site.shelf('DSA_Interview_Frequency', [['Problems%20list/dsa-solutions.html', 'Solutions'], ['Problems%20list/dsa-templates.html', 'Code templates'], ['Problems%20list/DSA_Interview_Frequency.html', 'Frequency list']].map(x => ['../' + x[0], x[1]])));
+const DIFF = { E: 'Easy', M: 'Medium', H: 'Hard' };
 function renderCard(p) {
   const avgFreq = (p.problems.reduce((a,b)=>a+b.freq,0)/p.problems.length).toFixed(1);
   const barPct  = (avgFreq/5*100).toFixed(0);
-
-  const probsHtml = p.problems.map(prob => {
-    const col = freqColor(prob.freq);
-    const dots = [1,2,3,4,5].map(i=>
-      `<span ${i<=prob.freq?'class="lit"':''} style="--bar-col:${col}"></span>`
-    ).join('');
-    const hotTag = prob.freq>=5 ? `<span class="hot-tag">🔥 HOT</span>` : '';
+  const rows = p.problems.map(prob => {
+    const hot = prob.freq>=5 ? `<span class="hot-tag">🔥 HOT</span>` : '';
+    const tip = TAB!=='dsa' ? `${prob.count}/${prob.total} sources · ` : prob.pct==null ? '' : `LC ${prob.lc} · ${prob.pct}% · `;
     return `
-      <div class="prob-row" 
-        style="--bar-w:${barWidth(prob.freq)};--bar-col:${col}"
-        data-diff="${prob.diff}"
-        data-name="${prob.name.toLowerCase()}"
-        data-num="${prob.lc}"
-        data-freq="${prob.freq}"
-        data-tip="${TAB!=='dsa' ? `${prob.count}/${prob.total} sources · ` : prob.pct==null ? '' : `LC ${prob.lc} · ${prob.pct}% · `}${prob.companies}">
-        <span class="prob-num">${TAB==='dsa' ? prob.lc : '#'+prob.lc}</span>
-        ${TAB==='dsa' ? `<a class="prob-name" href="dsa-solutions.html#p-${prob.lc}" title="Open solution">${prob.name}${hotTag}</a>` : `<span class="prob-name">${prob.name}${hotTag}</span>`}
-        <span class="prob-diff diff-${prob.diff}">${prob.diff==='E'?'Easy':prob.diff==='M'?'Medium':'Hard'}</span>
-        <div class="prob-freq" style="--bar-col:${col}">${dots}</div>
+      <div class="frow f${Math.max(1, prob.freq)}" style="--w:${prob.freq/5*100}%" data-diff="${prob.diff}" data-name="${prob.name.toLowerCase()}" data-num="${prob.lc}" data-freq="${prob.freq}">
+        <span class="no">${TAB==='dsa' ? prob.lc : '#'+prob.lc}</span>
+        ${TAB==='dsa' ? `<a class="nm" href="dsa-solutions.html#p-${prob.lc}" title="Open solution">${prob.name}${hot}</a>` : `<span class="nm">${prob.name}${hot}</span>`}
+        <span class="pill ${prob.diff}">${DIFF[prob.diff]}</span>
+        <span class="fd" role="img" aria-label="Frequency ${prob.freq} of 5">${[1,2,3,4,5].map(i=>`<i${i<=prob.freq?' class="lit"':''}></i>`).join('')}</span>
+        <span class="tipx">${tip}${prob.companies}</span>
       </div>`;
   }).join('');
-
   return `
-    <div class="pcard" data-pattern="${p.id}" data-pfreq="${p.patternFreq}">
-      <div class="pcard-glow" style="--glow-color:${p.glowColor}"></div>
-      <div class="pcard-header">
-        <div class="pcard-icon">${p.icon}</div>
-        <div class="pcard-meta">
-          <div class="pcard-num">${p.num}</div>
-          <div class="pcard-title">${p.title}</div>
-          <div class="pcard-keywords">${p.keywords}</div>
-        </div>
-        <div class="freq-badge">
-          <div class="freq-stars">${freqStars(p.patternFreq)}</div>
-          <div class="freq-text">${TAB==='dsa'?'pattern freq':'group freq'}</div>
-        </div>
-      </div>
-      <div class="pcard-body">
-        <div class="prob-list">${probsHtml}</div>
-      </div>
-      <div class="pcard-companies">
-        ${p.companies.map(c=>`<span class="co-tag">${c}</span>`).join('')}
-      </div>
-      <div class="pcard-footer" style="--glow-color:${p.glowColor}">
-        <span class="footer-label">Pattern heat</span>
-        <div class="footer-bar-wrap"><div class="footer-bar" style="width:${barPct}%"></div></div>
-        <span class="footer-pct">${barPct}%</span>
-      </div>
-    </div>`;
+    <section class="fcard" data-pattern="${p.id}" data-pfreq="${p.patternFreq}">
+      <header><span class="ic" aria-hidden="true">${p.icon}</span><div><small>${p.num}</small><h2>${p.title}</h2><small>${p.keywords}</small></div>
+        <div class="heat"><b>${freqStars(p.patternFreq)}</b>${TAB==='dsa'?'pattern freq':'group freq'}</div></header>
+      <div>${rows}</div>
+      <div class="cos">${p.companies.map(c=>`<span>${c}</span>`).join('')}</div>
+      <footer><span>Pattern heat</span><span class="fbar"><i style="width:${barPct}%"></i></span><span>${barPct}%</span></footer>
+    </section>`;
 }
 
 function renderAll(patterns) {
@@ -780,12 +347,12 @@ function setTab(t) {
   try { localStorage.setItem('dsaFreqTab', t); } catch (e) {}
   const cfg = TABS[t];
   const n = { items: cfg.data.reduce((a,p)=>a+p.problems.length,0), groups: cfg.data.length };
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===t));
+  document.querySelectorAll('#tabBar button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.tab===t));
   document.getElementById('eyebrow').textContent = cfg.eyebrow;
   document.getElementById('heroTitle').textContent = cfg.title;
   document.getElementById('heroSub').textContent = cfg.sub(n);
   document.getElementById('legend').innerHTML = cfg.legend.map((l,i)=>
-    `<div class="legend-item"><span class="freq-dot fd${5-i}"></span>${LEGEND_ICONS[i]} (${l})</div>`).join('');
+    `<div><span class="freq-dot f${5-i}"></span>${LEGEND_ICONS[i]} (${l})</div>`).join('');
   document.getElementById('statProbs').textContent = n.items;
   document.getElementById('statProbsLabel').textContent = cfg.item;
   document.getElementById('statPats').textContent = n.groups;
@@ -794,7 +361,7 @@ function setTab(t) {
   document.getElementById('statSrcLabel').textContent = cfg.srcLabel;
   document.getElementById('statRound').textContent = cfg.round;
   document.getElementById('sourceNote').innerHTML = cfg.note;
-  document.getElementById('solLink').style.display = t==='dsa' ? '' : 'none';
+  document.getElementById('solLink').hidden = t!=='dsa';
   document.getElementById('search').placeholder = t==='dsa' ? 'Search problem name or number...' : 'Search question name...';
   renderAll(cfg.data);
   applyFilters();
@@ -805,16 +372,13 @@ let activeFilter = 'all';
 
 function setFilter(f, btn) {
   activeFilter = f;
-  document.querySelectorAll('.filter-btn').forEach(b=>{
-    b.className = 'filter-btn';
-    if(b===btn) b.classList.add(f==='all'?'active-all':'active');
-  });
+  document.querySelectorAll('#filterBar button').forEach(b => b.setAttribute('aria-pressed', b === btn));
   applyFilters();
 }
 
 function applyFilters() {
   const q = document.getElementById('search').value.toLowerCase();
-  document.querySelectorAll('.pcard').forEach(card => {
+  document.querySelectorAll('.fcard').forEach(card => {
     // pattern-level filter
     // LLD/HLD: 🔥 filters apply per question, since few groups reach a 5
     const rowHeat = TAB!=='dsa' && ['🔥🔥🔥','🔥🔥'].includes(activeFilter);
@@ -823,7 +387,7 @@ function applyFilters() {
     else if(!rowHeat && activeFilter==='🔥🔥') show = parseInt(card.dataset.pfreq)>=4;
 
     // row-level filters (diff / search)
-    const rows = card.querySelectorAll('.prob-row');
+    const rows = card.querySelectorAll('.frow');
     let anyRowVisible = false;
     rows.forEach(row=>{
       let rShow = show;
@@ -846,9 +410,12 @@ function applyFilters() {
       rows.forEach(r => r.style.display = '');
     }
   });
+  document.getElementById('empty').hidden = [...document.querySelectorAll('.fcard')].some(c => c.style.display !== 'none');
 }
 
 document.getElementById('search').addEventListener('input', applyFilters);
+document.getElementById('tabBar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
+document.getElementById('filterBar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.f, b); });
 setTab(TAB);
 </script>
 </body>

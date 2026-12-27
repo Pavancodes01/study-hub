@@ -12,7 +12,7 @@
     shelf: function (cur, more, up) {
       up = up || '../';
       return [['../index.html', '← Home'], ['index.html', 'Revision shelf'], ['DSA%20patterns/index.html', 'DSA patterns'], ['Problems%20list/top-80.html', 'Top 80'], ['System%20design/hld-top10.html', 'HLD top 10'], ['System%20design/lld-top10.html', 'LLD top 10']]
-        .map(function (x) { return [up + x[0], x[1]]; }).concat(more || []).map(function (x) { return '<a href="' + x[0] + '"' + (x[0].indexOf(cur) >= 0 ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('');
+        .map(function (x) { return [up + x[0], x[1]]; }).concat(more || []).map(function (x) { return '<a href="' + x[0] + '"' + (cur && (x[0] === cur || !/^\.\//.test(cur) && x[0].indexOf(cur) >= 0) ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('');
     },
     // fills <header class="top"> on those pages: name, links, light/dark switch
     bar: function (el, links, up) {

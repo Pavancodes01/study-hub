@@ -12,6 +12,7 @@
 //   queen  { m, sc }     glass { w, h, d, m }     tile { w, h, d, m }  (a block without animation of its colour)
 // Every piece can have delay and dur in seconds. set(list, anim, fun, leave): leave[key] = { to: [x, y, z], shrink, tilt, delay, dur }
 // says where a piece goes that is not in the list any more; without it the piece shrinks where it stands.
+// opt.orbit: turn it all the way round, tip it up and down with the mouse, zoom with the wheel or two fingers.
 (function () {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -190,7 +191,7 @@
       pose(); draw(); if (anim) { tail = 2; if (!run) { run = true; last = performance.now(); requestAnimationFrame(tick); } }
     }
     let cam = null, now0 = null, dead = false;
-    const aim = v => { now0 = v; C.position.set(0, v.cy + 40 * Math.sin(v.q), 40 * Math.cos(v.q)); C.lookAt(0, v.cy, 0); C.updateMatrixWorld(); C.left = v.l; C.right = v.r; C.top = v.t; C.bottom = v.b; C.updateProjectionMatrix(); };
+    let tip = 0; const aim = v => { now0 = v; const q = opt.orbit ? clamp(v.q + tip, .02, 1.4) : v.q; C.position.set(0, v.cy + 40 * Math.sin(q), 40 * Math.cos(q)); C.lookAt(0, v.cy, 0); C.updateMatrixWorld(); C.left = v.l; C.right = v.r; C.top = v.t; C.bottom = v.b; C.updateProjectionMatrix(); };
     // point the camera so that the box fills the pane; with move it travels there during the next set()
     function frame(b, pad, move) {
       base = b; const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; R.setSize(w, h, false);
@@ -205,10 +206,19 @@
       return sc;
     }
     // ---- drag to turn, blink now and then ----
-    let px = null, moved = 0;
-    el.onpointerdown = e => { if (e.target.closest('a')) return; px = e.clientX; moved = 0; el.setPointerCapture(e.pointerId); };
-    el.onpointermove = e => { if (px === null) return; const d = e.clientX - px; moved += Math.abs(d); px = e.clientX; if (moved < 5) return; yaw = clamp(yaw + d * .006, -.75, .65); draw(); };
-    el.onpointerup = el.onpointercancel = () => { px = null; };
+    let px = null, py = 0, moved = 0;
+    const fingers = new Map(), apart = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    const zoom = k => { C.zoom = clamp(C.zoom * k, .6, 3); C.updateProjectionMatrix(); draw(); };
+    if (opt.orbit) el.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-clamp(e.deltaY, -120, 120) * .0016)); }, { passive: false });
+    el.onpointerdown = e => { if (e.target.closest('a')) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); py = e.clientY; px = e.clientX; moved = 0; el.setPointerCapture(e.pointerId); };
+    el.onpointermove = e => {
+      if (px === null) return;
+      if (opt.orbit && fingers.size === 2 && fingers.has(e.pointerId)) { const was = apart(); fingers.set(e.pointerId, [e.clientX, e.clientY]); px = e.clientX; if (was) zoom(apart() / was); return; }
+      const d = e.clientX - px; moved += Math.abs(d); px = e.clientX; 
+      if (opt.orbit) { yaw += d * .008; if (e.pointerType === 'mouse') { tip = clamp(tip + (e.clientY - py) * .006, -1.2, 1.2); py = e.clientY; aim(now0); } draw(); return; }
+      if (moved < 5) return; yaw = clamp(yaw + d * .006, -.75, .65); draw();
+    };
+    el.onpointerup = el.onpointercancel = e => { fingers.delete(e.pointerId); px = null; };
     const blinker = setInterval(() => { const q = el.getBoundingClientRect(); if (calm || run || document.hidden || q.bottom < 0 || q.top > innerHeight || ![...live.values()].some(o => o.p.t === 'guy')) return; const t0 = performance.now(), f = n => { const k = Math.min(1, (n - t0) / 190); blink = Math.sin(Math.PI * k); if (!run) { pose(); draw(); } if (k < 1) requestAnimationFrame(f); else blink = 0; }; requestAnimationFrame(f); }, 4100);
     const theme = () => { for (const n in M) M[n].color.copy(lin(n)); TX.clear(); live.forEach(o => { o.text = null; write(o, o.p); }); opt.theme && opt.theme(); pose(); draw(); };
     const watch = new MutationObserver(theme); watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

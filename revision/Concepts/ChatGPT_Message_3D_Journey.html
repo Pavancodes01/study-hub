@@ -4,100 +4,91 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>"Hi" → ChatGPT — The 3D Journey</title>
+<link rel="stylesheet" href="../viz/toy.css">
+<link rel="stylesheet" href="../viz/site.css">
+<script src="../viz/site.js"></script>
 <style>
   :root{
-    --bg:#05070f; --card:rgba(13,16,32,.88); --border:rgba(120,150,255,.18);
-    --text:#dfe6ff; --dim:#8892b8; --accent:#4fc3f7; --green:#00ff9d;
-    --yellow:#ffd54f; --purple:#c07cff; --red:#ff5a7e;
+    --border:light-dark(#10193b26,#eaf8ff2e); --text:var(--ink); --dim:light-dark(#3a4672,#b7d3e6);
+    --accent:light-dark(#1b63c4,#6fd0f6); --green:light-dark(#0b6b4f,#5fe0b4); --yellow:light-dark(#7a4d00,#ffd02e);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:var(--bg);
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--text)}
+  html,body{height:100%;overflow:hidden;background:#0a2438}
+  #ui .top{background:var(--bg);pointer-events:auto;position:relative;z-index:1}#ui .top .in{padding:8px 0}
   canvas{display:block}
   #ui{position:fixed;inset:0;pointer-events:none;z-index:10}
 
   /* ── top bar ── */
-  #topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;
+  #topbar{position:relative;display:flex;align-items:center;gap:10px;
     padding:10px 14px;pointer-events:auto;flex-wrap:wrap}
   #title{font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap;
-    background:linear-gradient(90deg,#4fc3f7,#c07cff,#00ff9d);
-    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-    text-shadow:0 0 30px rgba(79,195,247,.25)}
-  .btn{background:rgba(30,38,70,.85);border:1px solid var(--border);color:var(--text);
-    padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;
-    backdrop-filter:blur(8px);transition:.15s}
-  .btn:hover{background:rgba(60,75,130,.9);transform:translateY(-1px)}
-  .btn.primary{background:linear-gradient(135deg,#2f7de0,#7b4fe0);border-color:transparent;
-    box-shadow:0 3px 14px rgba(79,142,247,.35)}
-  .btn.toggled{border-color:var(--green);color:var(--green)}
-  #spd{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
-  #spd input{width:90px;accent-color:var(--accent);cursor:pointer}
-  #stagectr{margin-left:auto;font-size:11px;color:var(--dim);font-family:Consolas,monospace;white-space:nowrap}
+    color:#fff;margin-right:4px}
+  .btn{background:var(--card);color:var(--text);padding:0 13px;min-height:42px;border-radius:13px;font-size:15px;font-weight:700}
+    .btn.primary{background:var(--hot);color:var(--num)}
+  .btn.toggled{box-shadow:inset 0 0 0 3px #1fae86}
+  #spd{display:flex;align-items:center;gap:6px;font-size:15px;color:#fff}
+  #spd input{width:100px;height:42px;accent-color:#ffd02e;cursor:pointer}
+  #stagectr{margin-left:auto;font-size:14.5px;font-weight:700;color:#fff;font-family:var(--mono);white-space:nowrap}
 
   /* ── stage card ── */
   #stagecard{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);
     width:min(720px,94vw);background:var(--card);border:1px solid var(--border);
-    border-radius:14px;padding:12px 18px 12px;pointer-events:auto;backdrop-filter:blur(10px);
-    box-shadow:0 8px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset}
-  #stg-title{font-size:15px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px}
-  #stg-num{font-size:10px;font-weight:700;color:var(--accent);background:rgba(79,195,247,.12);
-    border:1px solid rgba(79,195,247,.3);padding:2px 8px;border-radius:20px;font-family:Consolas,monospace}
-  #stg-desc{font-size:12.5px;line-height:1.55;color:var(--text)}
-  #stg-ana{font-size:11.5px;margin-top:5px;color:var(--yellow);opacity:.9}
+    border-radius:22px;padding:14px 20px;pointer-events:auto}
+  #stg-title{font-size:20px;line-height:1.2;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  #stg-num{font-size:14px;font-weight:700;color:var(--num);background:var(--hot);padding:3px 10px;border-radius:20px;font-family:var(--mono)}
+  #stg-desc{font-size:16px;line-height:1.45;color:var(--text)}
+  #stg-ana{font-size:15px;line-height:1.4;margin-top:6px;font-weight:500;color:var(--yellow)}
   #stg-ana::before{content:'💡 ';opacity:.9}
 
   /* ── timeline ── */
   #tl{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
     width:min(720px,94vw);display:flex;gap:3px;pointer-events:auto}
-  .seg{flex:1;height:7px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;
+  .seg{flex:1;height:10px;background:rgba(255,255,255,.28);border-radius:5px;overflow:hidden;
     cursor:pointer;transition:.15s;position:relative}
   .seg:hover{background:rgba(255,255,255,.2);transform:scaleY(1.6)}
-  .seg .fill{height:100%;width:0%;background:linear-gradient(90deg,#4fc3f7,#c07cff);
-    box-shadow:0 0 8px rgba(79,195,247,.6)}
-  .seg.res .fill{background:linear-gradient(90deg,#00ff9d,#4fc3f7)}
+  .seg .fill{height:100%;width:0%;background:#ffd02e}
+  .seg.res .fill{background:#35e0a8}
 
   /* ── legend ── */
   #legend{position:absolute;right:14px;bottom:22px;display:flex;flex-direction:column;gap:5px;
-    font-size:10.5px;color:var(--dim);background:var(--card);border:1px solid var(--border);
-    border-radius:10px;padding:9px 12px;pointer-events:auto;backdrop-filter:blur(8px)}
+    font-size:14px;font-weight:500;color:var(--text);background:var(--card);
+    border-radius:16px;padding:11px 15px;pointer-events:auto}
   .lg{display:flex;align-items:center;gap:7px}
-  .dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 8px currentColor}
+  .dot{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 2px #10193b40}
 
   /* ── 3D labels ── */
   #labels{position:absolute;inset:0;overflow:hidden}
-  .lbl{position:absolute;transform:translate(-50%,-100%);font-size:10px;font-weight:700;
-    letter-spacing:.08em;color:#9fb0e0;background:rgba(10,14,30,.75);border:1px solid rgba(130,160,255,.22);
-    padding:3px 8px;border-radius:6px;white-space:nowrap;font-family:Consolas,monospace;
+  .lbl{position:absolute;transform:translate(-50%,-100%);font-size:12.5px;font-weight:700;
+    color:#eaf8ff;background:#143f5ee6;border:2px solid transparent;
+    padding:3px 9px;border-radius:9px;white-space:nowrap;
     transition:opacity .3s,color .25s,border-color .25s,box-shadow .25s}
-  .lbl.on{color:#fff;border-color:var(--accent);box-shadow:0 0 16px rgba(79,195,247,.5);
-    background:rgba(20,40,80,.9)}
+  .lbl.on{color:#10193b;background:#ffd02e}
 
   /* ── cinematic vignette ── */
   #vignette{position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(ellipse at center,transparent 52%,rgba(2,4,10,.55) 100%)}
+    background:radial-gradient(ellipse at center,transparent 60%,rgba(4,18,30,.45) 100%)}
 
   /* ── stage-card entrance ── */
   #stagecard.pop{animation:cardIn .45s cubic-bezier(.2,.9,.3,1)}
   @keyframes cardIn{from{opacity:.25;transform:translateX(-50%) translateY(12px)}
     to{opacity:1;transform:translateX(-50%) translateY(0)}}
-  #stg-ms{margin-left:auto;font-size:10px;font-weight:700;color:var(--green);
-    font-family:Consolas,monospace;background:rgba(0,255,157,.08);
-    border:1px solid rgba(0,255,157,.25);padding:2px 8px;border-radius:20px;white-space:nowrap}
+  #stg-ms{margin-left:auto;font-size:14px;font-weight:700;color:var(--green);font-family:var(--mono);white-space:nowrap}
 
   /* ── help ── */
-  #help{position:absolute;top:56px;right:14px;width:min(300px,90vw);background:var(--card);
-    border:1px solid var(--border);border-radius:12px;padding:14px;font-size:12px;line-height:1.6;
-    color:var(--dim);pointer-events:auto;backdrop-filter:blur(10px);display:none}
+  #help{position:relative;z-index:2;margin:0 14px 0 auto;width:min(360px,92vw);max-height:52vh;overflow:auto;background:var(--card);
+    border-radius:18px;padding:16px;font-size:15px;line-height:1.5;
+    color:var(--text);pointer-events:auto;display:none}
   #help b{color:var(--text)}
   #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    background:var(--bg);z-index:99;font-size:14px;color:var(--dim);letter-spacing:.1em;
+    background:#0a2438;z-index:99;font-size:16px;font-weight:700;color:#eaf8ff;letter-spacing:.1em;
     flex-direction:column;gap:14px}
-  .spinner{width:36px;height:36px;border:3px solid rgba(79,195,247,.15);
-    border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+  .spinner{width:36px;height:36px;border:4px solid #eaf8ff30;
+    border-top-color:#ffd02e;border-radius:50%;animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  @media(max-width:1180px){#legend{bottom:240px}}
   @media(max-width:640px){
-    #title{font-size:12px} .btn{padding:5px 9px;font-size:11px}
-    #stg-desc{font-size:11.5px} #legend{display:none}
+    #title{width:100%} #topbar{padding:8px 10px;gap:6px} .btn{padding:0 10px;font-size:14px} #spd input{width:48px}
+    #stagecard{padding:11px 14px;bottom:44px} #stg-title{font-size:17px} #stg-desc{font-size:14.5px;line-height:1.35} #stg-ana{font-size:13.5px} #tl{bottom:18px} #legend{display:none}
   }
 </style>
 </head>
@@ -105,6 +96,7 @@
 <div id="loading"><div class="spinner"></div>BUILDING THE WORLD…</div>
 
 <div id="ui">
+  <header class="top"></header>
   <div id="vignette"></div>
   <div id="topbar">
     <span id="title">🌏 "Hi" → ChatGPT — The 3D Journey</span>
@@ -143,11 +135,11 @@
   <div id="tl"></div>
 
   <div id="legend">
-    <div class="lg"><span class="dot" style="color:#4fc3f7;background:#4fc3f7"></span>Request "Hi" (encrypted)</div>
-    <div class="lg"><span class="dot" style="color:#00ff9d;background:#00ff9d"></span>Response (reply)</div>
-    <div class="lg"><span class="dot" style="color:#ffd54f;background:#ffd54f"></span>DNS lookup</div>
-    <div class="lg"><span class="dot" style="color:#c07cff;background:#c07cff"></span>TLS handshake</div>
-    <div class="lg"><span class="dot" style="color:#ff5a7e;background:#ff5a7e"></span>Attack (blocked)</div>
+    <div class="lg"><span class="dot" style="color:#6fd0f6;background:#6fd0f6"></span>Request "Hi" (encrypted)</div>
+    <div class="lg"><span class="dot" style="color:#35e0a8;background:#35e0a8"></span>Response (reply)</div>
+    <div class="lg"><span class="dot" style="color:#ffd02e;background:#ffd02e"></span>DNS lookup</div>
+    <div class="lg"><span class="dot" style="color:#b48bff;background:#b48bff"></span>TLS handshake</div>
+    <div class="lg"><span class="dot" style="color:#ff6f50;background:#ff6f50"></span>Attack (blocked)</div>
   </div>
 </div>
 
@@ -161,13 +153,16 @@
 
 </script>
 <script>
+Site.bar(document.querySelector('.top'), Site.shelf('ChatGPT_Message'), '../');
+</script>
+<script>
 'use strict';
 /* ════════════════════════════════════════════════════════════════
    "Hi" → ChatGPT : a hand-built Three.js cinematic journey
    ════════════════════════════════════════════════════════════════ */
 if(typeof THREE==='undefined'){
   document.getElementById('loading').innerHTML=
-    '⚠️ Couldn\'t initialize Three.js.<br><small style="color:#8892b8">The 3D engine is embedded in this file — it may be corrupted. Re-download the HTML.</small>';
+    '⚠️ Couldn\'t initialize Three.js.<br><small style="color:#a9c6dc">The 3D engine is embedded in this file — it may be corrupted. Re-download the HTML.</small>';
   throw new Error('THREE not loaded');
 }
 const v = (x,y,z)=>new THREE.Vector3(x,y,z);
@@ -181,11 +176,11 @@ const Pv=(o,vec)=>{o.position.copy(vec);return o};
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
-renderer.setClearColor(0x05070f);
+renderer.setClearColor(0x0a2438);
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x05070f, 0.0011);
+scene.fog = new THREE.FogExp2(0x0a2438, 0.0011);
 
 const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.5, 4000);
 camera.position.set(0,180,420);
@@ -213,10 +208,10 @@ function makeGlow(color,size,opacity=1){
 }
 function makeTextSprite(text,{size=42,color='#fff',bg=null,scale=.14,bold=800}={}){
   const c=document.createElement('canvas'), g=c.getContext('2d');
-  g.font=`${bold} ${size}px 'Segoe UI',sans-serif`;
+  g.font=`${bold} ${size}px Rubik,'Segoe UI',sans-serif`;
   const w=Math.ceil(g.measureText(text).width)+34, h=size+30;
   c.width=w; c.height=h;
-  g.font=`${bold} ${size}px 'Segoe UI',sans-serif`;
+  g.font=`${bold} ${size}px Rubik,'Segoe UI',sans-serif`;
   if(bg){g.fillStyle=bg; g.beginPath();
     (g.roundRect?g.roundRect(2,2,w-4,h-4,12):g.rect(2,2,w-4,h-4)); g.fill();}
   g.fillStyle=color; g.textAlign='center'; g.textBaseline='middle';
@@ -253,12 +248,12 @@ for(let L=0;L<3;L++){
 /* ── terrain: two continents + seabed ──────────────────────── */
 function island(cx){
   const m=new THREE.Mesh(new THREE.BoxGeometry(310,70,360),
-    new THREE.MeshStandardMaterial({color:0x0e1428,roughness:.9,metalness:.1}));
+    new THREE.MeshStandardMaterial({color:0x0d3350,roughness:.9,metalness:.1}));
   m.position.set(cx,-35,0); scene.add(m);
   const top=new THREE.Mesh(new THREE.BoxGeometry(310,1.2,360),
-    new THREE.MeshStandardMaterial({color:0x141d38,roughness:.8,emissive:0x0a1230}));
+    new THREE.MeshStandardMaterial({color:0x174a6e,roughness:.8,emissive:0x0c2f4a}));
   top.position.set(cx,0,0); scene.add(top);
-  const grid=new THREE.GridHelper(300,15,0x27345e,0x131c36);
+  const grid=new THREE.GridHelper(300,15,0x3f7ba3,0x235a80);
   grid.position.set(cx,.7,0); scene.add(grid);
 }
 island(-405); island(405);
@@ -275,13 +270,13 @@ const cityMats=[];
   cityMats.push(m); scene.add(new THREE.Points(g,m));
 });
 { const bed=new THREE.Mesh(new THREE.PlaneGeometry(1800,900),
-    new THREE.MeshStandardMaterial({color:0x060a16,roughness:1}));
+    new THREE.MeshStandardMaterial({color:0x0a2a40,roughness:1}));
   bed.rotation.x=-Math.PI/2; bed.position.y=-64; scene.add(bed); }
 
 /* ── ocean (animated waves) ────────────────────────────────── */
 const ocean = new THREE.Mesh(
   new THREE.PlaneGeometry(500,420,64,44),
-  new THREE.MeshPhongMaterial({color:0x0d3a5c,emissive:0x041420,transparent:true,opacity:.85,
+  new THREE.MeshPhongMaterial({color:0x1f6fa8,emissive:0x041420,transparent:true,opacity:.85,
     shininess:90,specular:0x66ccff,side:THREE.DoubleSide}));
 ocean.rotation.x=-Math.PI/2; ocean.position.set(0,-4,0); scene.add(ocean);
 const oPos = ocean.geometry.attributes.position;
@@ -339,7 +334,7 @@ const screenTex=new THREE.CanvasTexture(screenCanvas);
 const screen=new THREE.Mesh(new THREE.PlaneGeometry(19.5,40),
   new THREE.MeshBasicMaterial({map:screenTex}));
 screen.position.set(0,23,1.75); phone.add(screen);
-phone.add(P(makeGlow(0x4fc3f7,50,.4),0,24,-2));
+phone.add(P(makeGlow(0x6fd0f6,50,.4),0,24,-2));
 scene.add(phone);
 let screenState='';
 function drawScreen(state,extra){
@@ -348,26 +343,26 @@ function drawScreen(state,extra){
   const g=screenCanvas.getContext('2d');
   g.fillStyle='#0a0e1c'; g.fillRect(0,0,200,400);
   g.fillStyle='#111a30'; g.fillRect(0,0,200,46);
-  g.fillStyle='#00ff9d'; g.beginPath(); g.arc(24,23,7,0,7); g.fill();
-  g.fillStyle='#dfe6ff'; g.font='700 19px Segoe UI'; g.textAlign='left';
+  g.fillStyle='#35e0a8'; g.beginPath(); g.arc(24,23,7,0,7); g.fill();
+  g.fillStyle='#eaf8ff'; g.font='700 19px Rubik,Segoe UI'; g.textAlign='left';
   g.fillText('ChatGPT',42,30);
   const bubble=(txt,mine,y)=>{
-    g.font='600 17px Segoe UI';
+    g.font='600 17px Rubik,Segoe UI';
     const w=g.measureText(txt).width+28;
-    g.fillStyle=mine?'#2f7de0':'#1d2742';
+    g.fillStyle=mine?'#2743b5':'#1d2742';
     const x=mine?190-w:10;
     g.beginPath();(g.roundRect?g.roundRect(x,y,w,36,12):g.rect(x,y,w,36));g.fill();
     g.fillStyle='#fff'; g.fillText(txt,x+14,y+24);
   };
   if(state==='empty'){ g.fillStyle='#131b32'; g.fillRect(10,340,180,44);
-    g.fillStyle='#43507e'; g.font='600 16px Segoe UI'; g.fillText('Message…',24,368);}
+    g.fillStyle='#43507e'; g.font='600 16px Rubik,Segoe UI'; g.fillText('Message…',24,368);}
   if(state==='H'||state==='Hi'){ g.fillStyle='#131b32'; g.fillRect(10,340,180,44);
-    g.fillStyle='#fff'; g.font='600 18px Segoe UI';
+    g.fillStyle='#fff'; g.font='600 18px Rubik,Segoe UI';
     g.fillText(state+(Math.floor(performance.now()/400)%2?'|':''),24,368);}
   if(state==='sent'||state==='dots'||state==='reply'){ bubble('Hi',true,70); }
   if(state==='dots'){ const n=1+Math.floor(performance.now()/300)%3;
     bubble('●'.repeat(n)+'○'.repeat(3-n),false,124);}
-  if(state==='reply'){ g.font='600 15px Segoe UI';
+  if(state==='reply'){ g.font='600 15px Rubik,Segoe UI';
     g.fillStyle='#1d2742';
     g.beginPath();(g.roundRect?g.roundRect(10,124,178,88,12):g.rect(10,124,178,88));g.fill();
     g.fillStyle='#fff';
@@ -381,7 +376,7 @@ const router=new THREE.Group(); router.position.set(-398,0,-6);
 router.add(P(box(17,6,11,0x1a2240,0x14204a,.6),0,3,0));
 [[-5,0],[5,0]].forEach(([x])=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,11),
   new THREE.MeshStandardMaterial({color:0x223058,emissive:0x1a2a66}));a.position.set(x,10,0);router.add(a);});
-const routerLight=makeGlow(0x4fc3f7,10,.9); routerLight.position.set(0,7,6); router.add(routerLight);
+const routerLight=makeGlow(0x6fd0f6,10,.9); routerLight.position.set(0,7,6); router.add(routerLight);
 scene.add(router);
 
 /* DNS dish */
@@ -391,7 +386,7 @@ dns.add(P(new THREE.Mesh(new THREE.CylinderGeometry(.7,1,15),
 const dish=new THREE.Mesh(new THREE.CircleGeometry(5.5,24),
   new THREE.MeshStandardMaterial({color:0x2a3a6a,emissive:0x223a88,emissiveIntensity:.6,side:THREE.DoubleSide}));
 dish.position.set(0,15,0); dish.rotation.x=-1; dns.add(dish);
-dns.add(P(makeGlow(0xffd54f,14,.5),0,15,0));
+dns.add(P(makeGlow(0xffd02e,14,.5),0,15,0));
 scene.add(dns);
 
 /* ISP tower */
@@ -400,10 +395,10 @@ isp.add(P(new THREE.Mesh(new THREE.CylinderGeometry(2.2,4.2,56,10),
   new THREE.MeshStandardMaterial({color:0x1a2240,emissive:0x101a3e,roughness:.5})),0,28,0));
 const ispRings=[];
 [16,32,48].forEach(y=>{const r=new THREE.Mesh(new THREE.TorusGeometry(6,.4,8,28),
-  new THREE.MeshBasicMaterial({color:0x4fc3f7,transparent:true,opacity:.5}));
+  new THREE.MeshBasicMaterial({color:0x6fd0f6,transparent:true,opacity:.5}));
   r.position.y=y; r.rotation.x=Math.PI/2; isp.add(r); ispRings.push(r);});
-isp.add(P(makeGlow(0x4fc3f7,22,.7),0,56,0));
-const beacon=makeGlow(0xff5a7e,8,.8); beacon.position.set(0,59,0); isp.add(beacon);
+isp.add(P(makeGlow(0x6fd0f6,22,.7),0,56,0));
+const beacon=makeGlow(0xff6f50,8,.8); beacon.position.set(0,59,0); isp.add(beacon);
 scene.add(isp);
 
 /* backbone cluster */
@@ -438,9 +433,9 @@ function setGate(o){gateOpen=o; gateL.position.z=-7-o*15; gateR.position.z=7+o*1
 const lbG=new THREE.Group(); lbG.position.set(382,0,0);
 lbG.add(P(box(14,10,14,0x2e2a12,0x8f7a12,.6),0,5,0));
 const lbRing=new THREE.Mesh(new THREE.TorusGeometry(9,.7,8,32),
-  new THREE.MeshBasicMaterial({color:0xffd54f,transparent:true,opacity:.8}));
+  new THREE.MeshBasicMaterial({color:0xffd02e,transparent:true,opacity:.8}));
 lbRing.position.y=15; lbRing.rotation.x=1.2; lbG.add(lbRing);
-lbG.add(P(makeGlow(0xffd54f,20,.55),0,12,0));
+lbG.add(P(makeGlow(0xffd02e,20,.55),0,12,0));
 scene.add(lbG);
 
 /* app servers ×4 */
@@ -450,8 +445,8 @@ SRV_Z.forEach((z,i)=>{
   scene.add(s); serverMats.push(s.material);
 });
 /* gateway + auth lights on chosen server */
-const gwLight=makeGlow(0xffd54f,9,.001); gwLight.position.set(432,19,8); scene.add(gwLight);
-const authLight=makeGlow(0xc07cff,9,.001); authLight.position.set(432,23,8); scene.add(authLight);
+const gwLight=makeGlow(0xffd02e,9,.001); gwLight.position.set(432,19,8); scene.add(gwLight);
+const authLight=makeGlow(0xb48bff,9,.001); authLight.position.set(432,23,8); scene.add(authLight);
 
 /* backend */
 const backend=box(16,14,16,0x101c38,0x0f2f66,.6); backend.position.set(468,7,6); scene.add(backend);
@@ -462,14 +457,14 @@ const gpuG=new THREE.Group(); const rackMats=[],slotMats=[];
 [[500,-13],[500,13],[514,-13],[514,13]].forEach(([x,z])=>{
   const r=box(10,26,8,0x161226,0x2a1a55,.6); r.position.set(x,13,z); gpuG.add(r); rackMats.push(r.material);
   for(let k=0;k<5;k++){const st=new THREE.Mesh(new THREE.BoxGeometry(.5,1.5,6),
-    new THREE.MeshBasicMaterial({color:0xc07cff,transparent:true,opacity:.55}));
+    new THREE.MeshBasicMaterial({color:0xb48bff,transparent:true,opacity:.55}));
     st.position.set(x-5.3,4+k*4.6,z); gpuG.add(st); slotMats.push(st.material);}
 });
 scene.add(gpuG);
 /* neural ring stack */
 const rings=[];
 for(let i=0;i<8;i++){
-  const col=new THREE.Color(0x4fc3f7).lerp(new THREE.Color(0xc07cff),i/7);
+  const col=new THREE.Color(0x6fd0f6).lerp(new THREE.Color(0xb48bff),i/7);
   const r=new THREE.Mesh(new THREE.TorusGeometry(7,.4,8,36),
     new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.28}));
   r.position.set(507,34+i*4,0); r.rotation.x=Math.PI/2; scene.add(r); rings.push(r);
@@ -499,7 +494,7 @@ const tw={};
     tw[k]=bi/N; }); }
 /* ghost of the full route — faint, so the viewer can read the journey ahead */
 scene.add(new THREE.Mesh(new THREE.TubeGeometry(reqCurve,220,.45,6),
-  new THREE.MeshBasicMaterial({color:0x4fc3f7,transparent:true,opacity:.05,
+  new THREE.MeshBasicMaterial({color:0x6fd0f6,transparent:true,opacity:.05,
     blending:THREE.AdditiveBlending,depthWrite:false})));
 
 /* undersea cable tube */
@@ -530,14 +525,14 @@ function makePacket(color){
   g.add(ring2); g.userData.ring2=ring2;
   g.visible=false; scene.add(g); return g;
 }
-const packet=makePacket(0x4fc3f7);
-const resPacket=makePacket(0x00ff9d);
+const packet=makePacket(0x6fd0f6);
+const resPacket=makePacket(0x35e0a8);
 
 /* trail */
 const TRAIL_N=26, trail=[];
-for(let i=0;i<TRAIL_N;i++){const s=makeGlow(0x4fc3f7,9*(1-i/TRAIL_N),.55*(1-i/TRAIL_N));
+for(let i=0;i<TRAIL_N;i++){const s=makeGlow(0x6fd0f6,9*(1-i/TRAIL_N),.55*(1-i/TRAIL_N));
   s.visible=false; scene.add(s); trail.push(s);}
-let trailColor=new THREE.Color(0x4fc3f7);
+let trailColor=new THREE.Color(0x6fd0f6);
 function trailStep(target,visible){
   for(let i=TRAIL_N-1;i>0;i--){trail[i].position.copy(trail[i-1].position);trail[i].visible=visible&&trail[i-1].visible;}
   trail[0].position.copy(target); trail[0].visible=visible;
@@ -546,7 +541,7 @@ function trailStep(target,visible){
 function trailReset(){trail.forEach(t=>t.visible=false);}
 
 /* handshake pulse */
-const hsPulse=makeGlow(0x4fc3f7,12,1); hsPulse.visible=false; scene.add(hsPulse);
+const hsPulse=makeGlow(0x6fd0f6,12,1); hsPulse.visible=false; scene.add(hsPulse);
 let hsLabel=null;
 function setHsLabel(txt,color){
   if(hsLabel){scene.remove(hsLabel);hsLabel=null;}
@@ -662,8 +657,8 @@ S('DNS Lookup','🌐',
  'DNS is the internet\'s phonebook.',3.5,{
  lbl:['phone','dns'],
  cam:()=>{desPos.set(-462,52,120); desTgt.set(-408,18,10);},
- enter(){ spawnPulse(WP.phone.clone(),v(-358,17,10),0xffd54f,1.3,20,9,'chatgpt.com?');
-   setTimeout(()=>{ if(stageIdx===1) spawnPulse(v(-358,17,10),WP.phone.clone(),0xffd54f,1.3,20,9,'104.18.32.47');},1500);},
+ enter(){ spawnPulse(WP.phone.clone(),v(-358,17,10),0xffd02e,1.3,20,9,'chatgpt.com?');
+   setTimeout(()=>{ if(stageIdx===1) spawnPulse(v(-358,17,10),WP.phone.clone(),0xffd02e,1.3,20,9,'104.18.32.47');},1500);},
  update(p){ dish.rotation.z=Math.sin(perf*2)*.15; }}),
 
 S('TCP Handshake','🤝',
@@ -679,7 +674,7 @@ S('TCP Handshake','🤝',
    const t = leg===1 ? lerp(B,A,q) : lerp(A,B,q);
    hsPulse.position.copy(reqCurve.getPointAt(t));
    const names=['SYN','SYN-ACK','ACK'], cols=['#7fd8ff','#7dffc9','#7fd8ff'];
-   hsPulse.material.color.set(leg===1?0x00ff9d:0x4fc3f7);
+   hsPulse.material.color.set(leg===1?0x35e0a8:0x6fd0f6);
    if(this._leg!==leg){this._leg=leg; setHsLabel(names[leg],cols[leg]);}
    if(hsLabel)hsLabel.position.copy(hsPulse.position).add(v(0,7,0));
  }, enter(){this._leg=-1;}}),
@@ -694,7 +689,7 @@ S('TLS Handshake','🔐',
    let leg,q; if(p<.5){leg=0;q=p/.5;}else{leg=1;q=(p-.5)/.5;}
    const t=leg? lerp(B,A,q):lerp(A,B,q);
    hsPulse.position.copy(reqCurve.getPointAt(t));
-   hsPulse.material.color.set(0xc07cff);
+   hsPulse.material.color.set(0xb48bff);
    if(this._leg!==leg){this._leg=leg; setHsLabel(leg?'Cert ✓ + Key':'ClientHello','#e2b8ff');}
    if(hsLabel)hsLabel.position.copy(hsPulse.position).add(v(0,7,0));
  }, enter(){this._leg=-1;}}),
@@ -705,9 +700,9 @@ S('Wrap & Encrypt','📦',
  lbl:['phone'],
  cam:()=>{desPos.set(-502,38,96); desTgt.copy(WP.phone);},
  enter(){ packet.visible=true; packet.position.copy(WP.phone);
-   trailColor.set(0x4fc3f7);
-   spawnRing(WP.phone,0x4fc3f7,5,.9);
-   setTimeout(()=>stageIdx===4&&spawnRing(WP.phone,0xc07cff,5,.9),450);
+   trailColor.set(0x6fd0f6);
+   spawnRing(WP.phone,0x6fd0f6,5,.9);
+   setTimeout(()=>stageIdx===4&&spawnRing(WP.phone,0xb48bff,5,.9),450);
    setTimeout(()=>stageIdx===4&&spawnRing(WP.phone,0x35d0ff,5,.9),900);},
  update(p){ packet.scale.setScalar(.4+easeIO(clamp(p*2,0,1))*.6); }}),
 
@@ -715,7 +710,7 @@ S('Home Router · NAT','🏠',
  'Your router swaps your private IP (192.168.x.x) for your public IP and forwards the packet toward the ISP. That address translation is NAT.',
  'Your room number becomes the building\'s street address.',3,{
  lbl:['router'],cam:'chaseReq',cc:[60,26,30],from:'phone',to:'router',
- exit(){ spawnRing(WP.router,0x4fc3f7,6,.8);
+ exit(){ spawnRing(WP.router,0x6fd0f6,6,.8);
    const s=makeTextSprite('192.168.1.5 → 49.207.x.x',{size:28,color:'#9fd8ff',bg:'rgba(8,12,26,.85)',scale:.1});
    s.position.copy(WP.router).add(v(0,12,0)); scene.add(s); miscSprites.push(s);
    setTimeout(()=>{scene.remove(s); miscSprites=miscSprites.filter(x=>x!==s);},2000);}}),
@@ -742,8 +737,8 @@ S('Cloud Edge · DDoS Shield','🛡',
  enter(){ [0,.5,1,1.5].forEach((d,i)=>setTimeout(()=>{ if(stageIdx!==8)return;
    const a=Math.random()*Math.PI*2;
    spawnPulse(v(284+Math.cos(a)*90,30+Math.random()*40,Math.sin(a)*90),
-              v(284,14,(Math.random()-.5)*20),0xff5a7e,1,8,10);
-   setTimeout(()=>stageIdx===8&&spawnRing(v(284,14,0),0xff5a7e,2.2,.5),850);
+              v(284,14,(Math.random()-.5)*20),0xff6f50,1,8,10);
+   setTimeout(()=>stageIdx===8&&spawnRing(v(284,14,0),0xff6f50,2.2,.5),850);
  },d*700)); },
  update(p){ travel(p,tw.land,tw.edge);
    const s=1+Math.sin(perf*6)*.06; shieldRing.scale.set(s,s,s); }}),
@@ -766,10 +761,10 @@ S('Load Balancer','⚖️',
    else if(p<.7){
      packet.position.copy(WP.lb);
      const k=Math.floor(((p-.35)/.35)*8)%4;
-     serverMats.forEach((m,i)=>{m.emissive.set(i===k?0xffd54f:0x123055);
+     serverMats.forEach((m,i)=>{m.emissive.set(i===k?0xffd02e:0x123055);
        m.emissiveIntensity=i===k?1.4:.5;});
    } else {
-     serverMats.forEach((m,i)=>{m.emissive.set(i===CHOSEN?0x00ff9d:0x123055);
+     serverMats.forEach((m,i)=>{m.emissive.set(i===CHOSEN?0x35e0a8:0x123055);
        m.emissiveIntensity=i===CHOSEN?1.5:.4;});
      travel((p-.7)/.3,tw.lb,tw.srv);
    }
@@ -784,8 +779,8 @@ S('API Gateway · Auth','🎫',
  update(p){
    gwLight.material.opacity  = p>.15?1:.001;
    authLight.material.opacity= p>.45?1:.001;
-   if(p>.15&&!this._a){this._a=1;spawnRing(v(432,19,8),0xffd54f,3,.7);}
-   if(p>.45&&!this._b){this._b=1;spawnRing(v(432,23,8),0xc07cff,3,.7);}
+   if(p>.15&&!this._a){this._a=1;spawnRing(v(432,19,8),0xffd02e,3,.7);}
+   if(p>.45&&!this._b){this._b=1;spawnRing(v(432,23,8),0xb48bff,3,.7);}
    if(p<.7) packet.position.copy(WP.srv);
    else travel((p-.7)/.3,tw.srv,tw.backend);
  }, enter(){this._a=this._b=0;}}),
@@ -826,7 +821,7 @@ S('GPU Inference','🧠',
      const s=makeTextSprite(w,{size:34,color:'#d9ffe9',bg:'rgba(6,26,18,.9)',scale:.12});
      s.position.set(462+tokensShown*13, 76, 0);
      scene.add(s); tokenSprites.push(s);
-     spawnRing(v(507,66,0),0x00ff9d,2.5,.5);
+     spawnRing(v(507,66,0),0x35e0a8,2.5,.5);
      blip(700+tokensShown*60,.07,'triangle',.035);
      tokensShown++;
    }
@@ -839,7 +834,7 @@ S('Response Return Trip','🚀',
  'The reply is TLS-encrypted and retraces the ENTIRE path in reverse — datacenter, ocean floor, backbone, your router — usually in a few hundred milliseconds.',
  'The reply letter mails itself back.',8,{
  lbl:['cable'],cam:'chaseRes',cc:[110,55,-46],
- enter(){ packet.visible=false; trailReset(); trailColor.set(0x00ff9d);
+ enter(){ packet.visible=false; trailReset(); trailColor.set(0x35e0a8);
    resPacket.visible=true; resPacket.position.copy(resCurve.getPointAt(0));
    tokenSprites.forEach(t=>scene.remove(t)); tokenSprites=[];},
  update(p){ const t=easeIO(p); resPacket.position.copy(resCurve.getPointAt(clamp(t,0,1)));
@@ -851,8 +846,8 @@ S('Decrypt & Display','✨',
  lbl:['phone'],
  cam:()=>{desPos.set(-506,42,116); desTgt.set(-458,22,28);},
  enter(){ resPacket.visible=false; trailReset();
-   spawnRing(WP.phone,0x00ff9d,7,1); 
-   setTimeout(()=>stageIdx===15&&spawnRing(WP.phone,0x00ff9d,10,1.1),350);},
+   spawnRing(WP.phone,0x35e0a8,7,1); 
+   setTimeout(()=>stageIdx===15&&spawnRing(WP.phone,0x35e0a8,10,1.1),350);},
  update(p){ drawScreen(p<.45?'dots':'reply'); }}),
 ];
 
@@ -896,7 +891,7 @@ function stageStartT(i){
 function resetWorldTo(i){
   clearFx(); trailReset();
   setGate(0);
-  serverMats.forEach((m,k)=>{m.emissive.set(k===CHOSEN&&i>=11?0x00ff9d:0x123055);
+  serverMats.forEach((m,k)=>{m.emissive.set(k===CHOSEN&&i>=11?0x35e0a8:0x123055);
     m.emissiveIntensity=k===CHOSEN&&i>=11?1.2:.5;});
   gwLight.material.opacity=i>11?1:.001; authLight.material.opacity=i>11?1:.001;
   infOrb.material.opacity=0; rings.forEach(r=>{r.material.opacity=.28;r.scale.set(1,1,1);});
@@ -904,9 +899,9 @@ function resetWorldTo(i){
   tokensShown=0;
   packet.visible = i>=4&&i<=13;
   if(packet.visible){packet.position.copy(reqCurve.getPointAt(stageStartT(i)));packet.scale.setScalar(1);}
-  trailColor.set(0x4fc3f7);
+  trailColor.set(0x6fd0f6);
   resPacket.visible = i===14;
-  if(resPacket.visible){resPacket.position.copy(resCurve.getPointAt(0));trailColor.set(0x00ff9d);}
+  if(resPacket.visible){resPacket.position.copy(resCurve.getPointAt(0));trailColor.set(0x35e0a8);}
   screenState='__x';
   drawScreen(i===0?'empty': i===15?'dots':'sent');
 }
@@ -1048,7 +1043,7 @@ dom.addEventListener('touchend',()=>pinch=0);
 
 /* ── main loop ─────────────────────────────────────────────── */
 const clock=new THREE.Clock();
-const FOG_DEEP=new THREE.Color(0x04222f), FOG_SKY=new THREE.Color(0x05070f);
+const FOG_DEEP=new THREE.Color(0x04222f), FOG_SKY=new THREE.Color(0x0a2438);
 function loop(){
   requestAnimationFrame(loop);
   const raw=Math.min(clock.getDelta(),.05);
