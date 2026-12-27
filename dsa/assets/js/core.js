@@ -142,25 +142,7 @@
   // The bands of a page: every second one is white, mistakes are coral.
   DSA.band = function(id, tone, body){ return '<section class="band ' + tone + ' sec" id="' + id + '"><div class="in">' + body + '</div></section>'; };
 
-  // Highlight the TOC link of the section in view.
-  DSA.tocSpy = function(){
-    var links = document.querySelectorAll('nav.toc a');
-    var map = {};
-    links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
-    if (!('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if (!e.isIntersecting) return;
-        links.forEach(function(a){ a.classList.remove('active'); });
-        var a = map[e.target.id];
-        if (!a) return;
-        a.classList.add('active');
-        var nv = document.querySelector('nav.toc ol');
-        nv.scrollTo({left: Math.max(0, a.parentNode.offsetLeft - nv.offsetLeft - 60), behavior: 'smooth'});
-      });
-    }, { rootMargin: '-20% 0px -70% 0px' });
-    document.querySelectorAll('section.sec').forEach(function(s){ io.observe(s); });
-  };
+  DSA.tocSpy = function(){ Site.toc(); };
 
   // First screen of the lists: one demo that plays on its own.
   DSA.peek = function(a, p){

@@ -1,10 +1,12 @@
-// The data pictures of the course. They are drawn in 3D by ../../../revision/viz/panel-scene.js, which also lists the panel types.
+// Data pictures for pages: the DSA course and the revision notes. They are drawn in 3D by panel-scene.js, which also lists the panel types.
 // A step is { panels:[...], msg, line, ok, vars:{} }.
 //   Viz.still(host, panels)   one picture
-//   Viz.mountDemo(root, demo) steps beside the code
+//   Viz.mountDemo(root, demo) steps beside the code; demo: { title, sub, code:[lines], steps, level:'h3' }
 //   Viz.live(host) -> show(panels)   a picture that follows a playground
 (function(){
-  function words(ul, panels){ ul.innerHTML = PanelScene.say(panels).map(function(t){ return '<li>' + DSA.esc(t) + '</li>'; }).join(''); }
+  function esc(s){ return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function fmt(s){ return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
+  function words(ul, panels){ ul.innerHTML = PanelScene.say(panels).map(function(t){ return '<li>' + esc(t) + '</li>'; }).join(''); }
   function size(panels){ return 'n' + Math.min(3, (panels || []).filter(function(p){ return !(p.type === 'text' && p.text.length < 30); }).length || 1); }
   // Without WebGL the words take the place of the picture.
   function box(host, panels){
@@ -31,12 +33,12 @@
   }
 
   function mountDemo(root, demo){
-    var steps = typeof demo.steps === 'function' ? demo.steps() : demo.steps, names = [];
+    var code = demo.code || [], steps = typeof demo.steps === 'function' ? demo.steps() : demo.steps, names = [], h = demo.level || 'h2';
     steps.forEach(function(s){ Object.keys(s.vars || {}).forEach(function(k){ if (names.indexOf(k) < 0) names.push(k); }); });
     var wide = names.map(function(k){ return steps.some(function(s){ return s.vars && String(s.vars[k] === undefined ? '' : s.vars[k]).length > 9; }) ? 1 : 0; });
     var most = steps.reduce(function(a, s){ return s.panels.length > a.length ? s.panels : a; }, []);
     root.className = 'demo';
-    root.innerHTML = '<h2>' + DSA.esc(demo.title) + '</h2>' + (demo.sub ? '<p class="lead">' + DSA.fmt(demo.sub) + '</p>' : '') + '<div class="run"></div><ul class="sr words"></ul>';
+    root.innerHTML = '<' + h + '>' + esc(demo.title) + '</' + h + '>' + (demo.sub ? '<p class="lead">' + fmt(demo.sub) + '</p>' : '') + '<div class="run"></div><ul class="sr words"></ul>';
     var ul = root.querySelector('.words');
     root.addEventListener('no3d', function(){ root.classList.add('no3d'); });
     Player(root.querySelector('.run'), {
@@ -44,9 +46,9 @@
         return { t: '', p: s.msg || '', on: s.line === null || s.line === undefined ? [] : [].concat(s.line), m: 0, wait: 1500 + String(s.msg || '').length * 24,
           v: names.map(function(k){ var x = s.vars && s.vars[k]; return x === undefined ? '–' : String(x); }) };
       }),
-      code: demo.code.map(function(l){ var d = /^ */.exec(l)[0].length; return [d / 2, l.slice(d), '']; }), text: demo.code.join('\n'),
+      code: code.length ? code.map(function(l){ var d = /^ */.exec(l)[0].length; return [d / 2, l.slice(d), '']; }) : null, text: code.join('\n'),
       vars: names.length ? [names.map(function(k, i){ return [k, wide[i]]; })] : null,
-      rich: DSA.fmt, count: true, lazy: true, inline: true, label: 'The data at this step: ' + demo.title,
+      rich: fmt, count: true, lazy: true, inline: true, label: 'The data at this step: ' + demo.title,
       make: function(el, main){ main.classList.add('panels3d', size(most)); return PanelScene(el, steps); },
       fill: function(_, i){ words(ul, steps[i].panels); }
     });

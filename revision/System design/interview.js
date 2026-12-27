@@ -53,7 +53,7 @@
     }
 
     // ================= one question =================
-    const d = designs[q.slug], i = questions.indexOf(q), prev = questions[i - 1], next = questions[i + 1], phases = PHASES[kind], id = kind + ':' + q.slug, facts = d.numbers || d.facts; document.title = q.name + ' · ' + kind.toUpperCase() + ' interview';
+    const d = designs[q.slug], asked = ASKED[kind][q.slug], i = questions.indexOf(q), prev = questions[i - 1], next = questions[i + 1], phases = PHASES[kind], id = kind + ':' + q.slug, facts = d.numbers || d.facts; document.title = q.name + ' · ' + kind.toUpperCase() + ' interview';
     const flows = d.flows.map(f => ({ ...f })); (d.deep || []).forEach(x => { if (x.diagram) { x.tab = flows.length; flows.push({ name: x.name, title: x.step.title, diagram: x.diagram, steps: [{ ...x.step, text: [].concat(x.text)[0] }] }); } });
     const probes = () => `<h3>Rapid-fire follow-ups</h3><div class="talk">${talk(d.probe.flatMap(p => ['I: ' + p[0], 'Y: ' + [].concat(p[1]).join(' ')]))}</div>`;
     const deepItems = items => `<div class="deep">${items.map((x, n) => `<details${n ? '' : ' open'}><summary>${esc(x.name)}</summary><div>${paras(x.text)}${x.tab ? `<button type="button" class="btn tab" data-tab="${x.tab}">Watch it in 3D</button>` : ''}${x.code ? code(x.code) : ''}${x.expect ? `<p class="out">Prints</p>${plain(x.expect)}` : ''}</div></details>`).join('')}</div>`;
@@ -74,8 +74,11 @@
       wrap: () => ''
     };
     let min = 0; const anchor = x => x === 'code' ? 'write' : x, plan = phases.map(p => ({ key: p[0], id: anchor(p[0]), title: p[1], len: p[2], span: `${min}–${min += p[2]} min` })), tone = ['coral', 'paper', 'sky'];
-    root.innerHTML = `<header class="top"></header><section class="band" id="top"><div class="in">
+    root.innerHTML = `<header class="top"></header><section class="band"><div class="in">
 <div id="head"><div><h1>${esc(q.name)}</h1><p><b>What they really test:</b> ${fmt(q.tests)}</p></div><div id="set"><button type="button" id="quiz">Practice: hide answers</button><button type="button" id="tick"></button></div></div>
+</div></section>
+<section class="band paper" id="question"><div class="in"><div class="qh"><h2>The question</h2><a class="btn" href="#top">${kind === 'hld' ? 'See the design in 3D' : 'See the classes in 3D'} ↓</a></div><div class="ask"><div>${asked.what.map(t => `<p>${fmt(t)}</p>`).join('')}<h3>An example</h3><p>${fmt(asked.story)}</p></div><dl class="facts"><div><dt>You hand in</dt><dd>${fmt(asked.make)}</dd></div><div><dt>What makes it hard</dt><dd>${fmt(asked.hard)}</dd></div></dl></div></div></section>
+<section class="band" id="top"><div class="in">
 <div id="cover" hidden><p>Draw your own ${kind === 'hld' ? 'board' : 'class diagram'} first, then compare.</p><button type="button" class="btn" id="open">Show the 3D ${kind === 'hld' ? 'board' : 'diagram'}</button></div><div id="play3d"></div>
 </div></section>
 <section class="band paper talkband"><div class="in"><div class="phase"><header><h2>The interview</h2><p>45 minutes, step by step</p></header><div class="talk">${talk(['I: ' + q.opener])}</div></div>
@@ -86,7 +89,7 @@ ${plan.map((p, n) => { const extra = body[p.key](); return `<section class="band
 
     // ---- the 3D walkthrough: viz/design-player.js ----
     let tour = null; const src = kind === 'lld' ? trim(d.code.src) : '';
-    const open = (n, step) => tour ? tour.open(n, step) : tour = DesignTour($('play3d'), flows, { fmt, src: () => src, flow: n, step });
+    const open = (n, step) => tour ? tour.open(n, step) : tour = DesignTour($('play3d'), flows, { fmt, src: () => src, flow: n, step, inline: true });
     root.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b || b.closest('.flows')) return; if (!$('cover').hidden) reveal(); open(+b.dataset.tab, 0); $('top').scrollIntoView(); });
 
     // ---- practice mode hides the answers and the board until asked ----

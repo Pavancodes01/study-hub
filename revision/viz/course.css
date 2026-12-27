@@ -46,3 +46,15 @@ body.hld{--acc:var(--hld);--on-acc:light-dark(#fff,#10193b)}body.lld{--acc:var(-
 @media(max-width:560px){.fnum{width:40px;height:40px;font-size:20px}.big p{font-size:17.5px}.item{padding:14px 16px}.sentence{font-size:17px}.olist li{padding-left:10px;gap:5px}.olist .mv{width:34px}.nums b{font-size:20px}}
 .tallcode .code pre{max-height:min(78vh,760px);overflow:auto}
 .frame.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:34px 56px}
+
+/* contents strip: stays at the top while reading */
+.toc{position:sticky;top:0;z-index:20;background:var(--bg);padding:6px max(3vw,12px);box-shadow:0 6px 14px -12px #10193b80}
+.toc p{display:none}.toc ol{list-style:none;display:flex;align-items:center;gap:4px;max-width:1240px;margin:0 auto;padding:0;overflow-x:auto;scrollbar-width:none;position:relative}.toc ol::-webkit-scrollbar{display:none}.toc li{flex:none}
+.toc a{display:block;padding:9px 13px;border-radius:12px;text-decoration:none;font-weight:500;font-size:16px;line-height:1.35;white-space:nowrap}.toc a:hover{background:var(--soft)}.toc .active{background:var(--card);font-weight:700}.toc .grp{font-size:14.5px;font-weight:700;opacity:.7;padding:0 4px 0 14px}
+
+/* data pictures (panel-demo.js) */
+.panels3d:not(.vp-main)>.vp-stage{min-height:0;height:clamp(230px,26vw,320px)}.panels3d.n2:not(.vp-main)>.vp-stage{height:clamp(300px,33vw,420px)}.panels3d.n3:not(.vp-main)>.vp-stage{height:clamp(360px,38vw,480px)}
+.no3d .vp-stage{display:none}.no3d .words{position:static;width:auto;height:auto;clip-path:none;padding:14px 18px 14px 34px;background:var(--soft);border-radius:16px;font:500 15px/1.6 var(--mono)}
+.demo h2{font-size:clamp(23px,2.6vw,30px)}.demo .lead{margin-bottom:4px}.demo .vp-say>span{font-size:18.5px}
+@media(max-width:1023px){.vp-main.panels3d .vp-stage{height:clamp(320px,38vh,480px)!important;min-height:0!important}.vp-main.panels3d.n3 .vp-stage{height:clamp(360px,42vh,540px)!important}}
+@media(max-width:560px){.toc{padding-block:4px}.toc a{font-size:15px;padding:8px 11px}.vp-main.panels3d .vp-stage{height:min(290px,38vh)!important}.vp-main.panels3d.n3 .vp-stage{height:min(400px,46vh)!important}.panels3d.n2:not(.vp-main)>.vp-stage{height:340px}.panels3d.n3:not(.vp-main)>.vp-stage{height:480px}}

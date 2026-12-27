@@ -1,5 +1,5 @@
 // One problem per page: problem.html?id=1, or ?id=1&list=top80 to follow the Top 80 order.
-// The words and the recorded run come from traces/<id>.js, written by tools/trace.js.
+// The words and the recorded run come from traces/<id>.js, written by tools/trace.js. The full question comes from questions/<pattern>.js.
 (function () {
   const $ = i => document.getElementById(i), { esc, md, paint } = Player, q = new URLSearchParams(location.search), DIFF = { E: 'Easy', M: 'Medium', H: 'Hard' };
   const id = q.get('id') || '1', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -16,7 +16,11 @@
   const need = ['traces/' + encodeURIComponent(id) + '.js'].concat(two ? ['traces/top80/' + id + '.js'] : []);
   window.TRACE = t => { T[t.id] = t; };
   const fail = () => { page.innerHTML = '<section class="band"><div class="in"><h1>' + esc(p.title) + '</h1><p class="lead">The recorded run for this problem could not be loaded. Reload the page, or <a href="' + home + '">go back to the list</a>.</p></div></section>'; };
-  Promise.all(need.map(src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); }))).then(start, fail);
+  const asks = new Promise(ok => { const s = document.createElement('script'); s.src = 'questions/' + flat.find(x => x.id === id).sec.id + '.js'; s.onload = s.onerror = ok; document.head.append(s); });
+  Promise.all(need.map(src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); })).concat(asks)).then(start, fail);
+
+  // the full question, with both examples explained
+  const question = (a, f) => !a ? '' : `<section class="band paper" id="question"><div class="in"><div class="qh"><h2>The question</h2><a class="btn" href="#run">See it run in 3D ↓</a></div>${questionHtml(a, f.in, f.out, md, esc)}</div></section>`;
 
   function start() {
     both.pattern = T[id]; both.top80 = T['top80/' + id]; const f = both.pattern.info, on = done.has(id), href = !f.link ? '' : /^http/.test(f.link) ? f.link : 'https://leetcode.com/problems/' + f.link + '/';
@@ -24,7 +28,7 @@
     document.title = p.title + ' in 3D';
     page.innerHTML = `<header class="top"></header><section class="band"><div class="in">
 <div id="head"><div><h1>${esc(p.title)}</h1><p>${md(f.q)}</p></div>
-<div id="set"><span class="pill ${p.diff}">${DIFF[p.diff]}${/^\d+$/.test(id) ? ' ' + id : ''}</span>${two ? `<div class="seg" role="group" aria-label="Which solution"><button type="button" data-way="top80">${mine.mine ? 'My code' : 'Top 80 code'}</button><button type="button" data-way="pattern">Pattern code</button></div>` : ''}${href ? `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${site}</a>` : ''}<button type="button" id="tick" aria-pressed="${on}">${on ? '✓ Solved' : 'Mark solved'}</button></div></div>
+<div id="set"><span class="pill ${p.diff}">${DIFF[p.diff]}${/^\d+$/.test(id) ? ' ' + id : ''}</span>${two ? `<div class="seg" role="group" aria-label="Which solution"><button type="button" data-way="top80">${mine.mine ? 'My code' : 'Top 80 code'}</button><button type="button" data-way="pattern">Pattern code</button></div>` : ''}${href ? `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${site}</a>` : ''}<button type="button" id="tick" aria-pressed="${on}">${on ? '✓ Solved' : 'Mark solved'}</button></div></div></div></section>${question(QUESTIONS[id], f)}<section class="band" id="run"><div class="in">
 <dl id="io"><div><dt>Input</dt><dd>${esc(f.in)}</dd></div><div><dt>Output</dt><dd>${esc(f.out)}</dd></div></dl>
 <div id="cover"${hide ? '' : ' hidden'}><p>Which pattern fits, and why? Decide first, then compare.</p><button class="btn" id="reveal" type="button">Show the answer</button></div>
 <div id="play3d"></div></div></section><div id="rest"></div>
@@ -37,7 +41,7 @@
   }
   function run() {
     document.querySelectorAll('[data-way]').forEach(b => b.setAttribute('aria-pressed', b.dataset.way === way));
-    const t = both[way]; if (!hide) { const old = $('play3d'); old.innerHTML = ''; Player(old, { steps: t.steps, code: t.code, vars: t.vars, text: t.info.code, label: '3D blocks showing ' + (t.views.map(v => v.name).filter(Boolean).join(', ') || 'the data') + ' at this step', start: Math.min(+q.get('step') || 0, t.steps.length - 1), make: el => DsaScene(el, t) }); bands(t.info); }
+    const t = both[way]; if (!hide) { const old = $('play3d'); old.innerHTML = ''; Player(old, { inline: !!QUESTIONS[id], steps: t.steps, code: t.code, vars: t.vars, text: t.info.code, label: '3D blocks showing ' + (t.views.map(v => v.name).filter(Boolean).join(', ') || 'the data') + ' at this step', start: Math.min(+q.get('step') || 0, t.steps.length - 1), make: el => DsaScene(el, t) }); bands(t.info); }
   }
   function bands(x) {
     const f = both.pattern.info, m = f.md ? md : esc, gap = r => /^… \d+ more/.test(r[0]), log = /^O\((1|log n|n|n log n|n²|m × n|m · n|n · m|n × m)\)/.exec(x.time);

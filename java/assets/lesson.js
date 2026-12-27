@@ -48,7 +48,7 @@
     t.appendChild(idea);
 
     var sw = sec('watch', 'sky', 'Watch it run', 'Step through the code. The left column is the call stack, the right is the heap. Arrows are references.');
-    J.stage(sw, l.stages);
+    MemoryRun(sw, l.stages);
 
     /* explained */
     var sl = sec('learn', 'paper', 'Explained'), topics = J.el('div', 'topics');

@@ -95,12 +95,15 @@
       '<div id="drillBox"></div>'));
 
     toc.push(['practice', 'Problems']);
+    // problems that also have a page of their own on the revision shelf: number -> question in one line
+    var known = {}; if (window.CATALOG) CATALOG.sections.forEach(function(s){ s.problems.forEach(function(q){ known[q[0]] = q[3]; }); });
     function plist(arr){
       return '<ul class="plist">' + arr.map(function(x){
         var id = 'pb-' + p.slug + '-' + x[0];
         return '<li><label for="' + id + '"><input type="checkbox" id="' + id + '" data-num="' + esc(x[0]) + '"' + (Store.isSolved(p.slug, x[0]) ? ' checked' : '') + '>' +
-          '<span class="num">' + esc(x[0]) + '</span><span>' + esc(x[1]) + '</span>' +
-          '<a class="lc" href="' + DSA.lcLink(x[0]) + '" target="_blank" rel="noopener">LeetCode ↗</a></label></li>';
+          '<span class="num">' + esc(x[0]) + '</span><span>' + esc(x[1]) + (known[x[0]] ? '<small>' + fmt(known[x[0]]) + '</small>' : '') + '</span>' +
+          '<span class="lc">' + (known[x[0]] ? '<a href="../revision/DSA%20patterns/problem.html?id=' + x[0] + '">Full question in 3D</a>' : '') +
+          '<a href="' + DSA.lcLink(x[0]) + '" target="_blank" rel="noopener">LeetCode ↗</a></span></label></li>';
       }).join('') + '</ul>';
     }
     secs.push(section('practice', 'Problems to solve', 'Do them in order. Solve each once, then again the next day without looking. The second solve builds the muscle memory. Tick a box when you solve it on your own.',

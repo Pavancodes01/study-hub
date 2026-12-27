@@ -1,9 +1,13 @@
-/* Memory stage: the 3D stack and heap beside the code, the console under it.
-   J.stage(host, stages); a stage is { title, code, steps: [{ line, text, stack?, heap?, out? }] }.
-   See ../revision/viz/memory-scene.js for the format of stack and heap. */
+/* Memory stage: the 3D stack and heap beside the code, the console under it. Used by the Java course and the revision notes.
+   MemoryRun(host, stages, name); a stage is { title, code, steps: [{ line, text, stack?, heap?, out? }] }; name false leaves the title out.
+   See memory-scene.js for the format of stack and heap. */
 (function () {
   'use strict';
-  var J = window.JDD, esc = J.esc;
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var J = {
+    inl: function (s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); },
+    el: function (tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  };
 
   // The first sentence becomes the headline when it is short; the rest goes below it. No word is dropped.
   function split(t) {
@@ -25,7 +29,7 @@
     return col('STACK', w.stack, 'no frames yet') + col('HEAP', w.heap, 'empty');
   }
 
-  J.stage = function (host, stages) {
+  window.MemoryRun = function (host, stages, name) {
     var tabs = null, run = J.el('div', 'run');
     if (stages.length > 1) {
       tabs = J.el('div', 'tabs');
@@ -35,7 +39,7 @@
         tabs.appendChild(b);
       });
       host.appendChild(tabs);
-    } else host.appendChild(J.el('p', 'lead', esc(stages[0].title)));
+    } else if (name !== false) host.appendChild(J.el('p', 'lead', esc(stages[0].title)));
     host.appendChild(run);
     host.appendChild(J.el('div', 'key',
       '<span><i style="background:var(--tray)"></i>stack frame</span><span><i style="background:var(--ball4)"></i>object</span><span><i style="background:var(--map)"></i>reference</span>' +

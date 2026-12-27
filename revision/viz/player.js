@@ -22,6 +22,7 @@
     all.forEach(p => { if (p.host === host || !p.host.isConnected) p.close(); else p.stop(); }); host.innerHTML = HTML(o.side); const $ = i => host.querySelector('.vp-' + i), { steps } = o; let at = 0, timer = 0, rate = 1, view = null; const me = { stop, host, close() { clearTimeout(timer); timer = 0; all.delete(me); if (view && view.stage && view.stage.dispose) view.stage.dispose(); view = null; } }; all.add(me);
     host.onpointerdown = host.onfocusin = () => { used = me; };
     $('stage').setAttribute('aria-label', o.label || '3D picture of the data at this step');
+    if (!o.code && !o.side) $('main').classList.add(o.vars ? 'nocode' : 'solo'); // only values, or only the stage
     const lines = [], src = $('src');
     if (o.code) { src.innerHTML = o.code.map(([d, c, n]) => !c && !n ? '<div class="gap"></div>' : `<div style="--d:${d}">${paint(c.replace(/(\S)\s{2,}/g, '$1 '))}${n ? `${c ? '  ' : ''}<em>// ${esc(n)}</em>` : ''}</div>`).join(''); lines.push(...src.children); }
     // hold the panels at their tallest, so nothing jumps while stepping

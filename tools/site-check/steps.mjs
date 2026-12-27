@@ -8,7 +8,7 @@ if (/^problems$|^designs$/.test(only)) { // the 3D pages of the revision shelf
   if (only === 'problems') { vm.runInContext(fs.readFileSync(path.join(ROOT, 'revision/DSA patterns/catalog.js'), 'utf8') + ';this.C=window.CATALOG', g); list = g.C.sections.flatMap(s => s.problems.map(p => 'revision/DSA patterns/problem.html?id=' + p[0])).concat(g.C.top80.flatMap(s => s.items.filter(x => x[4] && !x[5]).map(x => `revision/DSA patterns/problem.html?id=${x[0]}&list=top80`))); }
   else list = JSON.parse(fs.readFileSync(new URL('./designs.json', import.meta.url)));
 }
-if (process.env.IDS) list = list.filter(p => process.env.IDS.split(',').includes((/[?&]\w=([^&]+)|id=(\d+)/.exec(p) || []).slice(1).find(Boolean))); // IDS=12,225 checks only those
+if (process.env.IDS) list = list.filter(p => process.env.IDS.split(',').includes((/[?&]\w+=([^&]+)/.exec(p) || [])[1])); // IDS=12,225 checks only those
 const [part, of] = shard.split('/').map(Number); list = list.filter((_, i) => i % of === part - 1);
 const srv = await serve(), b = await playwright().chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] }), ctx = await b.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light' });
 // WebGL empties its buffer after each frame; keep it, so that a picture can be read at any time
@@ -18,8 +18,9 @@ const walk = async () => {
   const wait = ms => new Promise(r => setTimeout(r, ms)), out = { steps: 0, bad: [], live: 0, px: 99 }, cv = document.createElement('canvas'); cv.width = cv.height = 48; const g = cv.getContext('2d', { willReadFrequently: true });
   const flat = s => s.replace(/`|\*\*/g, '').replace(/\s+/g, ''), J = window.JDD, l = J && J.lessons[J.qs('l') || J.manifest[0]];
   if (document.documentElement.scrollWidth > innerWidth + 1) out.bad.push('sideways scroll ' + document.documentElement.scrollWidth);
-  const tabs = [...document.querySelectorAll('.tabs button,[data-way],.flows [data-tab]')];
-  for (let t = 0; t < Math.max(1, tabs.length); t++) {
+  if (/problem\.html/.test(location.pathname) && document.querySelectorAll('#question .facts dd, #question .ex dl, #question .ex p').length !== 7) out.bad.push('the question is missing or not complete');
+  const notes = !!document.querySelector('.anim'), tabs = notes ? [] : [...document.querySelectorAll('.tabs button,[data-way],.flows [data-tab]')];
+  if (!notes) for (let t = 0; t < Math.max(1, tabs.length); t++) {
     if (tabs[t]) tabs[t].click(); const st = document.querySelector('.vp-main .vp-stage') || document.querySelector('.vp-stage'); if (!st || !document.querySelector('.vp-scrub')) { out.none = true; break; } st.scrollIntoView({ block: 'center' }); await wait(140);
     for (let k = 0; k < 20 && !st.querySelector('canvas'); k++) await wait(60);
     const r = document.querySelector('.vp-scrub'), n = +r.max, box = st;
@@ -34,6 +35,20 @@ const walk = async () => {
     out.live = Math.max(out.live, document.querySelectorAll('canvas').length);
     if (document.documentElement.scrollWidth > innerWidth + 1) out.bad.push('sideways scroll after steps');
     if (l && window.MemoryScene && MemoryScene.px) out.px = Math.min(out.px, MemoryScene.px);
+  }
+  // revision notes: every animation of the page, one after the other
+  for (const a of document.querySelectorAll('.anim')) {
+    const name = a.dataset.anim, tabs = () => [...a.querySelectorAll('.tabs button,[data-way],.flows [data-tab]')]; a.scrollIntoView({ block: 'center' }); out.anims = (out.anims || 0) + 1;
+    for (let t = 0; t < Math.max(1, tabs().length); t++) {
+      if (tabs()[t]) tabs()[t].click(); await wait(80); const r = a.querySelector('.vp-scrub'); if (!r) { out.bad.push(name + ': nothing to step through'); break; }
+      for (let k = 0; k < 40 && !a.querySelector('.vp-stage canvas'); k++) await wait(50);
+      for (let i = 0; i <= +r.max; i++) {
+        r.value = i; r.dispatchEvent(new Event('input', { bubbles: true })); out.steps++; const c = a.querySelector('.vp-stage canvas'); if (!c) { out.bad.push(`${name} ${t}/${i}: no 3D`); break; }
+        g.clearRect(0, 0, 48, 48); g.drawImage(c, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let on = 0; for (let k = 3; k < d.length; k += 4) if (d[k] > 20) on++; if (on < 12) out.bad.push(`${name} ${t}/${i}: empty picture`);
+        if (!a.querySelector('.vp-say').textContent.trim()) out.bad.push(`${name} ${t}/${i}: no text`); if (i % 6 === 0) await wait(0);
+      }
+      a.querySelector('.vp-back').click(); await wait(60); a.querySelector('.vp-next').click(); await wait(260); if (document.documentElement.scrollWidth > innerWidth + 1) out.bad.push(name + ': sideways scroll'); if (window.Mount && Mount.live() > 2) out.bad.push(name + ': live stages ' + Mount.live());
+    }
   }
   // pictures that do not move, and playgrounds: every operation, then undo, random fill and reset
   const seen = host => { const c = host.querySelector('canvas,.vp-still,img'); if (!c || !(c.width || c.naturalWidth)) return false; g.clearRect(0, 0, 48, 48); g.drawImage(c, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let on = 0; for (let k = 3; k < d.length; k += 4) if (d[k] > 40) on++; return on > 2; };
