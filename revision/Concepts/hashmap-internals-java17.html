@@ -104,11 +104,6 @@ const OPERATIONS = [
 // ═══════════════════════════════════════════════════
 //  SIMULATOR — generates steps
 // ═══════════════════════════════════════════════════
-function simHash(key) {
-  // Integer.hashCode(k) == k; h ^ (h >>> 16) stays same for small ints
-  const hc = typeof key === 'number' ? key : strHash(key);
-  return (hc ^ (hc >>> 16)) >>> 0;  // unsigned
-}
 function strHash(s) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;

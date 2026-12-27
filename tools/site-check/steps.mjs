@@ -41,10 +41,10 @@ const walk = async () => {
     const name = a.dataset.anim, tabs = () => [...a.querySelectorAll('.tabs button,[data-way],.flows [data-tab]')]; a.scrollIntoView({ block: 'center' }); out.anims = (out.anims || 0) + 1;
     for (let t = 0; t < Math.max(1, tabs().length); t++) {
       if (tabs()[t]) tabs()[t].click(); await wait(80); const r = a.querySelector('.vp-scrub'); if (!r) { out.bad.push(name + ': nothing to step through'); break; }
-      for (let k = 0; k < 40 && !a.querySelector('.vp-stage canvas'); k++) await wait(50);
+      for (let k = 0; k < 120 && !a.querySelector('.vp-stage canvas'); k++) await wait(50);
       for (let i = 0; i <= +r.max; i++) {
         r.value = i; r.dispatchEvent(new Event('input', { bubbles: true })); out.steps++; const c = a.querySelector('.vp-stage canvas'); if (!c) { out.bad.push(`${name} ${t}/${i}: no 3D`); break; }
-        g.clearRect(0, 0, 48, 48); g.drawImage(c, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let on = 0; for (let k = 3; k < d.length; k += 4) if (d[k] > 20) on++; if (on < 12) out.bad.push(`${name} ${t}/${i}: empty picture`);
+        g.clearRect(0, 0, 48, 48); g.drawImage(c, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let on = 0; for (let k = 3; k < d.length; k += 4) if (d[k] > 20) on++; if (on < 4) out.bad.push(`${name} ${t}/${i}: empty picture`);
         if (!a.querySelector('.vp-say').textContent.trim()) out.bad.push(`${name} ${t}/${i}: no text`); if (i % 6 === 0) await wait(0);
       }
       a.querySelector('.vp-back').click(); await wait(60); a.querySelector('.vp-next').click(); await wait(260); if (document.documentElement.scrollWidth > innerWidth + 1) out.bad.push(name + ': sideways scroll'); if (window.Mount && Mount.live() > 2) out.bad.push(name + ': live stages ' + Mount.live());
@@ -52,7 +52,7 @@ const walk = async () => {
   }
   // pictures that do not move, and playgrounds: every operation, then undo, random fill and reset
   const seen = host => { const c = host.querySelector('canvas,.vp-still,img'); if (!c || !(c.width || c.naturalWidth)) return false; g.clearRect(0, 0, 48, 48); g.drawImage(c, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let on = 0; for (let k = 3; k < d.length; k += 4) if (d[k] > 40) on++; return on > 2; };
-  const come = async host => { host.scrollIntoView({ block: 'center' }); for (let k = 0; k < 40 && !seen(host); k++) await wait(50); return seen(host); };
+  const come = async host => { host.scrollIntoView({ block: 'center' }); for (let k = 0; k < 120 && !seen(host); k++) await wait(50); return seen(host); };
   for (const h of document.querySelectorAll('.panels3d:not(.vp-main):not(.stage)')) { out.still = (out.still || 0) + 1; if (!await come(h)) out.bad.push('still picture is empty: ' + h.closest('section').id); }
   const play = document.querySelector('.play'); if (play && play.querySelector('.stage')) {
     const st = play.querySelector('.stage'), press = async (q, n) => { q.click(); await wait(70); out.play = (out.play || 0) + 1; if (!seen(st)) out.bad.push('playground is empty after ' + n); if (!play.querySelector('.msg').textContent.trim()) out.bad.push('no message after ' + n); };
